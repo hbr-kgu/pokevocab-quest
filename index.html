@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FBF4E6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101728" media="(prefers-color-scheme: dark)">
+<meta name="description" content="2022 개정 교육과정 초등 3·4학년 국어·사회·과학 어휘 카드와 퀴즈, 포켓몬 도감">
+<title>포켓몬 어휘 퀘스트 · 3·4학년 어휘</title>
+<link rel="icon" type="image/png" href="img/25.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-mascot" src="img/25.png" alt="" width="46" height="46">
+      <div class="brand-text">
+        <h1 class="brand-title">포켓몬 어휘 퀘스트</h1>
+        <p class="brand-sub">2022 개정 교육과정 · 초3 복습 · 초4 예습</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="syncBadge" class="badge sync-badge" title="동기화 상태 · 누르면 지금 동기화">
+        <span class="sync-dot" aria-hidden="true"></span><span id="syncLabel">이 기기 저장 중</span>
+      </button>
+      <button type="button" id="profileBadge" class="badge profile-badge" title="프로필 코드 바꾸기">
+        <span aria-hidden="true">👤</span><span id="profileLabel">gw2027</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="main" tabindex="-1">
+    <section id="view-home" class="view" data-view="home" aria-label="홈 대시보드"></section>
+    <section id="view-cards" class="view" data-view="cards" aria-label="어휘 카드"></section>
+    <section id="view-quiz" class="view" data-view="quiz" aria-label="어휘 퀴즈"></section>
+    <section id="view-dex" class="view" data-view="dex" aria-label="포켓몬 도감"></section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="주요 메뉴">
+    <button type="button" class="nav-btn active" data-tab="home" aria-current="page">
+      <span class="nav-ico" aria-hidden="true">🏠</span><span class="nav-txt">홈</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="cards">
+      <span class="nav-ico" aria-hidden="true">📖</span><span class="nav-txt">어휘 카드</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="quiz">
+      <span class="nav-ico" aria-hidden="true">🎯</span><span class="nav-txt">퀴즈</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="dex">
+      <span class="nav-ico" aria-hidden="true">⭐</span><span class="nav-txt">도감<span id="dexDot" class="dot-badge" hidden></span></span>
+    </button>
+  </nav>
+</div>
+
+<div id="toastWrap" class="toast-wrap" aria-live="polite" aria-atomic="true"></div>
+<div id="modalRoot" class="modal-root" hidden></div>
+<div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+
+<script src="vocab-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
