@@ -1927,3 +1927,27 @@ body.in-battle .battle-arena {
   .mute-badge { min-width: 38px; }
   .sync-mini { width: 36px; min-height: 44px; }
 }
+
+/* ==========================================================================
+   🎓 내 학년 (myGrade) · 5·6학년 색상 · 학년 선택 버튼 (2026-12-30)
+   ========================================================================== */
+.bar.g5 > span { background: linear-gradient(90deg, #7FE0BE, #1FA97A); }
+.bar.g6 > span { background: linear-gradient(90deg, #FFB3AD, #E8544A); }
+.chip.grade.g5 { background: var(--mint-soft); color: #0C6B4C; }
+.chip.grade.g6 { background: var(--coral-soft); color: #A63A32; }
+@media (prefers-color-scheme: dark) {
+  .chip.grade.g5 { color: #7BE3C2; }
+  .chip.grade.g6 { color: #FFB3AD; }
+}
+.modal .grade-block {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 2px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+}
+.modal .grade-block .setup-title { margin: 0; font-size: 0.85rem; font-weight: 800; color: var(--ink-soft); }
+.modal .grade-opts .fchip { min-width: 68px; padding: 0 14px; }
+.grade-preview-hint { margin: 6px 0 0; }

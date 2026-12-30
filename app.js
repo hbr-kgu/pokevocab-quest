@@ -80,14 +80,17 @@
   var profile = DEFAULT_PROFILE;
   var state = null;
   var currentTab = 'home';
-  var cardFilter = { grade: 'all', subject: 'all', unit: 'all', q: '', onlyUnmastered: false };
-  var quizSetup = { grade: 'all', subject: 'all', unit: 'all', count: 5 };
+  // 학년 필터: 'default' = 내 학년 기준 기본 필터(3학년→3 / 4학년→3·4 / 5학년→4·5 / 6학년→5·6)
+  var GRADES = [3, 4, 5, 6];
+  var cardFilter = { grade: 'default', subject: 'all', unit: 'all', q: '', onlyUnmastered: false };
+  var quizSetup = { grade: 'default', subject: 'all', unit: 'all', count: 5 };
   var quizPhase = 'setup';
   var quizMode = 'battle'; // 'battle' | 'match' | 'ox' | 'basic'
   var quiz = null;
-  var battleSetup = { grade: 'all', subject: 'all', useWrong: false, partner: 'pikachu' };
-  var matchSetup = { grade: 'all', subject: 'all' };
-  var oxSetup = { grade: 'all', subject: 'all', mode: 'count' };
+  var battleSetup = { grade: 'default', subject: 'all', useWrong: false, partner: 'pikachu' };
+  var matchSetup = { grade: 'default', subject: 'all' };
+  var oxSetup = { grade: 'default', subject: 'all', mode: 'count' };
+  var pendingGrade = 4;
   var battle = null;
   var matchGame = null;
   var oxGame = null;
@@ -448,8 +451,74 @@
     return {
       xp: 0, quizCount: 0, perfectCount: 0, attempts: 0, correct: 0,
       battleWins: 0, bestCombo: 0, matchBestSec: 0, oxBestScore: 0,
+      myGrade: 4, myGradeAt: 0,
       days: {}, dexSeen: {}
     };
+  }
+  function validGrade(g) {
+    var n = Number(g);
+    return GRADES.indexOf(n) !== -1 ? n : null;
+  }
+  // 내 학년 (기존 기기·미설정은 4학년으로 보정)
+  function myGrade() {
+    return validGrade(state && state.stats ? state.stats.myGrade : 4) || 4;
+  }
+  // 내 학년 기준 기본 필터: 3학년→3 / 4학년→3·4 / 5학년→4·5 / 6학년→5·6
+  function defaultGrades() {
+    var g = myGrade();
+    return g === 3 ? [3] : [g - 1, g];
+  }
+  function gradesForFilter(v) {
+    if (v === 'all') return null;
+    if (v === 'default' || v == null || v === '') return defaultGrades();
+    var n = Number(v);
+    return GRADES.indexOf(n) !== -1 ? [n] : defaultGrades();
+  }
+  function gradeMatches(v, grade) {
+    var arr = gradesForFilter(v);
+    return !arr || arr.indexOf(Number(grade)) !== -1;
+  }
+  function defaultGradeChipLabel() {
+    return '기본(' + defaultGrades().join('·') + '학년)';
+  }
+  function gradeFilterLabel(v) {
+    if (v === 'all') return '전체 학년';
+    if (v === 'default') return defaultGrades().join('·') + '학년(기본)';
+    return v + '학년';
+  }
+  function gradeChipItems() {
+    return [['default', defaultGradeChipLabel()], ['3', '3학년'], ['4', '4학년'], ['5', '5학년'], ['6', '6학년'], ['all', '전체']];
+  }
+  function gradeOptButtons(selected) {
+    return GRADES.map(function (g) {
+      var on = Number(selected) === g;
+      return '<button type="button" class="fchip grade-opt' + (on ? ' active' : '') + '" data-grade-opt="' + g + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + g + '학년</button>';
+    }).join('');
+  }
+  function updateGradeOptButtons() {
+    $all('[data-grade-opt]').forEach(function (b) {
+      var on = Number(b.getAttribute('data-grade-opt')) === Number(pendingGrade);
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  // 3학년에게는 4학년 예습 안내를 띄운다
+  function gradePreviewHintHTML() {
+    if (myGrade() !== 3) return '';
+    return '<p class="setup-note grade-preview-hint">📗 3학년이에요. 4학년 예습을 미리 보고 싶으면 <b>4학년</b> 버튼을 눌러요.</p>';
+  }
+  function resetGradeFilters() {
+    cardFilter.grade = 'default'; cardFilter.unit = 'all';
+    quizSetup.grade = 'default'; quizSetup.unit = 'all';
+    battleSetup.grade = 'default';
+    matchSetup.grade = 'default';
+    oxSetup.grade = 'default';
+  }
+  function setMyGradeValue(g, at) {
+    g = validGrade(g) || 4;
+    if (!state || !state.stats) return;
+    state.stats.myGrade = g;
+    state.stats.myGradeAt = Number(at) || Date.now();
   }
   function blankState(profileCode) {
     return { profileCode: profileCode, mastered: {}, removed: {}, wrong: {}, stats: defaultStats() };
@@ -468,6 +537,9 @@
     });
     var mb = Number(st.matchBestSec);
     d.matchBestSec = isFinite(mb) && mb > 0 ? Math.round(mb * 10) / 10 : 0;
+    // 내 학년: 값이 없으면 기존 기기 기준 4학년으로 보정
+    d.myGrade = validGrade(st.myGrade) || 4;
+    d.myGradeAt = Number(st.myGradeAt) > 0 ? Number(st.myGradeAt) : 0;
     d.days = (st.days && typeof st.days === 'object') ? st.days : {};
     d.dexSeen = (st.dexSeen && typeof st.dexSeen === 'object') ? st.dexSeen : {};
     s.stats = d;
@@ -657,6 +729,13 @@
     });
     var seen = val.dexSeen || {};
     Object.keys(seen).forEach(function (id) { if (seen[id]) s.dexSeen[id] = true; });
+    // 내 학년: 명시적으로 바꾼 시각(myGradeAt)이 더 최신인 쪽이 이긴다
+    var cg = validGrade(val.myGrade);
+    var lAt = Number(s.myGradeAt) || 0, cAt = Number(val.myGradeAt) || 0;
+    if (cg && (cAt > lAt || (lAt === 0 && cAt > 0))) {
+      s.myGrade = cg;
+      s.myGradeAt = cAt;
+    }
   }
   function pushKeys(keys) {
     var nowIso = new Date().toISOString();
@@ -880,18 +959,18 @@
   function pickRecommended(n) {
     // 날짜+프로필 코드로 고정된 시드 → 하루 동안은 같은 추천 단어가 보여요.
     var rnd = mulberry32(hashStr(todayStr() + '|' + state.profileCode));
-    var scored = WORDS.map(function (w) {
+    var grades = defaultGrades();
+    var scored = WORDS.filter(function (w) { return grades.indexOf(w.grade) !== -1; }).map(function (w) {
       return { w: w, r: rnd(), done: isMastered(w.id) ? 1 : 0 };
     });
     scored.sort(function (a, b) { return (a.done - b.done) || (a.r - b.r); });
     var pool = scored.map(function (x) { return x.w; });
     var picked = [];
-    var g3 = pool.filter(function (w) { return w.grade === 3; });
-    var g4 = pool.filter(function (w) { return w.grade === 4; });
-    if (g3.length) picked.push(g3[0]);
-    for (var i = 0; i < g4.length && picked.length < n; i++) {
-      if (picked.indexOf(g4[i]) === -1) picked.push(g4[i]);
-    }
+    // 복습 학년(또는 3학년)에서 1개, 내 학년(또는 예습)에서 나머지를 먼저 채워요.
+    grades.forEach(function (g) {
+      var list = pool.filter(function (w) { return w.grade === g; });
+      if (list.length) picked.push(list[0]);
+    });
     for (var j = 0; j < pool.length && picked.length < n; j++) {
       if (picked.indexOf(pool[j]) === -1) picked.push(pool[j]);
     }
@@ -921,10 +1000,11 @@
     var el = document.getElementById('view-home');
     if (!el) return;
     var now = new Date();
-    var t3 = countWords(function (w) { return w.grade === 3; });
-    var t4 = countWords(function (w) { return w.grade === 4; });
-    var m3 = masteredByGrade(3), m4 = masteredByGrade(4);
-    var p3 = pctOf(m3, t3), p4 = pctOf(m4, t4);
+    var mg = myGrade();
+    // 홈 진행률 카드: 내 학년에 맞춰 동적으로 (3학년→3 학습+4 예습 / 4→3 복습+4 학습 / 5→4 복습+5 학습 / 6→5 복습+6 학습)
+    var progRows = (mg === 3)
+      ? [{ grade: 3, name: '📘 3학년 학습' }, { grade: 4, name: '🚀 4학년 예습' }]
+      : [{ grade: mg - 1, name: '🔁 ' + (mg - 1) + '학년 복습' }, { grade: mg, name: '📘 ' + mg + '학년 학습' }];
     var totalMastered = masteredCount();
     var totalAll = WORDS.length;
     var streak = calcStreak();
@@ -989,16 +1069,16 @@
       '<div class="sec-head"><h2 class="sec-title">📊 학습 진행률</h2><span class="sec-sub">' + totalMastered + ' / ' + totalAll + '개 외움</span></div>' +
       '<div class="panel">' +
         '<div class="progress-list">' +
-          '<div class="prog-row">' +
-            '<div class="prog-head"><span class="prog-name">🔁 3학년 복습</span><span class="prog-val"><b>' + p3 + '%</b> · ' + m3 + '/' + t3 + '개</span></div>' +
-            '<div class="bar g3" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p3 + '" aria-label="3학년 복습 진행률"><span style="width:' + p3 + '%"></span></div>' +
-            '<div class="grade-mini">' + gradeMini(3) + '</div>' +
-          '</div>' +
-          '<div class="prog-row">' +
-            '<div class="prog-head"><span class="prog-name">🚀 4학년 예습</span><span class="prog-val"><b>' + p4 + '%</b> · ' + m4 + '/' + t4 + '개</span></div>' +
-            '<div class="bar g4" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p4 + '" aria-label="4학년 예습 진행률"><span style="width:' + p4 + '%"></span></div>' +
-            '<div class="grade-mini">' + gradeMini(4) + '</div>' +
-          '</div>' +
+          progRows.map(function (row) {
+            var t = countWords(function (w) { return w.grade === row.grade; });
+            var m = masteredByGrade(row.grade);
+            var p = pctOf(m, t);
+            return '<div class="prog-row">' +
+              '<div class="prog-head"><span class="prog-name">' + row.name + '</span><span class="prog-val"><b>' + p + '%</b> · ' + m + '/' + t + '개</span></div>' +
+              '<div class="bar g' + row.grade + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '" aria-label="' + row.name.replace(/[^0-9가-힣 ]/g, '').trim() + ' 진행률"><span style="width:' + p + '%"></span></div>' +
+              '<div class="grade-mini">' + gradeMini(row.grade) + '</div>' +
+            '</div>';
+          }).join('') +
         '</div>' +
       '</div>' +
 
@@ -1026,7 +1106,7 @@
     DATA.subjects.forEach(function (subj) {
       if (subject !== 'all' && subject !== subj) return;
       DATA.grades.forEach(function (g) {
-        if (grade !== 'all' && Number(grade) !== g) return;
+        if (!gradeMatches(grade, g)) return;
         var units = (DATA.units[subj] && DATA.units[subj][String(g)]) || [];
         units.forEach(function (u) {
           list.push({
@@ -1074,7 +1154,7 @@
     var q = String(cardFilter.q || '').trim().toLowerCase();
     var unitFilter = cardFilter.unit;
     return WORDS.filter(function (w) {
-      if (cardFilter.grade !== 'all' && w.grade !== Number(cardFilter.grade)) return false;
+      if (!gradeMatches(cardFilter.grade, w.grade)) return false;
       if (cardFilter.subject !== 'all' && w.subject !== cardFilter.subject) return false;
       if (unitFilter !== 'all') {
         var parts = unitFilter.split('|');
@@ -1093,7 +1173,7 @@
   function renderCards() {
     var el = document.getElementById('view-cards');
     if (!el) return;
-    var gradeChips = [['all', '전체'], ['3', '3학년'], ['4', '4학년']].map(function (c) {
+    var gradeChips = gradeChipItems().map(function (c) {
       return '<button type="button" class="fchip' + (cardFilter.grade === c[0] ? ' active' : '') + '" data-filter="grade" data-value="' + c[0] + '" aria-pressed="' + (cardFilter.grade === c[0] ? 'true' : 'false') + '">' + c[1] + '</button>';
     }).join('');
     var subjChips = [['all', '전체'], ['국어', '국어'], ['사회', '사회'], ['과학', '과학']].map(function (c) {
@@ -1110,6 +1190,7 @@
       '<div class="sec-head"><div><h2 class="sec-title">📖 어휘 카드</h2><p class="sec-sub">카드를 누르면 뒤집혀서 뜻·예문·한자 풀이가 보여요.</p></div></div>' +
       '<div class="filters" role="search">' +
         '<div class="filter-row"><span class="filter-label">학년</span>' + gradeChips + '</div>' +
+        gradePreviewHintHTML() +
         '<div class="filter-row"><span class="filter-label">과목</span>' + subjChips + '</div>' +
         '<div class="filter-row">' +
           '<div class="search-wrap"><input type="search" id="cardSearch" class="search-input" placeholder="단어나 뜻으로 검색" value="' + esc(cardFilter.q) + '" aria-label="단어 검색" autocomplete="off"></div>' +
@@ -1156,7 +1237,7 @@
   /* ---------------------------------------------------------------- 퀴즈 */
   function quizPoolFor(setup) {
     return WORDS.filter(function (w) {
-      if (setup.grade !== 'all' && w.grade !== Number(setup.grade)) return false;
+      if (!gradeMatches(setup.grade, w.grade)) return false;
       if (setup.subject !== 'all' && w.subject !== setup.subject) return false;
       if (setup.unit !== 'all' && w.unit !== setup.unit) return false;
       return true;
@@ -1167,7 +1248,7 @@
     DATA.subjects.forEach(function (subj) {
       if (subject !== 'all' && subject !== subj) return;
       DATA.grades.forEach(function (g) {
-        if (grade !== 'all' && Number(grade) !== g) return;
+        if (!gradeMatches(grade, g)) return;
         var units = (DATA.units[subj] && DATA.units[subj][String(g)]) || [];
         units.forEach(function (u) {
           list.push({ value: u, label: (subject === 'all' ? subj + ' · ' : '') + (grade === 'all' ? g + '학년 · ' : '') + u });
@@ -1180,7 +1261,7 @@
   function poolByGradeSubject(grade, subject, list) {
     var src = list || WORDS;
     return src.filter(function (w) {
-      if (grade !== 'all' && w.grade !== Number(grade)) return false;
+      if (!gradeMatches(grade, w.grade)) return false;
       if (subject !== 'all' && w.subject !== subject) return false;
       return true;
     });
@@ -1242,7 +1323,7 @@
             '<div class="wrong-banner-info"><strong>🏅 아직 졸업한 단어가 없어요</strong><span>오답 노트 단어를 다시 맞히면 졸업 도장이 찍혀요.</span></div>' +
           '</div>') +
         '<div class="panel">' +
-          '<div class="setup-block"><p class="setup-title">학년</p><div class="filter-row">' + chips('grade', [['all', '전체'], ['3', '3학년 복습'], ['4', '4학년 예습']]) + '</div></div>' +
+          '<div class="setup-block"><p class="setup-title">학년</p><div class="filter-row">' + chips('grade', gradeChipItems()) + '</div>' + gradePreviewHintHTML() + '</div>' +
           '<div class="setup-block" style="margin-top:12px"><p class="setup-title">과목</p><div class="filter-row">' + chips('subject', [['all', '전체'], ['국어', '국어'], ['사회', '사회'], ['과학', '과학']]) + '</div></div>' +
           '<div class="setup-block" style="margin-top:12px"><p class="setup-title">단원</p><select id="quizUnitSelect" class="unit-select" aria-label="퀴즈 단원 선택"><option value="all">전체 단원</option>' +
             opts.map(function (o) { return '<option value="' + esc(o.value) + '"' + (quizSetup.unit === o.value ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') +
@@ -1595,7 +1676,7 @@
   function battleWrongPool() {
     return activeWrongIds().map(function (id) { return WORDS_BY_ID[id]; }).filter(function (w) {
       if (!w) return false;
-      if (battleSetup.grade !== 'all' && w.grade !== Number(battleSetup.grade)) return false;
+      if (!gradeMatches(battleSetup.grade, w.grade)) return false;
       if (battleSetup.subject !== 'all' && w.subject !== battleSetup.subject) return false;
       return true;
     });
@@ -1605,7 +1686,7 @@
     return poolByGradeSubject(battleSetup.grade, battleSetup.subject, WORDS);
   }
   function battleLabel() {
-    var g = battleSetup.grade === 'all' ? '전체 학년' : battleSetup.grade + '학년';
+    var g = gradeFilterLabel(battleSetup.grade);
     var subj = battleSetup.subject === 'all' ? '전체 과목' : battleSetup.subject;
     return g + ' · ' + subj + (battleSetup.useWrong ? ' · 오답 노트' : '');
   }
@@ -1634,7 +1715,7 @@
       '<div class="sec-head sub-head"><div><h3 class="sec-title sub">⚔️ 배틀 준비</h3><p class="sec-sub">파트너를 고르고 야생 포켓몬에게 도전해요! 하트 3개, 4~5번 맞히면 포획 성공!</p></div></div>' +
       '<div class="quiz-setup">' +
         '<div class="panel">' +
-          '<div class="setup-block"><p class="setup-title">학년</p><div class="filter-row">' + setupChipsHTML('bsetup', 'grade', [['all', '전체'], ['3', '3학년 복습'], ['4', '4학년 예습']], battleSetup) + '</div></div>' +
+          '<div class="setup-block"><p class="setup-title">학년</p><div class="filter-row">' + setupChipsHTML('bsetup', 'grade', gradeChipItems(), battleSetup) + '</div>' + gradePreviewHintHTML() + '</div>' +
           '<div class="setup-block" style="margin-top:12px"><p class="setup-title">과목</p><div class="filter-row">' + setupChipsHTML('bsetup', 'subject', [['all', '전체'], ['국어', '국어'], ['사회', '사회'], ['과학', '과학']], battleSetup) + '</div></div>' +
           '<div class="setup-block" style="margin-top:12px"><p class="setup-title">출제 범위</p><div class="filter-row">' +
             '<label class="toggle-chip' + (battleSetup.useWrong ? ' on' : '') + (wrongPool.length ? '' : ' disabled') + '"><input type="checkbox" id="battleWrongToggle"' + (battleSetup.useWrong ? ' checked' : '') + (wrongPool.length ? '' : ' disabled') + '> 📕 오답 노트만 (' + wrongPool.length + '개)</label>' +
@@ -2008,7 +2089,7 @@
 
   /* ---------------------------------------------------------------- 🃏 단어↔뜻 짝 맞추기 */
   function matchLabel() {
-    var g = matchSetup.grade === 'all' ? '전체 학년' : matchSetup.grade + '학년';
+    var g = gradeFilterLabel(matchSetup.grade);
     var subj = matchSetup.subject === 'all' ? '전체 과목' : matchSetup.subject;
     return g + ' · ' + subj;
   }
@@ -2025,7 +2106,7 @@
       '<div class="sec-head sub-head"><div><h3 class="sec-title sub">🃏 단어↔뜻 짝 맞추기</h3><p class="sec-sub">8장 카드 중 단어 4장과 뜻 4장을 짝지어요. 빠를수록 신기록!</p></div></div>' +
       '<div class="quiz-setup">' +
         '<div class="panel">' +
-          '<div class="setup-block"><p class="setup-title">학년</p><div class="filter-row">' + setupChipsHTML('msetup', 'grade', [['all', '전체'], ['3', '3학년 복습'], ['4', '4학년 예습']], matchSetup) + '</div></div>' +
+          '<div class="setup-block"><p class="setup-title">학년</p><div class="filter-row">' + setupChipsHTML('msetup', 'grade', gradeChipItems(), matchSetup) + '</div>' + gradePreviewHintHTML() + '</div>' +
           '<div class="setup-block" style="margin-top:12px"><p class="setup-title">과목</p><div class="filter-row">' + setupChipsHTML('msetup', 'subject', [['all', '전체'], ['국어', '국어'], ['사회', '사회'], ['과학', '과학']], matchSetup) + '</div></div>' +
           (state.stats.matchBestSec > 0
             ? '<div class="setup-record"><span>🏅 최고 기록</span><b>' + fmtSec(state.stats.matchBestSec) + '</b></div>'
@@ -2316,7 +2397,7 @@
       '<div class="sec-head sub-head"><div><h3 class="sec-title sub">⭕❌ OX 스피드 퀴즈</h3><p class="sec-sub">“이 단어의 뜻이 맞을까?” 큰 O·X 버튼으로 빠르게 판단해요!</p></div></div>' +
       '<div class="quiz-setup">' +
         '<div class="panel">' +
-          '<div class="setup-block"><p class="setup-title">학년</p><div class="filter-row">' + setupChipsHTML('oxsetup', 'grade', [['all', '전체'], ['3', '3학년 복습'], ['4', '4학년 예습']], oxSetup) + '</div></div>' +
+          '<div class="setup-block"><p class="setup-title">학년</p><div class="filter-row">' + setupChipsHTML('oxsetup', 'grade', gradeChipItems(), oxSetup) + '</div>' + gradePreviewHintHTML() + '</div>' +
           '<div class="setup-block" style="margin-top:12px"><p class="setup-title">과목</p><div class="filter-row">' + setupChipsHTML('oxsetup', 'subject', [['all', '전체'], ['국어', '국어'], ['사회', '사회'], ['과학', '과학']], oxSetup) + '</div></div>' +
           '<div class="setup-block" style="margin-top:12px"><p class="setup-title">도전 방식</p><div class="filter-row">' + setupChipsHTML('oxsetup', 'mode', [['count', '10문제'], ['time', '60초 타임어택']], oxSetup) + '</div></div>' +
           (state.stats.oxBestScore > 0
@@ -2681,6 +2762,7 @@
   /* ---------------------------------------------------------------- 내 학습 코드 (첫 접속·전환) */
   function openOnboardingModal() {
     modalLocked = true;
+    pendingGrade = 4; // 첫 접속 기본값: 4학년 (버튼으로 3/4/5/6 선택)
     var html = '' +
       '<div class="onboard-hero">' +
         '<img class="onboard-mascot" src="img/25.png" alt="">' +
@@ -2688,6 +2770,10 @@
         '<p>나만의 코드를 입력하면 진도·오답·포켓몬 도감이 따로 저장돼요! 한 번 입력하면 이 기기에서 기억해요.</p>' +
       '</div>' +
       '<input id="onboardInput" type="text" placeholder="예: minsu2027" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="내 학습 코드">' +
+      '<div class="setup-block grade-block"><p class="setup-title">내 학년</p>' +
+        '<div class="filter-row grade-opts" id="onboardGradeRow" role="group" aria-label="내 학년 선택">' + gradeOptButtons(pendingGrade) + '</div>' +
+        '<p class="onboard-hint">내 학년을 고르면 <b>복습(이전 학년) + 내 학년</b> 어휘가 먼저 보여요. 나중에 코드 배지에서 바꿀 수 있어요.</p>' +
+      '</div>' +
       '<p class="onboard-err" id="onboardErr" role="alert" hidden></p>' +
       '<p class="onboard-hint">영어 소문자·숫자·-·_ 또는 한글 2~20자 · 실명·전화번호·주소는 넣지 마세요.</p>' +
       '<div class="modal-actions"><button type="button" class="btn primary big" id="onboardStartBtn">🚀 시작하기</button></div>';
@@ -2712,11 +2798,13 @@
     profile = code;
     try { localStorage.setItem(LS_PROFILE, profile); } catch (e) {}
     state = loadState(profile);
+    setMyGradeValue(pendingGrade || 4);
+    resetGradeFilters();
     markAllUnlockedSeenSilently();
     saveLocal();
     renderHeader();
     switchTab('home');
-    toast('🎉 "' + code + '" 코드로 시작할게요!');
+    toast('🎉 "' + code + '" 코드 · ' + myGrade() + '학년으로 시작할게요!');
     fullSync({ silent: true });
   }
   function resetGames() {
@@ -2735,11 +2823,16 @@
   function openProfileModal() {
     if (!state.profileCode) { openOnboardingModal(); return; }
     modalLocked = false;
+    pendingGrade = myGrade();
     var html = '' +
       '<h2>👤 내 학습 코드</h2>' +
       '<p>같은 코드를 쓰는 기기끼리 학습 진도를 클라우드로 함께 이어요. 코드마다 진도·오답·도감이 따로 저장돼요.</p>' +
       '<input id="profileInput" type="text" value="' + esc(state.profileCode) + '" maxlength="20" placeholder="예: minsu2027" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="학습 코드">' +
       '<p>영어 소문자·숫자·-·_ 또는 한글 2~20자만 쓸 수 있어요. 실명·전화번호·주소 같은 개인정보는 넣지 마세요.</p>' +
+      '<div class="setup-block grade-block"><p class="setup-title">내 학년</p>' +
+        '<div class="filter-row grade-opts" id="profileGradeRow" role="group" aria-label="내 학년 선택">' + gradeOptButtons(pendingGrade) + '</div>' +
+        '<p class="onboard-hint">내 학년에 맞춰 기본 필터가 바뀌어요 (4학년 → 3·4학년 / 5학년 → 4·5학년 / 6학년 → 5·6학년 / 3학년 → 3학년).</p>' +
+      '</div>' +
       '<div class="modal-sync is-local" id="modalSyncBox">' +
         '<span class="sync-dot" aria-hidden="true"></span>' +
         '<div class="modal-sync-text"><strong id="modalSyncTitle">💾 이 기기에 저장 중</strong><small id="modalSyncDetail"></small></div>' +
@@ -2764,17 +2857,33 @@
       toast('코드는 영어 소문자·숫자·-·_ 또는 한글 2~20자로 써요');
       return;
     }
+    var chosenGrade = validGrade(pendingGrade) || myGrade();
     closeModal();
-    if (code === state.profileCode) { fullSync({ manual: true }); return; }
+    if (code === state.profileCode) {
+      if (chosenGrade !== myGrade()) {
+        setMyGradeValue(chosenGrade);
+        resetGradeFilters();
+        saveLocal();
+        renderHeader();
+        renderActiveView();
+        toast('내 학년을 ' + chosenGrade + '학년으로 바꿨어요');
+        scheduleSyncUp();
+        return;
+      }
+      fullSync({ manual: true });
+      return;
+    }
     profile = code;
     try { localStorage.setItem(LS_PROFILE, profile); } catch (e) {}
     resetGames();
     state = loadState(profile);
+    setMyGradeValue(chosenGrade);
+    resetGradeFilters();
     markAllUnlockedSeenSilently();
     saveLocal();
     renderHeader();
     renderActiveView();
-    toast('학습 코드를 "' + code + '"(으)로 바꿨어요');
+    toast('학습 코드를 "' + code + '"·' + chosenGrade + '학년으로 바꿨어요');
     fullSync({ silent: true });
   }
 
@@ -2968,6 +3077,13 @@
       if (masterBtn) { masterWord(masterBtn.getAttribute('data-master')); return; }
 
       // 모달 내부 처리
+      var gopt = e.target.closest ? e.target.closest('[data-grade-opt]') : null;
+      if (gopt) {
+        pendingGrade = validGrade(gopt.getAttribute('data-grade-opt')) || pendingGrade;
+        updateGradeOptButtons();
+        sfxFlip();
+        return;
+      }
       var modalBtn = e.target.closest ? e.target.closest('[data-modal]') : null;
       if (modalBtn && modalBtn.getAttribute('data-modal') === 'close' && !modalLocked) { closeModal(); return; }
       if (e.target.closest && e.target.closest('#modalSyncBtn')) { fullSync({ manual: true }); return; }
@@ -2991,7 +3107,7 @@
   }
 
   function labelForSetup(s) {
-    var g = s.grade === 'all' ? '전체 학년' : s.grade + '학년';
+    var g = gradeFilterLabel(s.grade);
     var subj = s.subject === 'all' ? '전체 과목' : s.subject;
     var unit = s.unit === 'all' ? '전체 단원' : s.unit;
     return g + ' · ' + subj + ' · ' + unit;

@@ -1,4 +1,4 @@
-/* 2022 개정 교육과정 초등 3·4학년 국어·사회·과학 어휘 데이터
+/* 2022 개정 교육과정 초등 3~6학년 국어·사회·과학 어휘 데이터
  * tools/build_vocab.py 로 생성했습니다. (초성 자동 계산)
  */
 window.VOCAB_DATA = {
@@ -11,7 +11,9 @@ window.VOCAB_DATA = {
   ],
   "grades": [
     3,
-    4
+    4,
+    5,
+    6
   ],
   "units": {
     "국어": {
@@ -44,6 +46,21 @@ window.VOCAB_DATA = {
         "책 속의 길을 따라",
         "오가는 마음",
         "상상의 날개"
+      ],
+      "5": [
+        "작품을 즐겨요",
+        "여러 가지 매체 자료",
+        "타당성을 생각하며 토론해요",
+        "우리말 지킴이"
+      ],
+      "6": [
+        "자신의 삶과 관련지어 읽어요",
+        "상황에 맞게 표현해요",
+        "비판적으로 읽어요",
+        "관용 표현을 활용해요",
+        "타당한 근거로 글을 써요",
+        "글에 담긴 생각과 비교해요",
+        "작품으로 경험하기"
       ]
     },
     "사회": {
@@ -60,6 +77,22 @@ window.VOCAB_DATA = {
         "민주주의와 자치",
         "지역 문제를 해결하고 지역을 알리는 노력",
         "다양한 환경과 삶의 모습"
+      ],
+      "5": [
+        "우리나라 국토 여행",
+        "우리나라 지리 탐구",
+        "법과 인권의 보장",
+        "유적과 유물로 살펴본 옛 사람들의 생활",
+        "달라지는 시대, 변화하는 생활 모습",
+        "식민 통치와 저항, 전쟁이 바꾼 사회와 생활"
+      ],
+      "6": [
+        "평화 통일을 위한 노력, 민주화와 산업화",
+        "민주주의와 시민 참여",
+        "지구, 대륙 그리고 국가들",
+        "세계의 자연환경",
+        "시장경제와 국가 간 거래",
+        "지구촌 사람들"
       ]
     },
     "과학": {
@@ -82,6 +115,26 @@ window.VOCAB_DATA = {
         "생물과 환경",
         "여러 가지 기체",
         "기후변화와 우리 생활"
+      ],
+      "5": [
+        "지층과 화석",
+        "빛의 성질",
+        "용해와 용액",
+        "우리 몸의 구조와 기능",
+        "혼합물의 분리",
+        "열과 우리 생활",
+        "날씨와 우리 생활",
+        "자원과 에너지"
+      ],
+      "6": [
+        "산과 염기",
+        "물체의 운동",
+        "식물의 구조와 기능",
+        "지구의 운동",
+        "계절의 변화",
+        "물질의 연소",
+        "전기의 이용",
+        "과학과 나의 진로"
       ]
     }
   },
@@ -1260,6 +1313,142 @@ window.VOCAB_DATA = {
       ]
     },
     {
+      "id": "g3-soc-33",
+      "grade": 3,
+      "subject": "사회",
+      "unit": "사회 변화와 다양한 문화",
+      "word": "사회적",
+      "hanjaOrReading": "社會的 (모일 사, 모일 회, 과녁 적)",
+      "meaning": "사람들이 함께 살아가는 일과 관련된 것이에요.",
+      "example": "교통이 발달하면서 사회적 변화가 일어났어요.",
+      "quizHint": "함께 살아가는 일과 관련된 것",
+      "chosung": "ㅅㅎㅈ",
+      "chosungDistractors": [
+        "수호자",
+        "시험장",
+        "신학자"
+      ]
+    },
+    {
+      "id": "g3-soc-34",
+      "grade": 3,
+      "subject": "사회",
+      "unit": "사회 변화와 다양한 문화",
+      "word": "문화적",
+      "hanjaOrReading": "文化的 (글월 문, 될 화, 과녁 적)",
+      "meaning": "말, 음식, 놀이처럼 사람들이 함께 만든 생활 방식과 관련된 것이에요.",
+      "example": "다른 나라와 문화적으로 서로 배우려는 노력이 필요해요.",
+      "quizHint": "생활 방식과 관련된 것",
+      "chosung": "ㅁㅎㅈ",
+      "chosungDistractors": [
+        "문화재",
+        "면허증",
+        "무형적"
+      ]
+    },
+    {
+      "id": "g3-soc-35",
+      "grade": 3,
+      "subject": "사회",
+      "unit": "사회 변화와 다양한 문화",
+      "word": "긍정적",
+      "hanjaOrReading": "肯定的 (즐길 긍, 정할 정, 과녁 적)",
+      "meaning": "좋은 쪽으로 받아들이거나 좋은 결과가 나오는 모습이에요.",
+      "example": "통신이 발달한 것은 긍정적인 면도 있어요.",
+      "quizHint": "좋은 쪽인 모습",
+      "chosung": "ㄱㅈㅈ",
+      "chosungDistractors": [
+        "기증자",
+        "거주자",
+        "경쟁자"
+      ]
+    },
+    {
+      "id": "g3-soc-36",
+      "grade": 3,
+      "subject": "사회",
+      "unit": "사회 변화와 다양한 문화",
+      "word": "부정적",
+      "hanjaOrReading": "否定的 (아닐 부, 정할 정, 과녁 적)",
+      "meaning": "좋지 않은 쪽으로 받아들이거나 나쁜 결과가 나오는 모습이에요.",
+      "example": "교통이 편해진 대신 환경 오염 같은 부정적인 영향도 생겼어요.",
+      "quizHint": "좋지 않은 쪽인 모습",
+      "chosung": "ㅂㅈㅈ",
+      "chosungDistractors": [
+        "범죄자",
+        "부잣집",
+        "보조제"
+      ]
+    },
+    {
+      "id": "g3-soc-37",
+      "grade": 3,
+      "subject": "사회",
+      "unit": "일상에서 만나는 과거",
+      "word": "역사적",
+      "hanjaOrReading": "歷史的 (지날 력, 역사 사, 과녁 적)",
+      "meaning": "옛날부터 지금까지 살아온 일과 관련된 것이에요.",
+      "example": "독도가 우리 땅임을 보여 주는 역사적 기록이 많아요.",
+      "quizHint": "옛날부터 이어온 일과 관련된 것",
+      "chosung": "ㅇㅅㅈ",
+      "chosungDistractors": [
+        "영수증",
+        "암살자",
+        "이사장"
+      ]
+    },
+    {
+      "id": "g3-soc-38",
+      "grade": 3,
+      "subject": "사회",
+      "unit": "옛날과 오늘날의 생활 모습",
+      "word": "전통적",
+      "hanjaOrReading": "傳統的 (전할 전, 잇을 통, 과녁 적)",
+      "meaning": "옛날부터 이어져 내려오는 방식과 관련된 것이에요.",
+      "example": "한복은 우리나라의 전통적인 옷이에요.",
+      "quizHint": "옛날부터 이어져 온 방식과 관련된 것",
+      "chosung": "ㅈㅌㅈ",
+      "chosungDistractors": [
+        "진통제",
+        "쟁탈전",
+        "잠투정"
+      ]
+    },
+    {
+      "id": "g3-soc-39",
+      "grade": 3,
+      "subject": "사회",
+      "unit": "옛날과 오늘날의 생활 모습",
+      "word": "현대적",
+      "hanjaOrReading": "現代的 (나타날 현, 대할 대, 과녁 적)",
+      "meaning": "오늘날의 모습과 관련된 것이에요.",
+      "example": "동네에 현대적인 건물과 오래된 한옥이 함께 있어요.",
+      "quizHint": "오늘날의 모습과 관련된 것",
+      "chosung": "ㅎㄷㅈ",
+      "chosungDistractors": [
+        "협동적",
+        "해답자",
+        "회담장"
+      ]
+    },
+    {
+      "id": "g3-soc-40",
+      "grade": 3,
+      "subject": "사회",
+      "unit": "우리가 사는 곳",
+      "word": "공공시설",
+      "hanjaOrReading": "公共 (함께 공, 함께 공) + 施設 (펼 시, 베풀 설)",
+      "meaning": "모두가 함께 쓰도록 만들어 놓은 시설이에요.",
+      "example": "도서관과 체육관은 우리 동네의 공공시설이에요.",
+      "quizHint": "모두가 함께 쓰는 시설",
+      "chosung": "ㄱㄱㅅㅅ",
+      "chosungDistractors": [
+        "관광시설",
+        "긴급수술",
+        "기관소송"
+      ]
+    },
+    {
       "id": "g3-sci-01",
       "grade": 3,
       "subject": "과학",
@@ -1971,6 +2160,176 @@ window.VOCAB_DATA = {
         "역사",
         "위상",
         "음식"
+      ]
+    },
+    {
+      "id": "g3-sci-43",
+      "grade": 3,
+      "subject": "과학",
+      "unit": "생물의 한살이",
+      "word": "탐구",
+      "hanjaOrReading": "探究 (찾을 탐, 구할 구)",
+      "meaning": "알고 싶은 것을 깊이 찾아 알아보는 것이에요.",
+      "example": "강낭콩이 자라는 모습을 날마다 탐구했어요.",
+      "quizHint": "알고 싶은 것을 깊이 찾아 알아보기",
+      "chosung": "ㅌㄱ",
+      "chosungDistractors": [
+        "태국",
+        "태그",
+        "퇴근"
+      ]
+    },
+    {
+      "id": "g3-sci-44",
+      "grade": 3,
+      "subject": "과학",
+      "unit": "생물의 한살이",
+      "word": "과학적",
+      "hanjaOrReading": "科學的 (과목 과, 배울 학, 과녁 적)",
+      "meaning": "과학이나 과학의 방법과 관련된 것이에요.",
+      "example": "궁금한 것을 과학적인 방법으로 확인했어요.",
+      "quizHint": "과학과 관련된 것",
+      "chosung": "ㄱㅎㅈ",
+      "chosungDistractors": [
+        "가해자",
+        "고화질",
+        "경화증"
+      ]
+    },
+    {
+      "id": "g3-sci-45",
+      "grade": 3,
+      "subject": "과학",
+      "unit": "생물의 한살이",
+      "word": "연속",
+      "hanjaOrReading": "連續 (잇닿을 련, 이을 속)",
+      "meaning": "끊이지 않고 계속 이어지는 것이에요.",
+      "example": "생물의 한살이는 태어나서 죽을 때까지 연속 이어지는 과정이에요.",
+      "quizHint": "끊이지 않고 계속 이어지기",
+      "chosung": "ㅇㅅ",
+      "chosungDistractors": [
+        "의사",
+        "인생",
+        "음식"
+      ]
+    },
+    {
+      "id": "g3-sci-46",
+      "grade": 3,
+      "subject": "과학",
+      "unit": "물체와 물질",
+      "word": "실험",
+      "hanjaOrReading": "實驗 (열매 실, 시험할 험)",
+      "meaning": "궁금한 것을 확인하려고 직접 해 보는 것이에요.",
+      "example": "물에 물체를 넣어 보는 실험을 했어요.",
+      "quizHint": "직접 해 보고 확인하기",
+      "chosung": "ㅅㅎ",
+      "chosungDistractors": [
+        "사회",
+        "상황",
+        "생활"
+      ]
+    },
+    {
+      "id": "g3-sci-47",
+      "grade": 3,
+      "subject": "과학",
+      "unit": "물체와 물질",
+      "word": "특성",
+      "hanjaOrReading": "特性 (특별할 특, 성품 성)",
+      "meaning": "물질이나 생물이 가지고 있는 특별한 성질이에요.",
+      "example": "유리와 고무의 특성을 비교했어요.",
+      "quizHint": "가지고 있는 특별한 성질",
+      "chosung": "ㅌㅅ",
+      "chosungDistractors": [
+        "통신",
+        "특수",
+        "탄생"
+      ]
+    },
+    {
+      "id": "g3-sci-48",
+      "grade": 3,
+      "subject": "과학",
+      "unit": "물체와 물질",
+      "word": "화학적",
+      "hanjaOrReading": "化學的 (될 화, 배울 학, 과녁 적)",
+      "meaning": "물질이 다른 물질로 바뀌는 것과 관련된 것이에요.",
+      "example": "빵이 부풀어 오르는 것은 화학적인 변화예요.",
+      "quizHint": "물질이 다른 물질로 바뀌는 것과 관련된 것",
+      "chosung": "ㅎㅎㅈ",
+      "chosungDistractors": [
+        "화학자",
+        "흥행작",
+        "화학주"
+      ]
+    },
+    {
+      "id": "g3-sci-49",
+      "grade": 3,
+      "subject": "과학",
+      "unit": "힘과 우리 생활",
+      "word": "측정",
+      "hanjaOrReading": "測定 (잴 측, 정할 정)",
+      "meaning": "저울이나 자로 크기나 양을 재서 알아보는 것이에요.",
+      "example": "저울로 사과의 무게를 측정했어요.",
+      "quizHint": "재서 알아보기",
+      "chosung": "ㅊㅈ",
+      "chosungDistractors": [
+        "출장",
+        "최종",
+        "축제"
+      ]
+    },
+    {
+      "id": "g3-sci-50",
+      "grade": 3,
+      "subject": "과학",
+      "unit": "동물의 생활",
+      "word": "유형",
+      "hanjaOrReading": "類型 (무리 류, 모양 형)",
+      "meaning": "비슷한 특징을 가진 것끼리 묶은 갈래예요.",
+      "example": "동물을 사는 곳에 따라 여러 유형으로 나누었어요.",
+      "quizHint": "비슷한 것끼리 묶은 갈래",
+      "chosung": "ㅇㅎ",
+      "chosungDistractors": [
+        "영화",
+        "이해",
+        "오후"
+      ]
+    },
+    {
+      "id": "g3-sci-51",
+      "grade": 3,
+      "subject": "과학",
+      "unit": "지구와 바다",
+      "word": "규칙",
+      "hanjaOrReading": "規則 (법 규, 법 칙)",
+      "meaning": "일정한 방식으로 되풀이되는 것이에요.",
+      "example": "밀물과 썰물은 규칙적으로 되풀이돼요.",
+      "quizHint": "일정하게 되풀이되는 방식",
+      "chosung": "ㄱㅊ",
+      "chosungDistractors": [
+        "경찰",
+        "가치",
+        "근처"
+      ]
+    },
+    {
+      "id": "g3-sci-52",
+      "grade": 3,
+      "subject": "과학",
+      "unit": "감염병과 건강한 생활",
+      "word": "유지",
+      "hanjaOrReading": "維持 (이어잡을 유, 지킬 지)",
+      "meaning": "지금 상태가 계속 그대로 이어지게 하는 것이에요.",
+      "example": "건강을 유지하려면 규칙적으로 운동하고 잘 쉬어야 해요.",
+      "quizHint": "그대로 계속 이어지게 하기",
+      "chosung": "ㅇㅈ",
+      "chosungDistractors": [
+        "여자",
+        "안전",
+        "의자"
       ]
     },
     {
@@ -3266,6 +3625,312 @@ window.VOCAB_DATA = {
       ]
     },
     {
+      "id": "g4-soc-39",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "경제 활동과 지역 간 교류",
+      "word": "경제적",
+      "hanjaOrReading": "經濟的 (다스릴 경, 구제할 제, 과녁 적)",
+      "meaning": "돈을 벌고 쓰고 나누는 일, 곧 경제와 관련된 것이에요.",
+      "example": "우리 지역의 경제적 특징을 조사했어요.",
+      "quizHint": "돈을 벌고 쓰는 일과 관련된 것",
+      "chosung": "ㄱㅈㅈ",
+      "chosungDistractors": [
+        "기증자",
+        "거주자",
+        "경쟁자"
+      ]
+    },
+    {
+      "id": "g4-soc-40",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "경제 활동과 지역 간 교류",
+      "word": "효율적",
+      "hanjaOrReading": "效率的 (효과 효, 거느릴 률, 과녁 적)",
+      "meaning": "적은 시간과 노력으로 큰 효과를 내는 모습이에요.",
+      "example": "필요한 것을 한 번에 사면 시간을 아낄 수 있어 효율적이에요.",
+      "quizHint": "적은 노력으로 큰 효과를 내는 것",
+      "chosung": "ㅎㅇㅈ",
+      "chosungDistractors": [
+        "후원자",
+        "후유증",
+        "회의장"
+      ]
+    },
+    {
+      "id": "g4-soc-41",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "경제 활동과 지역 간 교류",
+      "word": "유통",
+      "hanjaOrReading": "流通 (흐를 류, 통할 통)",
+      "meaning": "물건이 만들어져 사람들이 살 수 있게 옮겨지고 팔리는 일이에요.",
+      "example": "농산물이 시장으로 유통되는 과정을 알아보았어요.",
+      "quizHint": "물건이 팔리기까지 옮겨지고 퍼지는 일",
+      "chosung": "ㅇㅌ",
+      "chosungDistractors": [
+        "은퇴",
+        "인턴",
+        "위탁"
+      ]
+    },
+    {
+      "id": "g4-soc-42",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "경제 활동과 지역 간 교류",
+      "word": "물가",
+      "hanjaOrReading": "物價 (물건 물, 값 가)",
+      "meaning": "물건의 값이 얼마인지를 이르는 말이에요.",
+      "example": "채소가 많이 나와서 물가가 내려갔어요.",
+      "quizHint": "물건의 값",
+      "chosung": "ㅁㄱ",
+      "chosungDistractors": [
+        "미국",
+        "무기",
+        "물건"
+      ]
+    },
+    {
+      "id": "g4-soc-43",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "경제 활동과 지역 간 교류",
+      "word": "소득",
+      "hanjaOrReading": "所得 (바 소, 얻을 득)",
+      "meaning": "일을 해서 버는 돈이에요.",
+      "example": "가족마다 소득이 달라서 쓸 수 있는 돈도 달라요.",
+      "quizHint": "일을 해서 버는 돈",
+      "chosung": "ㅅㄷ",
+      "chosungDistractors": [
+        "수도",
+        "시대",
+        "상대"
+      ]
+    },
+    {
+      "id": "g4-soc-44",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "경제 활동과 지역 간 교류",
+      "word": "저축",
+      "hanjaOrReading": "貯蓄 (쌓을 저, 쌓을 축)",
+      "meaning": "쓰지 않고 모아 두는 돈이에요.",
+      "example": "용돈을 저축해서 자전거를 샀어요.",
+      "quizHint": "쓰지 않고 모아 두기",
+      "chosung": "ㅈㅊ",
+      "chosungDistractors": [
+        "전체",
+        "정치",
+        "정책"
+      ]
+    },
+    {
+      "id": "g4-soc-45",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "경제 활동과 지역 간 교류",
+      "word": "예산",
+      "hanjaOrReading": "豫算 (미리 예, 셈 산)",
+      "meaning": "무엇을 사거나 하는 데 쓸 돈을 미리 헤아려 정한 것이에요.",
+      "example": "모둠별로 예산을 정하고 필요한 물건을 샀어요.",
+      "quizHint": "쓸 돈을 미리 헤아려 정한 것",
+      "chosung": "ㅇㅅ",
+      "chosungDistractors": [
+        "여성",
+        "의사",
+        "음식"
+      ]
+    },
+    {
+      "id": "g4-soc-46",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "민주주의와 자치",
+      "word": "권리",
+      "hanjaOrReading": "權利 (권세 권, 이로울 리)",
+      "meaning": "사람이 마땅히 누려야 하는 것이에요.",
+      "example": "어린이도 배우고 쉴 권리가 있어요.",
+      "quizHint": "마땅히 누려야 하는 것",
+      "chosung": "ㄱㄹ",
+      "chosungDistractors": [
+        "관련",
+        "기록",
+        "거리"
+      ]
+    },
+    {
+      "id": "g4-soc-47",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "민주주의와 자치",
+      "word": "의무",
+      "hanjaOrReading": "義務 (옳을 의, 힘쓸 무)",
+      "meaning": "마땅히 해야 하는 일이에요.",
+      "example": "학교 규칙을 지키는 것은 우리의 의무예요.",
+      "quizHint": "마땅히 해야 하는 일",
+      "chosung": "ㅇㅁ",
+      "chosungDistractors": [
+        "엄마",
+        "의미",
+        "유명"
+      ]
+    },
+    {
+      "id": "g4-soc-48",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "민주주의와 자치",
+      "word": "책임",
+      "hanjaOrReading": "責任 (맡을 책, 맡길 임)",
+      "meaning": "맡은 일을 끝까지 해내야 하는 것이에요.",
+      "example": "자기가 한 일에는 책임을 지고 깨끗이 정리해요.",
+      "quizHint": "맡은 일을 해내야 하는 것",
+      "chosung": "ㅊㅇ",
+      "chosungDistractors": [
+        "처음",
+        "촬영",
+        "차이"
+      ]
+    },
+    {
+      "id": "g4-soc-49",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "민주주의와 자치",
+      "word": "질서",
+      "hanjaOrReading": "秩序 (차례 질, 차례 서)",
+      "meaning": "여럿이 함께 어울리며 지켜야 하는 차례와 규칙이에요.",
+      "example": "줄을 서는 것은 공공 질서를 지키는 일이에요.",
+      "quizHint": "함께 지켜야 하는 차례와 규칙",
+      "chosung": "ㅈㅅ",
+      "chosungDistractors": [
+        "정신",
+        "자신",
+        "조사"
+      ]
+    },
+    {
+      "id": "g4-soc-50",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "민주주의와 자치",
+      "word": "제도",
+      "hanjaOrReading": "制度 (만들 제, 법도 도)",
+      "meaning": "사회가 오래 지켜 오는 규칙과 방식이에요.",
+      "example": "어려운 사람을 돕는 제도가 있어요.",
+      "quizHint": "사회가 정해 오래 지켜 오는 규칙",
+      "chosung": "ㅈㄷ",
+      "chosungDistractors": [
+        "자동",
+        "정당",
+        "집단"
+      ]
+    },
+    {
+      "id": "g4-soc-51",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "민주주의와 자치",
+      "word": "공정",
+      "hanjaOrReading": "公正 (공평할 공, 바를 정)",
+      "meaning": "어느 한쪽으로 치우치지 않고 바르고 공평한 것이에요.",
+      "example": "모둠에서 일을 공정하게 나누었어요.",
+      "quizHint": "치우치지 않고 공평한 것",
+      "chosung": "ㄱㅈ",
+      "chosungDistractors": [
+        "걱정",
+        "가족",
+        "결정"
+      ]
+    },
+    {
+      "id": "g4-soc-52",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "민주주의와 자치",
+      "word": "협력",
+      "hanjaOrReading": "協力 (힘쓸 협, 힘 력)",
+      "meaning": "힘을 모아 함께 하는 것이에요.",
+      "example": "마을 사람들이 협력해 공원을 깨끗이 했어요.",
+      "quizHint": "힘을 모아 함께 하기",
+      "chosung": "ㅎㄹ",
+      "chosungDistractors": [
+        "훈련",
+        "하루",
+        "혼란"
+      ]
+    },
+    {
+      "id": "g4-soc-53",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "민주주의와 자치",
+      "word": "양보",
+      "hanjaOrReading": "讓步 (사양할 양, 걸음 보)",
+      "meaning": "다른 사람을 위해 내 차례나 이익을 내어 주는 것이에요.",
+      "example": "친구와 의견이 다를 때 서로 양보했어요.",
+      "quizHint": "상대를 위해 내 것을 내어 주기",
+      "chosung": "ㅇㅂ",
+      "chosungDistractors": [
+        "일본",
+        "일반",
+        "앨범"
+      ]
+    },
+    {
+      "id": "g4-soc-54",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "민주주의와 자치",
+      "word": "타협",
+      "hanjaOrReading": "妥協 (온당할 타, 화합할 협)",
+      "meaning": "서로 조금씩 줄여서 의견이 맞도록 하는 것이에요.",
+      "example": "친구와 타협해서 노는 시간을 정했어요.",
+      "quizHint": "서로 조금씩 줄여 의견을 맞추기",
+      "chosung": "ㅌㅎ",
+      "chosungDistractors": [
+        "통합",
+        "통화",
+        "특허"
+      ]
+    },
+    {
+      "id": "g4-soc-55",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "지역 문제를 해결하고 지역을 알리는 노력",
+      "word": "보존",
+      "hanjaOrReading": "保存 (지킬 보, 있을 존)",
+      "meaning": "옛것이나 자연이 없어지지 않게 잘 지키는 것이에요.",
+      "example": "우리 지역의 문화유산을 보존하려는 노력이 필요해요.",
+      "quizHint": "없어지지 않게 잘 지키기",
+      "chosung": "ㅂㅈ",
+      "chosungDistractors": [
+        "발전",
+        "버전",
+        "부족"
+      ]
+    },
+    {
+      "id": "g4-soc-56",
+      "grade": 4,
+      "subject": "사회",
+      "unit": "다양한 환경과 삶의 모습",
+      "word": "환경적",
+      "hanjaOrReading": "環境的 (둘레 환, 지경 경, 과녁 적)",
+      "meaning": "산, 들, 바다, 날씨처럼 주변 조건과 관련된 것이에요.",
+      "example": "사람들은 환경적인 조건에 맞추어 생활 모습을 달리해요.",
+      "quizHint": "주변 조건과 관련된 것",
+      "chosung": "ㅎㄱㅈ",
+      "chosungDistractors": [
+        "후계자",
+        "합격자",
+        "현기증"
+      ]
+    },
+    {
       "id": "g4-sci-01",
       "grade": 4,
       "subject": "과학",
@@ -3977,6 +4642,3661 @@ window.VOCAB_DATA = {
         "탄소 발전기",
         "특수 발전기",
         "탄소 방전기"
+      ]
+    },
+    {
+      "id": "g4-sci-43",
+      "grade": 4,
+      "subject": "과학",
+      "unit": "물의 상태 변화",
+      "word": "상태",
+      "hanjaOrReading": "狀態 (형상 상, 모습 태)",
+      "meaning": "물질이 현재 어떤 모습으로 있는지를 이르는 말이에요.",
+      "example": "물은 고체, 액체, 기체의 세 가지 상태가 있어요.",
+      "quizHint": "현재 어떤 모습으로 있는지",
+      "chosung": "ㅅㅌ",
+      "chosungDistractors": [
+        "센터",
+        "스타",
+        "세트"
+      ]
+    },
+    {
+      "id": "g4-sci-44",
+      "grade": 4,
+      "subject": "과학",
+      "unit": "물의 상태 변화",
+      "word": "현상",
+      "hanjaOrReading": "現象 (나타날 현, 코끼리 상)",
+      "meaning": "눈으로 볼 수 있는 어떤 일이 일어나는 것이에요.",
+      "example": "물이 얼음이 되는 현상을 관찰했어요.",
+      "quizHint": "눈으로 볼 수 있는 일이 일어나는 것",
+      "chosung": "ㅎㅅ",
+      "chosungDistractors": [
+        "항상",
+        "회사",
+        "학생"
+      ]
+    },
+    {
+      "id": "g4-sci-45",
+      "grade": 4,
+      "subject": "과학",
+      "unit": "물의 상태 변화",
+      "word": "물리적",
+      "hanjaOrReading": "物理的 (물건 물, 다스릴 리, 과녁 적)",
+      "meaning": "물체의 모양이나 상태가 바뀌는 것과 관련된 것이에요.",
+      "example": "얼음이 녹아 물이 되는 것은 물리적인 변화예요.",
+      "quizHint": "모양이나 상태가 바뀌는 것과 관련된 것",
+      "chosung": "ㅁㄹㅈ",
+      "chosungDistractors": [
+        "무력증",
+        "모래질",
+        "명령자"
+      ]
+    },
+    {
+      "id": "g4-sci-46",
+      "grade": 4,
+      "subject": "과학",
+      "unit": "물의 상태 변화",
+      "word": "결론",
+      "hanjaOrReading": "結論 (맺을 결, 논할 론)",
+      "meaning": "실험이나 이야기의 마지막에 정리하여 내리는 생각이에요.",
+      "example": "실험을 마치고 물이 증발한다는 결론을 내렸어요.",
+      "quizHint": "마지막에 정리하여 내리는 생각",
+      "chosung": "ㄱㄹ",
+      "chosungDistractors": [
+        "관련",
+        "기록",
+        "거리"
+      ]
+    },
+    {
+      "id": "g4-sci-47",
+      "grade": 4,
+      "subject": "과학",
+      "unit": "자석의 이용",
+      "word": "작용",
+      "hanjaOrReading": "作用 (지을 작, 쓸 용)",
+      "meaning": "어떤 일이 일어나게 하는 힘의 일이에요.",
+      "example": "자석이 쇠를 끌어당기는 작용을 확인했어요.",
+      "quizHint": "어떤 일이 일어나게 하는 일",
+      "chosung": "ㅈㅇ",
+      "chosungDistractors": [
+        "지역",
+        "자유",
+        "지원"
+      ]
+    },
+    {
+      "id": "g4-sci-48",
+      "grade": 4,
+      "subject": "과학",
+      "unit": "땅의 변화",
+      "word": "형성",
+      "hanjaOrReading": "形成 (모양 형, 이룰 성)",
+      "meaning": "어떤 것이 만들어지거나 이루어지는 것이에요.",
+      "example": "흙과 모래가 오랜 시간 쌓여 지층이 형성돼요.",
+      "quizHint": "만들어지거나 이루어지기",
+      "chosung": "ㅎㅅ",
+      "chosungDistractors": [
+        "항상",
+        "회사",
+        "학생"
+      ]
+    },
+    {
+      "id": "g4-sci-49",
+      "grade": 4,
+      "subject": "과학",
+      "unit": "땅의 변화",
+      "word": "변형",
+      "hanjaOrReading": "變形 (변할 변, 모양 형)",
+      "meaning": "원래의 모양과 다르게 바뀌는 것이에요.",
+      "example": "지진으로 땅의 모양이 변형되었어요.",
+      "quizHint": "원래 모양과 다르게 바뀌기",
+      "chosung": "ㅂㅎ",
+      "chosungDistractors": [
+        "보호",
+        "번호",
+        "방향"
+      ]
+    },
+    {
+      "id": "g4-sci-50",
+      "grade": 4,
+      "subject": "과학",
+      "unit": "땅의 변화",
+      "word": "원인",
+      "hanjaOrReading": "原因 (근원 원, 인할 인)",
+      "meaning": "어떤 일이 일어나게 한 까닭이에요.",
+      "example": "산사태가 일어난 원인을 알아보았어요.",
+      "quizHint": "일이 일어나게 한 까닭",
+      "chosung": "ㅇㅇ",
+      "chosungDistractors": [
+        "아이",
+        "이유",
+        "음악"
+      ]
+    },
+    {
+      "id": "g4-sci-51",
+      "grade": 4,
+      "subject": "과학",
+      "unit": "밤하늘 관찰",
+      "word": "구성",
+      "hanjaOrReading": "構成 (얽을 구, 이룰 성)",
+      "meaning": "여러 부분이 모여 하나를 이루는 것이에요.",
+      "example": "태양계는 태양과 여러 행성으로 구성되어 있어요.",
+      "quizHint": "여러 부분이 모여 하나를 이루기",
+      "chosung": "ㄱㅅ",
+      "chosungDistractors": [
+        "감사",
+        "관심",
+        "기술"
+      ]
+    },
+    {
+      "id": "g4-sci-52",
+      "grade": 4,
+      "subject": "과학",
+      "unit": "밤하늘 관찰",
+      "word": "예상",
+      "hanjaOrReading": "豫想 (미리 예, 생각할 상)",
+      "meaning": "앞으로 일어날 일을 미리 생각해 보는 것이에요.",
+      "example": "내일 밤에 보일 달의 모양을 예상해 보았어요.",
+      "quizHint": "앞으로 일어날 일을 미리 생각하기",
+      "chosung": "ㅇㅅ",
+      "chosungDistractors": [
+        "의사",
+        "인생",
+        "음식"
+      ]
+    },
+    {
+      "id": "g4-sci-53",
+      "grade": 4,
+      "subject": "과학",
+      "unit": "생물과 환경",
+      "word": "회복",
+      "hanjaOrReading": "回復 (돌아올 회, 회복할 복)",
+      "meaning": "원래의 모습으로 다시 돌아오는 것이에요.",
+      "example": "불에 탄 숲도 오랜 시간이 지나면 다시 회복돼요.",
+      "quizHint": "원래 모습으로 다시 돌아오기",
+      "chosung": "ㅎㅂ",
+      "chosungDistractors": [
+        "행복",
+        "후보",
+        "확보"
+      ]
+    },
+    {
+      "id": "g4-sci-54",
+      "grade": 4,
+      "subject": "과학",
+      "unit": "기후변화와 우리 생활",
+      "word": "영향",
+      "hanjaOrReading": "影響 (그림자 영, 메아리 향)",
+      "meaning": "어떤 것이 다른 것에 주는 변화나 결과예요.",
+      "example": "기후변화는 우리 생활에 큰 영향을 줘요.",
+      "quizHint": "다른 것에 주는 변화나 결과",
+      "chosung": "ㅇㅎ",
+      "chosungDistractors": [
+        "영화",
+        "이해",
+        "오후"
+      ]
+    },
+    {
+      "id": "g4-sci-55",
+      "grade": 4,
+      "subject": "과학",
+      "unit": "기후변화와 우리 생활",
+      "word": "오염",
+      "hanjaOrReading": "汚染 (더러울 오, 물들 염)",
+      "meaning": "물, 공기, 흙이 더러워지는 것이에요.",
+      "example": "공장에서 나온 물이 강을 오염시켰어요.",
+      "quizHint": "물이나 공기가 더러워지기",
+      "chosung": "ㅇㅇ",
+      "chosungDistractors": [
+        "아이",
+        "이유",
+        "음악"
+      ]
+    },
+    {
+      "id": "g5-kor-01",
+      "grade": 5,
+      "subject": "국어",
+      "unit": "작품을 즐겨요",
+      "word": "소설",
+      "hanjaOrReading": "小說 (작을 소, 말씀 설)",
+      "meaning": "인물이 겪는 일을 이야기로 지어 쓴 글이에요.",
+      "example": "책에서 인물의 마음이 잘 드러난 소설을 읽었어요.",
+      "quizHint": "인물이 겪는 일을 이야기로 지어 쓴 글",
+      "chosung": "ㅅㅅ",
+      "chosungDistractors": [
+        "세상",
+        "수술",
+        "선생"
+      ]
+    },
+    {
+      "id": "g5-kor-02",
+      "grade": 5,
+      "subject": "국어",
+      "unit": "작품을 즐겨요",
+      "word": "직유",
+      "hanjaOrReading": "直喩 (곧을 직, 깨달을 유)",
+      "meaning": "'~처럼', '~같이'와 같은 말을 써서 다른 것에 빗대어 나타내는 표현이에요.",
+      "example": "'구름이 솜사탕 같다'는 직유예요.",
+      "quizHint": "'~처럼', '~같이'로 빗대어 말하기",
+      "chosung": "ㅈㅇ",
+      "chosungDistractors": [
+        "지역",
+        "자유",
+        "지원"
+      ]
+    },
+    {
+      "id": "g5-kor-03",
+      "grade": 5,
+      "subject": "국어",
+      "unit": "작품을 즐겨요",
+      "word": "은유",
+      "hanjaOrReading": "隱喩 (숨을 은, 깨달을 유)",
+      "meaning": "빗대는 말 없이 '~은/는 ~이다'처럼 다른 것에 빗대어 나타내는 표현이에요.",
+      "example": "'시간은 금이다'는 은유예요.",
+      "quizHint": "다른 것에 빗대어 '~이다'로 말하기",
+      "chosung": "ㅇㅇ",
+      "chosungDistractors": [
+        "아이",
+        "이유",
+        "음악"
+      ]
+    },
+    {
+      "id": "g5-kor-04",
+      "grade": 5,
+      "subject": "국어",
+      "unit": "작품을 즐겨요",
+      "word": "의인법",
+      "hanjaOrReading": "擬人法 (비길 의, 사람 인, 법 법)",
+      "meaning": "사람이 아닌 것을 사람처럼 말하거나 행동하게 표현하는 방법이에요.",
+      "example": "'꽃이 웃는다'는 의인법이에요.",
+      "quizHint": "사람이 아닌 것을 사람처럼 표현하기",
+      "chosung": "ㅇㅇㅂ",
+      "chosungDistractors": [
+        "영양분",
+        "양육비",
+        "아이비"
+      ]
+    },
+    {
+      "id": "g5-kor-05",
+      "grade": 5,
+      "subject": "국어",
+      "unit": "여러 가지 매체 자료",
+      "word": "매체",
+      "hanjaOrReading": "媒體 (중매 매, 몸 체)",
+      "meaning": "신문, 방송, 인터넷처럼 정보를 여러 사람에게 전하는 수단이에요.",
+      "example": "여러 가지 매체 자료를 찾아 발표했어요.",
+      "quizHint": "정보를 여러 사람에게 전하는 수단",
+      "chosung": "ㅁㅊ",
+      "chosungDistractors": [
+        "물체",
+        "며칠",
+        "마취"
+      ]
+    },
+    {
+      "id": "g5-kor-06",
+      "grade": 5,
+      "subject": "국어",
+      "unit": "우리말 지킴이",
+      "word": "고유어",
+      "hanjaOrReading": "固有語 (굳을 고, 있을 유, 말씀 어)",
+      "meaning": "우리말 가운데 본디부터 우리말로 쓰여 온 낱말이에요.",
+      "example": "'하늘', '바다', '나무'는 고유어예요.",
+      "quizHint": "본디부터 우리말로 쓰여 온 낱말",
+      "chosung": "ㄱㅇㅇ",
+      "chosungDistractors": [
+        "고양이",
+        "금요일",
+        "고아원"
+      ]
+    },
+    {
+      "id": "g5-kor-07",
+      "grade": 5,
+      "subject": "국어",
+      "unit": "우리말 지킴이",
+      "word": "한자어",
+      "hanjaOrReading": "漢字語 (한수 한, 글자 자, 말씀 어)",
+      "meaning": "한자로 적을 수 있는 우리말 낱말이에요.",
+      "example": "'학교', '국어'는 한자어예요.",
+      "quizHint": "한자로 적을 수 있는 낱말",
+      "chosung": "ㅎㅈㅇ",
+      "chosungDistractors": [
+        "항저우",
+        "환전업",
+        "홑자음"
+      ]
+    },
+    {
+      "id": "g5-kor-08",
+      "grade": 5,
+      "subject": "국어",
+      "unit": "우리말 지킴이",
+      "word": "외래어",
+      "hanjaOrReading": "外來語 (바깥 외, 올 래, 말씀 어)",
+      "meaning": "다른 나라 말이 우리말에 들어와 우리말처럼 쓰이는 낱말이에요.",
+      "example": "'버스', '컴퓨터'는 외래어예요.",
+      "quizHint": "다른 나라 말이 들어와 쓰이는 낱말",
+      "chosung": "ㅇㄹㅇ",
+      "chosungDistractors": [
+        "어린이",
+        "외로움",
+        "온라인"
+      ]
+    },
+    {
+      "id": "g5-kor-09",
+      "grade": 5,
+      "subject": "국어",
+      "unit": "우리말 지킴이",
+      "word": "속담",
+      "hanjaOrReading": "俗談 (풍속 속, 말씀 담)",
+      "meaning": "옛날부터 사람들이 자주 쓰는 짧고 재미있는 말이에요.",
+      "example": "'가는 말이 고와야 오는 말이 곱다'는 속담이에요.",
+      "quizHint": "옛날부터 자주 쓰는 짧은 말",
+      "chosung": "ㅅㄷ",
+      "chosungDistractors": [
+        "수도",
+        "시대",
+        "상대"
+      ]
+    },
+    {
+      "id": "g5-kor-10",
+      "grade": 5,
+      "subject": "국어",
+      "unit": "타당성을 생각하며 토론해요",
+      "word": "반론",
+      "hanjaOrReading": "反論 (돌이킬 반, 논할 론)",
+      "meaning": "다른 사람의 주장에 반대하며 논리적으로 말하는 것이에요.",
+      "example": "친구의 의견에 반론을 펴며 이유를 말했어요.",
+      "quizHint": "다른 주장에 반대하며 말하기",
+      "chosung": "ㅂㄹ",
+      "chosungDistractors": [
+        "바람",
+        "법률",
+        "배려"
+      ]
+    },
+    {
+      "id": "g5-soc-01",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 국토 여행",
+      "word": "영토",
+      "hanjaOrReading": "領土 (거느릴 령, 흙 토)",
+      "meaning": "나라의 땅이 되는 곳이에요.",
+      "example": "우리나라 영토는 한반도와 그 주변의 섬들로 이루어져 있어요.",
+      "quizHint": "나라의 땅이 되는 곳",
+      "chosung": "ㅇㅌ",
+      "chosungDistractors": [
+        "은퇴",
+        "인턴",
+        "위탁"
+      ]
+    },
+    {
+      "id": "g5-soc-02",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 국토 여행",
+      "word": "영해",
+      "hanjaOrReading": "領海 (거느릴 령, 바다 해)",
+      "meaning": "나라의 바다가 되는 곳이에요. 바닷가에서 일정한 거리까지의 바다예요.",
+      "example": "우리나라 영해에는 독도 주변 바다도 들어 있어요.",
+      "quizHint": "나라에 속한 바다",
+      "chosung": "ㅇㅎ",
+      "chosungDistractors": [
+        "영화",
+        "이해",
+        "오후"
+      ]
+    },
+    {
+      "id": "g5-soc-03",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 국토 여행",
+      "word": "영공",
+      "hanjaOrReading": "領空 (거느릴 령, 빌 공)",
+      "meaning": "나라의 하늘이 되는 곳이에요. 영토와 영해 위로 뻗은 하늘이에요.",
+      "example": "비행기는 우리나라 영공 안에서 안전하게 날아요.",
+      "quizHint": "나라에 속한 하늘",
+      "chosung": "ㅇㄱ",
+      "chosungDistractors": [
+        "얘기",
+        "인간",
+        "얼굴"
+      ]
+    },
+    {
+      "id": "g5-soc-04",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 국토 여행",
+      "word": "독도",
+      "hanjaOrReading": "獨島 (홀로 독, 섬 도)",
+      "meaning": "우리나라 동쪽 바다에 있는 섬으로, 우리 땅이에요.",
+      "example": "독도는 우리나라 영토이며 해양 생물이 많이 살아요.",
+      "quizHint": "우리나라 동쪽 바다의 우리 섬",
+      "chosung": "ㄷㄷ",
+      "chosungDistractors": [
+        "담당",
+        "대답",
+        "단독"
+      ]
+    },
+    {
+      "id": "g5-soc-05",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 국토 여행",
+      "word": "산지",
+      "hanjaOrReading": "山地 (뫼 산, 땅 지)",
+      "meaning": "산이 많은 땅이에요.",
+      "example": "우리나라 동쪽은 산지가 많고 서쪽은 평야가 넓어요.",
+      "quizHint": "산이 많은 땅",
+      "chosung": "ㅅㅈ",
+      "chosungDistractors": [
+        "사진",
+        "시작",
+        "시장"
+      ]
+    },
+    {
+      "id": "g5-soc-06",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 국토 여행",
+      "word": "하천",
+      "hanjaOrReading": "河川 (물 하, 내 천)",
+      "meaning": "땅 위로 흐르는 강과 시내를 이르는 말이에요.",
+      "example": "하천 주변에는 사람들이 모여 살았어요.",
+      "quizHint": "땅 위로 흐르는 강과 시내",
+      "chosung": "ㅎㅊ",
+      "chosungDistractors": [
+        "호출",
+        "해체",
+        "화초"
+      ]
+    },
+    {
+      "id": "g5-soc-07",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 국토 여행",
+      "word": "해안",
+      "hanjaOrReading": "海岸 (바다 해, 언덕 안)",
+      "meaning": "바다와 땅이 만나는 곳이에요.",
+      "example": "우리나라 해안에는 모래사장과 갯벌이 있어요.",
+      "quizHint": "바다와 땅이 만나는 곳",
+      "chosung": "ㅎㅇ",
+      "chosungDistractors": [
+        "해외",
+        "회의",
+        "행위"
+      ]
+    },
+    {
+      "id": "g5-soc-08",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 국토 여행",
+      "word": "반도",
+      "hanjaOrReading": "半島 (반 반, 섬 도)",
+      "meaning": "바다 쪽으로 길게 뻗어 나온 땅이에요.",
+      "example": "우리나라는 삼면이 바다로 둘러싸인 반도 국가예요.",
+      "quizHint": "바다로 길게 뻗은 땅",
+      "chosung": "ㅂㄷ",
+      "chosungDistractors": [
+        "반대",
+        "보도",
+        "밴드"
+      ]
+    },
+    {
+      "id": "g5-soc-09",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 국토 여행",
+      "word": "섬",
+      "hanjaOrReading": "고유어",
+      "meaning": "바다에 둘러싸여 있는 땅이에요.",
+      "example": "제주도는 우리나라에서 가장 큰 섬이에요.",
+      "quizHint": "바다에 둘러싸인 땅",
+      "chosung": "ㅅ",
+      "chosungDistractors": [
+        "수",
+        "새",
+        "살"
+      ]
+    },
+    {
+      "id": "g5-soc-10",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 지리 탐구",
+      "word": "기후",
+      "hanjaOrReading": "氣候 (기운 기, 기후 후)",
+      "meaning": "어느 지역에서 여러 해 동안 되풀이되는 날씨의 평균적인 모습이에요.",
+      "example": "우리나라는 사계절이 뚜렷한 기후를 가지고 있어요.",
+      "quizHint": "여러 해 동안의 평균적인 날씨",
+      "chosung": "ㄱㅎ",
+      "chosungDistractors": [
+        "결혼",
+        "계획",
+        "기회"
+      ]
+    },
+    {
+      "id": "g5-soc-11",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 지리 탐구",
+      "word": "계절풍",
+      "hanjaOrReading": "季節風 (계절 계, 마디 절, 바람 풍)",
+      "meaning": "계절에 따라 부는 방향이 바뀌는 바람이에요.",
+      "example": "여름에는 바다에서 땅으로 부는 계절풍이 불어요.",
+      "quizHint": "계절 따라 방향이 바뀌는 바람",
+      "chosung": "ㄱㅈㅍ",
+      "chosungDistractors": [
+        "고주파",
+        "개정판",
+        "공정표"
+      ]
+    },
+    {
+      "id": "g5-soc-12",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 지리 탐구",
+      "word": "장마",
+      "hanjaOrReading": "고유어",
+      "meaning": "여름철에 오랫동안 계속해서 내리는 비예요.",
+      "example": "장마가 길어지면 냇물이 넘치기도 해요.",
+      "quizHint": "여름철에 오래 내리는 비",
+      "chosung": "ㅈㅁ",
+      "chosungDistractors": [
+        "전문",
+        "주문",
+        "주말"
+      ]
+    },
+    {
+      "id": "g5-soc-13",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 지리 탐구",
+      "word": "태풍",
+      "hanjaOrReading": "颱風 (태풍 태, 바람 풍)",
+      "meaning": "여름과 가을 사이에 바다에서 불어오는 아주 센 바람이에요.",
+      "example": "태풍이 오기 전에 창문을 단단히 닫았어요.",
+      "quizHint": "여름·가을에 오는 아주 센 바람",
+      "chosung": "ㅌㅍ",
+      "chosungDistractors": [
+        "탈피",
+        "템포",
+        "타파"
+      ]
+    },
+    {
+      "id": "g5-soc-14",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 지리 탐구",
+      "word": "자연재해",
+      "hanjaOrReading": "自然災害 (스스로 자, 그럴 연, 재앙 재, 재앙 해)",
+      "meaning": "태풍, 홍수, 지진처럼 자연에서 일어나 사람들에게 피해를 주는 일이에요.",
+      "example": "기후변화로 자연재해가 더 자주 일어나요.",
+      "quizHint": "자연에서 일어나 피해를 주는 일",
+      "chosung": "ㅈㅇㅈㅎ",
+      "chosungDistractors": [
+        "자연정화",
+        "절연저항",
+        "자음조화"
+      ]
+    },
+    {
+      "id": "g5-soc-15",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 지리 탐구",
+      "word": "분포",
+      "hanjaOrReading": "分布 (나눌 분, 펼 포)",
+      "meaning": "일정한 범위에 나누어 퍼져 있는 모습이에요.",
+      "example": "우리나라 인구의 분포를 지도로 살펴보았어요.",
+      "quizHint": "나누어 퍼져 있는 모습",
+      "chosung": "ㅂㅍ",
+      "chosungDistractors": [
+        "배포",
+        "부품",
+        "부패"
+      ]
+    },
+    {
+      "id": "g5-soc-16",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 지리 탐구",
+      "word": "고령화",
+      "hanjaOrReading": "高齡化 (높을 고, 나이 령, 될 화)",
+      "meaning": "한 사회에서 나이 든 사람의 비율이 높아지는 것이에요.",
+      "example": "농촌 지역은 고령화로 일할 사람이 줄어들고 있어요.",
+      "quizHint": "나이 든 사람이 많아지기",
+      "chosung": "ㄱㄹㅎ",
+      "chosungDistractors": [
+        "관료화",
+        "계량화",
+        "기록화"
+      ]
+    },
+    {
+      "id": "g5-soc-17",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 지리 탐구",
+      "word": "저출산",
+      "hanjaOrReading": "低出産 (낮을 저, 날 출, 낳을 산)",
+      "meaning": "아기가 적게 태어나는 것이에요.",
+      "example": "저출산으로 학생이 줄어 문을 닫는 학교도 있어요.",
+      "quizHint": "아기가 적게 태어나기",
+      "chosung": "ㅈㅊㅅ",
+      "chosungDistractors": [
+        "제철소",
+        "정치색",
+        "점착성"
+      ]
+    },
+    {
+      "id": "g5-soc-18",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "우리나라 지리 탐구",
+      "word": "수도권",
+      "hanjaOrReading": "首都圈 (으뜸 수, 수도 도, 둘레 권)",
+      "meaning": "서울과 그 주변처럼 수도가 있는 넓은 지역이에요.",
+      "example": "우리나라 인구의 절반 이상이 수도권에 모여 살아요.",
+      "quizHint": "수도와 그 주변 지역",
+      "chosung": "ㅅㄷㄱ",
+      "chosungDistractors": [
+        "습도계",
+        "삼두근",
+        "시대극"
+      ]
+    },
+    {
+      "id": "g5-soc-19",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "법과 인권의 보장",
+      "word": "헌법",
+      "hanjaOrReading": "憲法 (법 헌, 법 법)",
+      "meaning": "나라의 기본이 되는 가장 중요한 법이에요.",
+      "example": "헌법에는 국민의 권리가 적혀 있어요.",
+      "quizHint": "나라의 기본이 되는 가장 중요한 법",
+      "chosung": "ㅎㅂ",
+      "chosungDistractors": [
+        "행복",
+        "후보",
+        "확보"
+      ]
+    },
+    {
+      "id": "g5-soc-20",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "법과 인권의 보장",
+      "word": "인권",
+      "hanjaOrReading": "人權 (사람 인, 권세 권)",
+      "meaning": "사람이 사람답게 살기 위해 마땅히 누려야 하는 권리예요.",
+      "example": "모든 사람은 태어날 때부터 인권을 가져요.",
+      "quizHint": "사람답게 살기 위해 누려야 하는 권리",
+      "chosung": "ㅇㄱ",
+      "chosungDistractors": [
+        "얘기",
+        "인간",
+        "얼굴"
+      ]
+    },
+    {
+      "id": "g5-soc-21",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "법과 인권의 보장",
+      "word": "기본권",
+      "hanjaOrReading": "基本權 (근본 기, 근본 본, 권세 권)",
+      "meaning": "헌법이 국민에게 보장해 주는 꼭 필요한 권리예요.",
+      "example": "교육을 받을 권리는 국민의 기본권이에요.",
+      "quizHint": "헌법이 보장해 주는 꼭 필요한 권리",
+      "chosung": "ㄱㅂㄱ",
+      "chosungDistractors": [
+        "경보기",
+        "경복궁",
+        "기부금"
+      ]
+    },
+    {
+      "id": "g5-soc-22",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "법과 인권의 보장",
+      "word": "평등권",
+      "hanjaOrReading": "平等權 (평평할 평, 같을 등, 권세 권)",
+      "meaning": "성별이나 나이 등에 차별받지 않고 똑같이 대우받을 권리예요.",
+      "example": "남자와 여자가 똑같이 대우받는 것은 평등권이에요.",
+      "quizHint": "차별받지 않고 똑같이 대우받을 권리",
+      "chosung": "ㅍㄷㄱ",
+      "chosungDistractors": [
+        "포대기",
+        "판독기",
+        "팔대가"
+      ]
+    },
+    {
+      "id": "g5-soc-23",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "법과 인권의 보장",
+      "word": "자유권",
+      "hanjaOrReading": "自由權 (스스로 자, 말미암을 유, 권세 권)",
+      "meaning": "자유롭게 생각하고 말하고 행동할 수 있는 권리예요.",
+      "example": "말할 자유와 종교의 자유는 자유권이에요.",
+      "quizHint": "자유롭게 생각하고 행동할 권리",
+      "chosung": "ㅈㅇㄱ",
+      "chosungDistractors": [
+        "주인공",
+        "지역구",
+        "지우개"
+      ]
+    },
+    {
+      "id": "g5-soc-24",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "법과 인권의 보장",
+      "word": "법",
+      "hanjaOrReading": "法 (법 법)",
+      "meaning": "사람들이 지켜야 할 규칙 중에서 나라가 정하고 어기면 벌을 주는 것이에요.",
+      "example": "법을 지키는 것은 사회의 질서를 지키는 일이에요.",
+      "quizHint": "나라가 정하고 꼭 지켜야 하는 규칙",
+      "chosung": "ㅂ",
+      "chosungDistractors": [
+        "번",
+        "본",
+        "볼"
+      ]
+    },
+    {
+      "id": "g5-soc-25",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "법과 인권의 보장",
+      "word": "차별",
+      "hanjaOrReading": "差別 (다를 차, 다를 별)",
+      "meaning": "성별, 나이, 피부색 같은 이유로 다르게 대우하는 것이에요.",
+      "example": "성별이나 나이로 친구를 차별하지 않아야 해요.",
+      "quizHint": "이유를 들어 다르게 대우하기",
+      "chosung": "ㅊㅂ",
+      "chosungDistractors": [
+        "출발",
+        "충분",
+        "초반"
+      ]
+    },
+    {
+      "id": "g5-soc-26",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "법과 인권의 보장",
+      "word": "침해",
+      "hanjaOrReading": "侵害 (더침 침, 해할 해)",
+      "meaning": "다른 사람의 권리나 이익을 해치는 것이에요.",
+      "example": "친구를 존중하지 않는 것은 인권 침해예요.",
+      "quizHint": "권리나 이익을 해치기",
+      "chosung": "ㅊㅎ",
+      "chosungDistractors": [
+        "축하",
+        "철학",
+        "취향"
+      ]
+    },
+    {
+      "id": "g5-soc-27",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "유적과 유물로 살펴본 옛 사람들의 생활",
+      "word": "구석기",
+      "hanjaOrReading": "舊石器 (옛 구, 돌 석, 그릇 기)",
+      "meaning": "돌을 깨서 만든 뗀석기를 처음 쓰기 시작한 아주 오랜 옛 시대예요.",
+      "example": "구석기 사람들은 동굴에서 살며 사냥을 했어요.",
+      "quizHint": "뗀석기를 쓰던 아주 오랜 옛 시대",
+      "chosung": "ㄱㅅㄱ",
+      "chosungDistractors": [
+        "개신교",
+        "계산기",
+        "가습기"
+      ]
+    },
+    {
+      "id": "g5-soc-28",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "유적과 유물로 살펴본 옛 사람들의 생활",
+      "word": "신석기",
+      "hanjaOrReading": "新石器 (새 신, 돌 석, 그릇 기)",
+      "meaning": "돌을 갈아 만든 간석기를 쓰고 농사를 짓기 시작한 시대예요.",
+      "example": "신석기 시대에는 빗살무늬 토기를 만들었어요.",
+      "quizHint": "간석기를 쓰고 농사를 지은 시대",
+      "chosung": "ㅅㅅㄱ",
+      "chosungDistractors": [
+        "소설가",
+        "수사관",
+        "손수건"
+      ]
+    },
+    {
+      "id": "g5-soc-29",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "유적과 유물로 살펴본 옛 사람들의 생활",
+      "word": "청동기",
+      "hanjaOrReading": "靑銅器 (푸를 청, 구리 동, 그릇 기)",
+      "meaning": "구리에 주석을 섞어 만든 청동 도구를 쓰던 시대예요.",
+      "example": "청동기 시대에는 고인돌을 만들었어요.",
+      "quizHint": "청동 도구를 쓰던 시대",
+      "chosung": "ㅊㄷㄱ",
+      "chosungDistractors": [
+        "창덕궁",
+        "차단기",
+        "청도군"
+      ]
+    },
+    {
+      "id": "g5-soc-30",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "유적과 유물로 살펴본 옛 사람들의 생활",
+      "word": "고조선",
+      "hanjaOrReading": "古朝鮮 (옛 고, 아침 조, 뵐 선)",
+      "meaning": "우리나라 역사상 처음으로 세워진 나라예요.",
+      "example": "고조선은 단군왕검이 세웠다고 전해져요.",
+      "quizHint": "우리 역사상 처음 세워진 나라",
+      "chosung": "ㄱㅈㅅ",
+      "chosungDistractors": [
+        "국제선",
+        "관중석",
+        "경쟁사"
+      ]
+    },
+    {
+      "id": "g5-soc-31",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "유적과 유물로 살펴본 옛 사람들의 생활",
+      "word": "삼국 시대",
+      "hanjaOrReading": "三國 (석 삼, 나라 국) + 時代 (때 시, 대할 대)",
+      "meaning": "고구려, 백제, 신라 세 나라가 함께 있던 시대예요.",
+      "example": "삼국 시대에는 각 나라가 힘을 키우며 겨루었어요.",
+      "quizHint": "고구려·백제·신라가 있던 시대",
+      "chosung": "ㅅㄱ ㅅㄷ",
+      "chosungDistractors": [
+        "상고시대",
+        "순간속도",
+        "사관생도"
+      ]
+    },
+    {
+      "id": "g5-soc-32",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "유적과 유물로 살펴본 옛 사람들의 생활",
+      "word": "발해",
+      "hanjaOrReading": "渤海 (물 이름 발, 바다 해)",
+      "meaning": "고구려 사람들이 세운 나라로, 대조영이 세웠어요.",
+      "example": "발해는 넓은 땅을 다스린 나라였어요.",
+      "quizHint": "대조영이 세워 고구려를 이은 나라",
+      "chosung": "ㅂㅎ",
+      "chosungDistractors": [
+        "보호",
+        "번호",
+        "방향"
+      ]
+    },
+    {
+      "id": "g5-soc-33",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "유적과 유물로 살펴본 옛 사람들의 생활",
+      "word": "고려",
+      "hanjaOrReading": "高麗 (높을 고, 고울 려)",
+      "meaning": "왕건이 세운 나라로, 고려청자와 팔만대장경이 유명해요.",
+      "example": "고려는 세계 최초로 금속 활자를 만들었어요.",
+      "quizHint": "왕건이 세운 나라",
+      "chosung": "ㄱㄹ",
+      "chosungDistractors": [
+        "관련",
+        "기록",
+        "거리"
+      ]
+    },
+    {
+      "id": "g5-soc-34",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "유적과 유물로 살펴본 옛 사람들의 생활",
+      "word": "상감 청자",
+      "hanjaOrReading": "象嵌 (모양 상, 새길 감) + 靑瓷 (푸를 청, 사기 그릇 자)",
+      "meaning": "그릇에 무늬를 새겨 넣어 만든 고려의 푸른 빛 그릇이에요.",
+      "example": "고려의 상감 청자는 세계적으로 아름다움을 인정받았어요.",
+      "quizHint": "무늬를 새겨 넣은 고려의 푸른 그릇",
+      "chosung": "ㅅㄱ ㅊㅈ",
+      "chosungDistractors": [
+        "시금치죽",
+        "순각천장",
+        "세간치장"
+      ]
+    },
+    {
+      "id": "g5-soc-35",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "유적과 유물로 살펴본 옛 사람들의 생활",
+      "word": "금속 활자",
+      "hanjaOrReading": "金屬 (쇠 금, 속할 속) + 活字 (살 활, 글자 자)",
+      "meaning": "쇠로 만들어 여러 번 찍어 낼 수 있는 글자예요.",
+      "example": "고려 사람들은 금속 활자로 책을 찍었어요.",
+      "quizHint": "쇠로 만든, 찍어 낼 수 있는 글자",
+      "chosung": "ㄱㅅ ㅎㅈ",
+      "chosungDistractors": [
+        "군사행정",
+        "군사협정",
+        "기성학자"
+      ]
+    },
+    {
+      "id": "g5-soc-36",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "달라지는 시대, 변화하는 생활 모습",
+      "word": "유교",
+      "hanjaOrReading": "儒敎 (선비 유, 가르칠 교)",
+      "meaning": "조선 시대 사람들의 생각과 생활에 큰 영향을 준 가르침이에요.",
+      "example": "조선에서는 유교의 예절을 중요하게 여겼어요.",
+      "quizHint": "조선 사람들의 생각과 생활에 큰 영향을 준 가르침",
+      "chosung": "ㅇㄱ",
+      "chosungDistractors": [
+        "얘기",
+        "인간",
+        "얼굴"
+      ]
+    },
+    {
+      "id": "g5-soc-37",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "달라지는 시대, 변화하는 생활 모습",
+      "word": "신분제",
+      "hanjaOrReading": "身分 (몸 신, 나눌 분) + 制 (만들 제)",
+      "meaning": "사람을 높고 낮은 계급으로 나누던 제도예요.",
+      "example": "조선 전기에는 신분제가 엄격해서 양반과 평민이 나뉘어 있었어요.",
+      "quizHint": "사람을 계급으로 나누던 제도",
+      "chosung": "ㅅㅂㅈ",
+      "chosungDistractors": [
+        "신분증",
+        "소비자",
+        "선발전"
+      ]
+    },
+    {
+      "id": "g5-soc-38",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "달라지는 시대, 변화하는 생활 모습",
+      "word": "실학",
+      "hanjaOrReading": "實學 (열매 실, 배울 학)",
+      "meaning": "조선 후기에 실제 생활에 도움이 되는 것을 연구한 학문이에요.",
+      "example": "실학자들은 농사와 의학, 지도 같은 것을 연구했어요.",
+      "quizHint": "실제 생활에 도움이 되는 것을 연구한 학문",
+      "chosung": "ㅅㅎ",
+      "chosungDistractors": [
+        "사회",
+        "상황",
+        "생활"
+      ]
+    },
+    {
+      "id": "g5-soc-39",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "달라지는 시대, 변화하는 생활 모습",
+      "word": "개항",
+      "hanjaOrReading": "開港 (열 개, 항구 항)",
+      "meaning": "다른 나라에 항구를 열어 무역을 시작한 것이에요.",
+      "example": "1876년에 개항하면서 우리나라에 많은 변화가 생겼어요.",
+      "quizHint": "다른 나라에 항구를 열기",
+      "chosung": "ㄱㅎ",
+      "chosungDistractors": [
+        "결혼",
+        "계획",
+        "기회"
+      ]
+    },
+    {
+      "id": "g5-soc-40",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "달라지는 시대, 변화하는 생활 모습",
+      "word": "문물",
+      "hanjaOrReading": "文物 (글월 문, 물건 물)",
+      "meaning": "어떤 시대나 나라의 제도와 물건, 문화를 아울러 이르는 말이에요.",
+      "example": "전차와 우체국 같은 근대 문물이 들어왔어요.",
+      "quizHint": "제도와 물건, 문화를 아울러 이르는 말",
+      "chosung": "ㅁㅁ",
+      "chosungDistractors": [
+        "몇몇",
+        "매매",
+        "멸망"
+      ]
+    },
+    {
+      "id": "g5-soc-41",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "식민 통치와 저항, 전쟁이 바꾼 사회와 생활",
+      "word": "식민지",
+      "hanjaOrReading": "植民地 (심을 식, 백성 민, 땅 지)",
+      "meaning": "다른 나라가 힘으로 빼앗아 자기 마음대로 다스리는 땅이에요.",
+      "example": "우리나라는 일제의 식민지가 되어 많은 고통을 겪었어요.",
+      "quizHint": "다른 나라에 빼앗긴 땅",
+      "chosung": "ㅅㅁㅈ",
+      "chosungDistractors": [
+        "사망자",
+        "수면제",
+        "사무장"
+      ]
+    },
+    {
+      "id": "g5-soc-42",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "식민 통치와 저항, 전쟁이 바꾼 사회와 생활",
+      "word": "의병",
+      "hanjaOrReading": "義兵 (옳을 의, 군사 병)",
+      "meaning": "외적이 침략했을 때 스스로 일어나 싸운 백성들의 군사예요.",
+      "example": "을미사변 뒤에 많은 의병이 일어났어요.",
+      "quizHint": "나라를 지키려고 스스로 일어난 군사",
+      "chosung": "ㅇㅂ",
+      "chosungDistractors": [
+        "일본",
+        "일반",
+        "앨범"
+      ]
+    },
+    {
+      "id": "g5-soc-43",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "식민 통치와 저항, 전쟁이 바꾼 사회와 생활",
+      "word": "독립운동",
+      "hanjaOrReading": "獨立 (홀로 독, 설 립) + 運動 (움직일 운, 움직일 동)",
+      "meaning": "나라의 자주권을 되찾으려고 힘쓴 일이에요.",
+      "example": "3·1 운동은 널리 퍼진 독립운동이었어요.",
+      "quizHint": "나라를 되찾으려고 힘쓴 일",
+      "chosung": "ㄷㄹㅇㄷ",
+      "chosungDistractors": [
+        "대륙 이동",
+        "다리 운동",
+        "두레 운동"
+      ]
+    },
+    {
+      "id": "g5-soc-44",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "식민 통치와 저항, 전쟁이 바꾼 사회와 생활",
+      "word": "임시정부",
+      "hanjaOrReading": "臨時 (임할 임, 때 시) + 政府 (정사 정, 정부 부)",
+      "meaning": "나라를 빼앗긴 뒤에 다른 곳에서 세운 임시 나라 기구예요.",
+      "example": "대한민국 임시정부는 1919년에 세워졌어요.",
+      "quizHint": "빼앗긴 뒤 다른 곳에서 세운 나라 기구",
+      "chosung": "ㅇㅅㅈㅂ",
+      "chosungDistractors": [
+        "온실재배",
+        "온상재배",
+        "연속재배"
+      ]
+    },
+    {
+      "id": "g5-soc-45",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "식민 통치와 저항, 전쟁이 바꾼 사회와 생활",
+      "word": "광복",
+      "hanjaOrReading": "光復 (빛 광, 돌아올 복)",
+      "meaning": "빼앗긴 나라를 다시 찾은 것이에요.",
+      "example": "1945년 8월 15일은 광복을 맞이한 날이에요.",
+      "quizHint": "빼앗긴 나라를 다시 찾기",
+      "chosung": "ㄱㅂ",
+      "chosungDistractors": [
+        "기분",
+        "공부",
+        "기본"
+      ]
+    },
+    {
+      "id": "g5-soc-46",
+      "grade": 5,
+      "subject": "사회",
+      "unit": "식민 통치와 저항, 전쟁이 바꾼 사회와 생활",
+      "word": "분단",
+      "hanjaOrReading": "分斷 (나눌 분, 끊을 단)",
+      "meaning": "하나였던 나라가 둘로 나뉜 것이에요.",
+      "example": "분단으로 가족이 남과 북으로 헤어지게 되었어요.",
+      "quizHint": "하나였던 나라가 둘로 나뉘기",
+      "chosung": "ㅂㄷ",
+      "chosungDistractors": [
+        "반대",
+        "보도",
+        "밴드"
+      ]
+    },
+    {
+      "id": "g5-sci-01",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "지층과 화석",
+      "word": "지층",
+      "hanjaOrReading": "地層 (땅 지, 층 층)",
+      "meaning": "땅속에 여러 가지 색과 두께로 쌓여 있는 층이에요.",
+      "example": "강가에서 지층이 쌓인 모습을 관찰했어요.",
+      "quizHint": "땅속에 여러 색과 두께로 쌓인 층",
+      "chosung": "ㅈㅊ",
+      "chosungDistractors": [
+        "전체",
+        "정치",
+        "정책"
+      ]
+    },
+    {
+      "id": "g5-sci-02",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "지층과 화석",
+      "word": "퇴적암",
+      "hanjaOrReading": "堆積巖 (쌓을 퇴, 쌓을 적, 바위 암)",
+      "meaning": "흙, 모래, 자갈이 쌓이고 굳어서 만들어진 암석이에요.",
+      "example": "사암, 이암, 역암은 모두 퇴적암이에요.",
+      "quizHint": "흙과 모래가 쌓이고 굳어서 된 암석",
+      "chosung": "ㅌㅈㅇ",
+      "chosungDistractors": [
+        "투자액",
+        "투자율",
+        "투쟁욕"
+      ]
+    },
+    {
+      "id": "g5-sci-03",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "지층과 화석",
+      "word": "사암",
+      "hanjaOrReading": "砂岩 (모래 사, 바위 암)",
+      "meaning": "모래가 굳어서 만들어진 퇴적암이에요.",
+      "example": "사암은 알갱이가 모래만 해요.",
+      "quizHint": "모래가 굳어서 된 암석",
+      "chosung": "ㅅㅇ",
+      "chosungDistractors": [
+        "사용",
+        "서울",
+        "사이"
+      ]
+    },
+    {
+      "id": "g5-sci-04",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "지층과 화석",
+      "word": "이암",
+      "hanjaOrReading": "泥巖 (진흙 이, 바위 암)",
+      "meaning": "진흙이 굳어서 만들어진 퇴적암이에요.",
+      "example": "이암은 알갱이가 아주 잘아 부드러워요.",
+      "quizHint": "진흙이 굳어서 된 암석",
+      "chosung": "ㅇㅇ",
+      "chosungDistractors": [
+        "아이",
+        "이유",
+        "음악"
+      ]
+    },
+    {
+      "id": "g5-sci-05",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "지층과 화석",
+      "word": "역암",
+      "hanjaOrReading": "礫巖 (조약돌 력, 바위 암)",
+      "meaning": "자갈이 굳어서 만들어진 퇴적암이에요.",
+      "example": "역암은 알갱이가 자갈만큼 커서 울퉁불퉁해요.",
+      "quizHint": "자갈이 굳어서 된 암석",
+      "chosung": "ㅇㅇ",
+      "chosungDistractors": [
+        "아이",
+        "이유",
+        "음악"
+      ]
+    },
+    {
+      "id": "g5-sci-06",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "지층과 화석",
+      "word": "화석",
+      "hanjaOrReading": "化石 (될 화, 돌 석)",
+      "meaning": "옛날 생물의 몸이나 흔적이 돌에 남아 있는 것이에요.",
+      "example": "박물관에서 공룡 화석을 보았어요.",
+      "quizHint": "옛날 생물의 흔적이 돌에 남은 것",
+      "chosung": "ㅎㅅ",
+      "chosungDistractors": [
+        "항상",
+        "회사",
+        "학생"
+      ]
+    },
+    {
+      "id": "g5-sci-07",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "빛의 성질",
+      "word": "직진",
+      "hanjaOrReading": "直進 (곧을 직, 나아갈 진)",
+      "meaning": "빛이 똑바로 곧게 나아가는 성질이에요.",
+      "example": "빛이 직진하기 때문에 그림자가 생겨요.",
+      "quizHint": "빛이 똑바로 곧게 나아가기",
+      "chosung": "ㅈㅈ",
+      "chosungDistractors": [
+        "제작",
+        "전쟁",
+        "존재"
+      ]
+    },
+    {
+      "id": "g5-sci-08",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "빛의 성질",
+      "word": "반사",
+      "hanjaOrReading": "反射 (되돌릴 반, 쏠 사)",
+      "meaning": "빛이 거울이나 물체에 부딪혀 방향을 바꾸어 되돌아가는 것이에요.",
+      "example": "거울에 비친 빛은 반사되어 눈에 보여요.",
+      "quizHint": "빛이 거울에 부딪혀 되돌아가기",
+      "chosung": "ㅂㅅ",
+      "chosungDistractors": [
+        "방송",
+        "발생",
+        "부산"
+      ]
+    },
+    {
+      "id": "g5-sci-09",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "빛의 성질",
+      "word": "굴절",
+      "hanjaOrReading": "屈折 (굽을 굴, 꺾을 절)",
+      "meaning": "빛이 물과 공기의 경계처럼 다른 곳으로 지나갈 때 꺾이는 것이에요.",
+      "example": "물속의 빨대가 꺾여 보이는 것은 빛의 굴절 때문이에요.",
+      "quizHint": "빛이 다른 곳으로 지날 때 꺾이기",
+      "chosung": "ㄱㅈ",
+      "chosungDistractors": [
+        "걱정",
+        "가족",
+        "결정"
+      ]
+    },
+    {
+      "id": "g5-sci-10",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "빛의 성질",
+      "word": "평면거울",
+      "hanjaOrReading": "平面 (평평할 평, 낯 면) + 고유어 거울",
+      "meaning": "납작하고 평평한 거울이에요.",
+      "example": "평면거울에 비친 내 모습을 보았어요.",
+      "quizHint": "납작하고 평평한 거울",
+      "chosung": "ㅍㅁㄱㅇ",
+      "chosungDistractors": [
+        "팔목걸이",
+        "포물거울",
+        "편무계약"
+      ]
+    },
+    {
+      "id": "g5-sci-11",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "빛의 성질",
+      "word": "초점",
+      "hanjaOrReading": "焦點 (탈 초, 점 점)",
+      "meaning": "빛이 한곳에 모이는 점이에요.",
+      "example": "볼록렌즈를 햇빛에 비추어 밝은 초점을 만들었어요.",
+      "quizHint": "빛이 한곳에 모이는 점",
+      "chosung": "ㅊㅈ",
+      "chosungDistractors": [
+        "출장",
+        "최종",
+        "축제"
+      ]
+    },
+    {
+      "id": "g5-sci-12",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "빛의 성질",
+      "word": "오목렌즈",
+      "hanjaOrReading": "고유어 오목 + 외래어 렌즈",
+      "meaning": "가운데가 가장 얇은 렌즈로, 빛을 넓게 퍼뜨리는 렌즈예요.",
+      "example": "오목렌즈로 보면 물체가 작아 보여요.",
+      "quizHint": "가운데가 얇고 빛을 퍼뜨리는 렌즈",
+      "chosung": "ㅇㅁㄹㅈ",
+      "chosungDistractors": [
+        "에밀레종",
+        "유물론자",
+        "운명론자"
+      ]
+    },
+    {
+      "id": "g5-sci-13",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "용해와 용액",
+      "word": "용해",
+      "hanjaOrReading": "溶解 (녹을 용, 풀 해)",
+      "meaning": "물질이 물에 골고루 녹는 것이에요.",
+      "example": "소금이 물에 용해되는 모습을 관찰했어요.",
+      "quizHint": "물질이 물에 골고루 녹기",
+      "chosung": "ㅇㅎ",
+      "chosungDistractors": [
+        "영화",
+        "이해",
+        "오후"
+      ]
+    },
+    {
+      "id": "g5-sci-14",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "용해와 용액",
+      "word": "용액",
+      "hanjaOrReading": "溶液 (녹을 용, 진 액)",
+      "meaning": "물질이 물에 녹아 골고루 섞인 것이에요.",
+      "example": "설탕을 녹인 물은 달콤한 용액이에요.",
+      "quizHint": "물질이 물에 녹아 섞인 것",
+      "chosung": "ㅇㅇ",
+      "chosungDistractors": [
+        "아이",
+        "이유",
+        "음악"
+      ]
+    },
+    {
+      "id": "g5-sci-15",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "용해와 용액",
+      "word": "용매",
+      "hanjaOrReading": "溶媒 (녹을 용, 중매 매)",
+      "meaning": "다른 물질을 녹여 주는 물질이에요.",
+      "example": "소금을 녹일 때 물은 용매예요.",
+      "quizHint": "다른 물질을 녹여 주는 물질",
+      "chosung": "ㅇㅁ",
+      "chosungDistractors": [
+        "엄마",
+        "의미",
+        "유명"
+      ]
+    },
+    {
+      "id": "g5-sci-16",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "용해와 용액",
+      "word": "용질",
+      "hanjaOrReading": "溶質 (녹을 용, 바탕 질)",
+      "meaning": "물에 녹는 물질이에요.",
+      "example": "설탕물에서 설탕은 용질이에요.",
+      "quizHint": "물에 녹는 물질",
+      "chosung": "ㅇㅈ",
+      "chosungDistractors": [
+        "여자",
+        "안전",
+        "의자"
+      ]
+    },
+    {
+      "id": "g5-sci-17",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "용해와 용액",
+      "word": "포화",
+      "hanjaOrReading": "飽和 (배부를 포, 화할 화)",
+      "meaning": "물질이 더 이상 녹지 않을 만큼 가득 녹은 상태예요.",
+      "example": "소금을 계속 넣으면 더 녹지 않는 포화 상태가 돼요.",
+      "quizHint": "더 녹지 않을 만큼 가득 녹은 상태",
+      "chosung": "ㅍㅎ",
+      "chosungDistractors": [
+        "포함",
+        "표현",
+        "평화"
+      ]
+    },
+    {
+      "id": "g5-sci-18",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "용해와 용액",
+      "word": "용해도",
+      "hanjaOrReading": "溶解度 (녹을 용, 풀 해, 법도 도)",
+      "meaning": "물 100그램에 녹을 수 있는 물질의 양이에요.",
+      "example": "물의 온도가 높을수록 설탕의 용해도가 커져요.",
+      "quizHint": "물에 녹을 수 있는 양",
+      "chosung": "ㅇㅎㄷ",
+      "chosungDistractors": [
+        "이해도",
+        "영향도",
+        "의학도"
+      ]
+    },
+    {
+      "id": "g5-sci-19",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "우리 몸의 구조와 기능",
+      "word": "세포",
+      "hanjaOrReading": "細胞 (가늘 세, 세포 포)",
+      "meaning": "생물의 몸을 이루는 가장 작은 단위예요.",
+      "example": "현미경으로 식물의 세포를 관찰했어요.",
+      "quizHint": "생물의 몸을 이루는 가장 작은 단위",
+      "chosung": "ㅅㅍ",
+      "chosungDistractors": [
+        "실패",
+        "상품",
+        "슈퍼"
+      ]
+    },
+    {
+      "id": "g5-sci-20",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "우리 몸의 구조와 기능",
+      "word": "소화",
+      "hanjaOrReading": "消化 (사라질 소, 될 화)",
+      "meaning": "먹은 음식이 몸에 흡수되기 좋게 잘게 나뉘는 것이에요.",
+      "example": "이가 음식을 잘게 부수어 소화를 돕는대요.",
+      "quizHint": "먹은 음식이 잘게 나뉘기",
+      "chosung": "ㅅㅎ",
+      "chosungDistractors": [
+        "사회",
+        "상황",
+        "생활"
+      ]
+    },
+    {
+      "id": "g5-sci-21",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "우리 몸의 구조와 기능",
+      "word": "순환",
+      "hanjaOrReading": "循環 (돌 순, 고리 환)",
+      "meaning": "심장이 피를 온몸으로 보내고 다시 받아들이는 것이에요.",
+      "example": "피가 온몸을 도는 순환 과정을 배웠어요.",
+      "quizHint": "피가 온몸을 돌고 다시 돌아오기",
+      "chosung": "ㅅㅎ",
+      "chosungDistractors": [
+        "사회",
+        "상황",
+        "생활"
+      ]
+    },
+    {
+      "id": "g5-sci-22",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "우리 몸의 구조와 기능",
+      "word": "호흡",
+      "hanjaOrReading": "呼吸 (숨 쉴 호, 숨 쉴 흡)",
+      "meaning": "숨을 들이쉬고 내쉬는 것이에요.",
+      "example": "운동을 하면 호흡이 빨라져요.",
+      "quizHint": "숨을 들이쉬고 내쉬기",
+      "chosung": "ㅎㅎ",
+      "chosungDistractors": [
+        "협회",
+        "화학",
+        "후회"
+      ]
+    },
+    {
+      "id": "g5-sci-23",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "우리 몸의 구조와 기능",
+      "word": "배설",
+      "hanjaOrReading": "排泄 (물리칠 배, 샐 설)",
+      "meaning": "몸에 생긴 필요 없는 것을 몸 밖으로 내보내는 것이에요.",
+      "example": "콩팥은 오줌을 만들어 배설을 도와요.",
+      "quizHint": "몸에 필요 없는 것을 밖으로 내보내기",
+      "chosung": "ㅂㅅ",
+      "chosungDistractors": [
+        "방송",
+        "발생",
+        "부산"
+      ]
+    },
+    {
+      "id": "g5-sci-24",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "우리 몸의 구조와 기능",
+      "word": "심장",
+      "hanjaOrReading": "心臟 (마음 심, 오장 장)",
+      "meaning": "피를 온몸으로 보내는 주먹만 한 크기의 기관이에요.",
+      "example": "달리기를 하면 심장이 빨리 뛰어요.",
+      "quizHint": "피를 온몸으로 보내는 기관",
+      "chosung": "ㅅㅈ",
+      "chosungDistractors": [
+        "사진",
+        "시작",
+        "시장"
+      ]
+    },
+    {
+      "id": "g5-sci-25",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "우리 몸의 구조와 기능",
+      "word": "폐",
+      "hanjaOrReading": "肺 (허파 폐)",
+      "meaning": "숨을 쉴 때 공기가 드나드는 허파예요.",
+      "example": "폐로 공기를 들이마셔요.",
+      "quizHint": "숨 쉬는 공기가 드나드는 곳",
+      "chosung": "ㅍ",
+      "chosungDistractors": [
+        "피",
+        "팔",
+        "편"
+      ]
+    },
+    {
+      "id": "g5-sci-26",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "혼합물의 분리",
+      "word": "혼합물",
+      "hanjaOrReading": "混合物 (섞을 혼, 합할 합, 물건 물)",
+      "meaning": "두 가지 이상의 물질이 성질이 변하지 않은 채 섞여 있는 것이에요.",
+      "example": "모래와 자갈이 섞인 것은 혼합물이에요.",
+      "quizHint": "두 가지 이상이 성질 그대로 섞여 있는 것",
+      "chosung": "ㅎㅎㅁ",
+      "chosungDistractors": [
+        "화합물",
+        "흥행물",
+        "혼합문"
+      ]
+    },
+    {
+      "id": "g5-sci-27",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "혼합물의 분리",
+      "word": "분리",
+      "hanjaOrReading": "分離 (나눌 분, 떠날 리)",
+      "meaning": "섞여 있는 것을 따로따로 나누는 것이에요.",
+      "example": "크로마토그래피로 사인펜의 여러 색을 분리했어요.",
+      "quizHint": "섞인 것을 따로따로 나누기",
+      "chosung": "ㅂㄹ",
+      "chosungDistractors": [
+        "바람",
+        "보리",
+        "비료"
+      ]
+    },
+    {
+      "id": "g5-sci-28",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "혼합물의 분리",
+      "word": "거름",
+      "hanjaOrReading": "고유어",
+      "meaning": "체에 걸러서 알갱이의 크기로 혼합물을 나누는 것이에요.",
+      "example": "체로 거름하여 굵은 돌을 걸러 냈어요.",
+      "quizHint": "체에 걸러 알갱이 크기로 나누기",
+      "chosung": "ㄱㄹ",
+      "chosungDistractors": [
+        "관련",
+        "기록",
+        "거리"
+      ]
+    },
+    {
+      "id": "g5-sci-29",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "혼합물의 분리",
+      "word": "밀도",
+      "hanjaOrReading": "密度 (빽빽할 밀, 법도 도)",
+      "meaning": "물질이 얼마나 빽빽하게 들어 있는지를 나타낸 것이에요.",
+      "example": "기름과 물은 밀도가 달라서 층이 나뉘어요.",
+      "quizHint": "얼마나 빽빽하게 들어 있는지",
+      "chosung": "ㅁㄷ",
+      "chosungDistractors": [
+        "모델",
+        "무대",
+        "모드"
+      ]
+    },
+    {
+      "id": "g5-sci-30",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "열과 우리 생활",
+      "word": "온도",
+      "hanjaOrReading": "溫度 (따뜻할 온, 법도 도)",
+      "meaning": "물체가 얼마나 따뜻하고 차가운지를 나타내는 정도예요.",
+      "example": "온도계로 물의 온도를 쟀어요.",
+      "quizHint": "얼마나 따뜻하고 차가운지의 정도",
+      "chosung": "ㅇㄷ",
+      "chosungDistractors": [
+        "아들",
+        "운동",
+        "이동"
+      ]
+    },
+    {
+      "id": "g5-sci-31",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "열과 우리 생활",
+      "word": "전도",
+      "hanjaOrReading": "傳導 (전할 전, 이끌 도)",
+      "meaning": "고체에서 열이 닿는 곳을 따라 옮겨 가는 것이에요.",
+      "example": "쇠숟가락을 뜨거운 국에 넣으면 손잡이가 뜨거워지는 것은 전도 때문이에요.",
+      "quizHint": "고체에서 열이 이어 옮겨 가기",
+      "chosung": "ㅈㄷ",
+      "chosungDistractors": [
+        "자동",
+        "정당",
+        "집단"
+      ]
+    },
+    {
+      "id": "g5-sci-32",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "열과 우리 생활",
+      "word": "대류",
+      "hanjaOrReading": "對流 (대할 대, 흐를 류)",
+      "meaning": "액체나 기체가 움직이며 열을 옮겨 가는 것이에요.",
+      "example": "방 안 공기가 돌며 따뜻해지는 것은 대류 때문이에요.",
+      "quizHint": "액체나 기체가 움직이며 열이 옮겨 가기",
+      "chosung": "ㄷㄹ",
+      "chosungDistractors": [
+        "달러",
+        "다리",
+        "동료"
+      ]
+    },
+    {
+      "id": "g5-sci-33",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "열과 우리 생활",
+      "word": "복사",
+      "hanjaOrReading": "輻射 (바퀴살 복, 쏠 사)",
+      "meaning": "열이 물질을 거치지 않고 전달되는 것이에요.",
+      "example": "모닥불에 손을 대지 않아도 따뜻한 것은 복사 때문이에요.",
+      "quizHint": "거치지 않고 열이 전해지기",
+      "chosung": "ㅂㅅ",
+      "chosungDistractors": [
+        "방송",
+        "발생",
+        "부산"
+      ]
+    },
+    {
+      "id": "g5-sci-34",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "열과 우리 생활",
+      "word": "단열",
+      "hanjaOrReading": "斷熱 (끊을 단, 더울 열)",
+      "meaning": "열이 옮겨 가지 못하게 막는 것이에요.",
+      "example": "보온병은 단열이 잘되어 물이 오래 따뜻해요.",
+      "quizHint": "열이 옮겨 가지 못하게 막기",
+      "chosung": "ㄷㅇ",
+      "chosungDistractors": [
+        "동안",
+        "다음",
+        "도움"
+      ]
+    },
+    {
+      "id": "g5-sci-35",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "날씨와 우리 생활",
+      "word": "습도",
+      "hanjaOrReading": "濕度 (젖을 습, 법도 도)",
+      "meaning": "공기 속에 수증기가 얼마나 들어 있는지의 정도예요.",
+      "example": "장마철에는 습도가 높아 빨래가 잘 마르지 않아요.",
+      "quizHint": "공기 속 수증기의 양",
+      "chosung": "ㅅㄷ",
+      "chosungDistractors": [
+        "수도",
+        "시대",
+        "상대"
+      ]
+    },
+    {
+      "id": "g5-sci-36",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "날씨와 우리 생활",
+      "word": "이슬",
+      "hanjaOrReading": "고유어",
+      "meaning": "밤사이 기온이 내려가 풀잎에 맺힌 물방울이에요.",
+      "example": "아침에 풀잎에 맺힌 이슬을 보았어요.",
+      "quizHint": "풀잎에 맺힌 아침 물방울",
+      "chosung": "ㅇㅅ",
+      "chosungDistractors": [
+        "의사",
+        "인생",
+        "음식"
+      ]
+    },
+    {
+      "id": "g5-sci-37",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "날씨와 우리 생활",
+      "word": "안개",
+      "hanjaOrReading": "고유어",
+      "meaning": "땅 가까이에 떠 있는 아주 작은 물방울이에요.",
+      "example": "아침에 안개가 껴서 앞이 잘 보이지 않았어요.",
+      "quizHint": "땅 가까이에 낀 물방울",
+      "chosung": "ㅇㄱ",
+      "chosungDistractors": [
+        "얘기",
+        "인간",
+        "얼굴"
+      ]
+    },
+    {
+      "id": "g5-sci-38",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "날씨와 우리 생활",
+      "word": "구름",
+      "hanjaOrReading": "고유어",
+      "meaning": "하늘에 떠 있는 물방울이나 얼음 알갱이의 덩어리예요.",
+      "example": "하늘에 구름이 많이 끼어 비가 왔어요.",
+      "quizHint": "하늘에 떠 있는 물방울 덩어리",
+      "chosung": "ㄱㄹ",
+      "chosungDistractors": [
+        "관련",
+        "기록",
+        "거리"
+      ]
+    },
+    {
+      "id": "g5-sci-39",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "날씨와 우리 생활",
+      "word": "고기압",
+      "hanjaOrReading": "高氣壓 (높을 고, 기운 기, 누를 압)",
+      "meaning": "공기가 눌리는 힘이 주변보다 높은 곳이에요.",
+      "example": "고기압이 오면 날씨가 맑아요.",
+      "quizHint": "공기가 누르는 힘이 주변보다 센 곳",
+      "chosung": "ㄱㄱㅇ",
+      "chosungDistractors": [
+        "귀걸이",
+        "공기업",
+        "공고일"
+      ]
+    },
+    {
+      "id": "g5-sci-40",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "날씨와 우리 생활",
+      "word": "저기압",
+      "hanjaOrReading": "低氣壓 (낮을 저, 기운 기, 누를 압)",
+      "meaning": "공기가 눌리는 힘이 주변보다 낮은 곳이에요.",
+      "example": "저기압이 오면 구름이 끼고 비가 와요.",
+      "quizHint": "공기가 누르는 힘이 주변보다 약한 곳",
+      "chosung": "ㅈㄱㅇ",
+      "chosungDistractors": [
+        "즐거움",
+        "중공업",
+        "자가용"
+      ]
+    },
+    {
+      "id": "g5-sci-41",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "자원과 에너지",
+      "word": "화석 연료",
+      "hanjaOrReading": "化石 (될 화, 돌 석) + 燃料 (지를 연, 땔 료)",
+      "meaning": "석유와 석탄처럼 옛날 생물에서 만들어진 연료예요.",
+      "example": "화석 연료를 태우면 이산화탄소가 나와요.",
+      "quizHint": "옛날 생물에서 만들어진 연료",
+      "chosung": "ㅎㅅ ㅇㄹ",
+      "chosungDistractors": [
+        "학습이론",
+        "화석인류",
+        "현생인류"
+      ]
+    },
+    {
+      "id": "g5-sci-42",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "자원과 에너지",
+      "word": "태양광",
+      "hanjaOrReading": "太陽 (큰 태, 볕 양) + 光 (빛 광)",
+      "meaning": "햇빛을 이용해 전기를 만드는 것이에요.",
+      "example": "집 지붕에 태양광 발전기를 설치했어요.",
+      "quizHint": "햇빛을 이용해 전기를 만드는 것",
+      "chosung": "ㅌㅇㄱ",
+      "chosungDistractors": [
+        "타이가",
+        "통일감",
+        "타악기"
+      ]
+    },
+    {
+      "id": "g5-sci-43",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "자원과 에너지",
+      "word": "풍력",
+      "hanjaOrReading": "風力 (바람 풍, 힘 력)",
+      "meaning": "바람의 힘을 이용해 전기를 만드는 것이에요.",
+      "example": "바닷가에 풍력 발전기가 서 있어요.",
+      "quizHint": "바람의 힘을 이용해 전기를 만드는 것",
+      "chosung": "ㅍㄹ",
+      "chosungDistractors": [
+        "프로",
+        "폭력",
+        "파리"
+      ]
+    },
+    {
+      "id": "g5-sci-44",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "자원과 에너지",
+      "word": "수력",
+      "hanjaOrReading": "水力 (물 수, 힘 력)",
+      "meaning": "물이 높은 곳에서 떨어지는 힘을 이용하는 것이에요.",
+      "example": "댐에서는 수력으로 전기를 만들어요.",
+      "quizHint": "물이 떨어지는 힘을 이용하는 것",
+      "chosung": "ㅅㄹ",
+      "chosungDistractors": [
+        "사람",
+        "소리",
+        "사랑"
+      ]
+    },
+    {
+      "id": "g5-sci-45",
+      "grade": 5,
+      "subject": "과학",
+      "unit": "자원과 에너지",
+      "word": "전환",
+      "hanjaOrReading": "轉換 (구를 전, 바꿀 환)",
+      "meaning": "한 형태가 다른 형태로 바뀌는 것이에요.",
+      "example": "전기로 물을 데우는 것은 에너지의 전환이에요.",
+      "quizHint": "다른 형태로 바뀌기",
+      "chosung": "ㅈㅎ",
+      "chosungDistractors": [
+        "전화",
+        "진행",
+        "종합"
+      ]
+    },
+    {
+      "id": "g6-kor-01",
+      "grade": 6,
+      "subject": "국어",
+      "unit": "상황에 맞게 표현해요",
+      "word": "목적어",
+      "hanjaOrReading": "目的語 (눈 목, 과녁 적, 말씀 어)",
+      "meaning": "문장에서 '무엇을, 누구를'에 해당하는 부분이에요.",
+      "example": "'책을 읽는다.'에서 목적어는 '책을'이에요.",
+      "quizHint": "'무엇을, 누구를'에 해당하는 말",
+      "chosung": "ㅁㅈㅇ",
+      "chosungDistractors": [
+        "무작위",
+        "멋쟁이",
+        "문자열"
+      ]
+    },
+    {
+      "id": "g6-kor-02",
+      "grade": 6,
+      "subject": "국어",
+      "unit": "상황에 맞게 표현해요",
+      "word": "호응",
+      "hanjaOrReading": "呼應 (부를 호, 응할 응)",
+      "meaning": "문장에서 주어와 서술어처럼 맡은 부분끼리 서로 잘 맞는 것이에요.",
+      "example": "주어와 서술어가 잘 호응하도록 문장을 만들었어요.",
+      "quizHint": "맡은 부분끼리 서로 잘 맞기",
+      "chosung": "ㅎㅇ",
+      "chosungDistractors": [
+        "해외",
+        "회의",
+        "행위"
+      ]
+    },
+    {
+      "id": "g6-kor-03",
+      "grade": 6,
+      "subject": "국어",
+      "unit": "비판적으로 읽어요",
+      "word": "함축",
+      "hanjaOrReading": "含蓄 (머금을 함, 쌓을 축)",
+      "meaning": "속에 뜻을 담아 겉으로는 드러내지 않는 것이에요.",
+      "example": "글에 함축된 뜻을 문맥을 보며 추론했어요.",
+      "quizHint": "속에 뜻을 담아 겉으로 드러내지 않기",
+      "chosung": "ㅎㅊ",
+      "chosungDistractors": [
+        "호출",
+        "해체",
+        "화초"
+      ]
+    },
+    {
+      "id": "g6-kor-04",
+      "grade": 6,
+      "subject": "국어",
+      "unit": "비판적으로 읽어요",
+      "word": "객관적",
+      "hanjaOrReading": "客觀的 (손님 객, 볼 관, 과녁 적)",
+      "meaning": "내 생각이나 감정을 빼고 사실 그대로 보는 것이에요.",
+      "example": "객관적으로 사실만 정확하게 전했어요.",
+      "quizHint": "내 생각을 빼고 사실 그대로 보기",
+      "chosung": "ㄱㄱㅈ",
+      "chosungDistractors": [
+        "경기장",
+        "관계자",
+        "광고주"
+      ]
+    },
+    {
+      "id": "g6-kor-05",
+      "grade": 6,
+      "subject": "국어",
+      "unit": "비판적으로 읽어요",
+      "word": "비판적",
+      "hanjaOrReading": "批判的 (비평할 비, 판단할 판, 과녁 적)",
+      "meaning": "옳고 그름을 따져 살펴보는 것이에요.",
+      "example": "매체의 내용을 비판적으로 살펴보아야 해요.",
+      "quizHint": "옳고 그름을 따져 살펴보기",
+      "chosung": "ㅂㅍㅈ",
+      "chosungDistractors": [
+        "발표자",
+        "방파제",
+        "봄파종"
+      ]
+    },
+    {
+      "id": "g6-kor-06",
+      "grade": 6,
+      "subject": "국어",
+      "unit": "자신의 삶과 관련지어 읽어요",
+      "word": "수필",
+      "hanjaOrReading": "隨筆 (따를 수, 붓 필)",
+      "meaning": "지은이가 겪은 일이나 생각을 자유롭게 쓴 글이에요.",
+      "example": "할머니의 일상을 담은 수필을 읽고 느낀 점을 나누었어요.",
+      "quizHint": "겪은 일과 생각을 자유롭게 쓴 글",
+      "chosung": "ㅅㅍ",
+      "chosungDistractors": [
+        "실패",
+        "상품",
+        "슈퍼"
+      ]
+    },
+    {
+      "id": "g6-kor-07",
+      "grade": 6,
+      "subject": "국어",
+      "unit": "관용 표현을 활용해요",
+      "word": "관용",
+      "hanjaOrReading": "慣用 (버릇 관, 쓸 용)",
+      "meaning": "여러 낱말이 굳어져 특별한 뜻으로 쓰이는 것이에요.",
+      "example": "'손이 크다'는 많이 먹는다는 뜻의 관용 표현이에요.",
+      "quizHint": "굳어져 특별한 뜻으로 쓰이기",
+      "chosung": "ㄱㅇ",
+      "chosungDistractors": [
+        "게임",
+        "기억",
+        "경우"
+      ]
+    },
+    {
+      "id": "g6-kor-08",
+      "grade": 6,
+      "subject": "국어",
+      "unit": "타당한 근거로 글을 써요",
+      "word": "인용",
+      "hanjaOrReading": "引用 (끌 인, 쓸 용)",
+      "meaning": "다른 사람의 말이나 글을 가져와 내 글에 쓰는 것이에요.",
+      "example": "책의 내용을 인용할 때는 출처를 밝혀요.",
+      "quizHint": "다른 사람의 말이나 글을 가져와 쓰기",
+      "chosung": "ㅇㅇ",
+      "chosungDistractors": [
+        "아이",
+        "이유",
+        "음악"
+      ]
+    },
+    {
+      "id": "g6-kor-09",
+      "grade": 6,
+      "subject": "국어",
+      "unit": "작품으로 경험하기",
+      "word": "희곡",
+      "hanjaOrReading": "戲曲 (놀이 희, 노래 곡)",
+      "meaning": "사람들이 무대에서 연기하도록 지어 쓴 글이에요.",
+      "example": "희곡에는 인물의 대사와 무대 모습이 적혀 있어요.",
+      "quizHint": "무대에서 연기하도록 지어 쓴 글",
+      "chosung": "ㅎㄱ",
+      "chosungDistractors": [
+        "학교",
+        "한국",
+        "환경"
+      ]
+    },
+    {
+      "id": "g6-kor-10",
+      "grade": 6,
+      "subject": "국어",
+      "unit": "글에 담긴 생각과 비교해요",
+      "word": "주관적",
+      "hanjaOrReading": "主觀的 (주인 주, 볼 관, 과녁 적)",
+      "meaning": "내 생각이나 느낌을 넣어 보는 것이에요.",
+      "example": "시를 읽고 주관적인 느낌을 짧게 썼어요.",
+      "quizHint": "내 생각이나 느낌을 넣어 보기",
+      "chosung": "ㅈㄱㅈ",
+      "chosungDistractors": [
+        "자격증",
+        "정거장",
+        "조계종"
+      ]
+    },
+    {
+      "id": "g6-soc-01",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "평화 통일을 위한 노력, 민주화와 산업화",
+      "word": "민주화",
+      "hanjaOrReading": "民主化 (백성 민, 주인 주, 될 화)",
+      "meaning": "나라 일을 국민이 주인으로서 결정하게 되는 것이에요.",
+      "example": "많은 사람의 노력으로 민주화가 이루어졌어요.",
+      "quizHint": "국민이 나라의 주인이 되기",
+      "chosung": "ㅁㅈㅎ",
+      "chosungDistractors": [
+        "민족학",
+        "민중화",
+        "민족혼"
+      ]
+    },
+    {
+      "id": "g6-soc-02",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "평화 통일을 위한 노력, 민주화와 산업화",
+      "word": "산업화",
+      "hanjaOrReading": "産業化 (낳을 산, 업 업, 될 화)",
+      "meaning": "공장과 사업이 많아지고 사람들이 도시로 모여드는 것이에요.",
+      "example": "산업화로 도시에 일자리가 많아졌어요.",
+      "quizHint": "공장과 사업이 많아지기",
+      "chosung": "ㅅㅇㅎ",
+      "chosungDistractors": [
+        "사인회",
+        "산악회",
+        "시연회"
+      ]
+    },
+    {
+      "id": "g6-soc-03",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "평화 통일을 위한 노력, 민주화와 산업화",
+      "word": "경제 성장",
+      "hanjaOrReading": "經濟 (다스릴 경, 구제할 제) + 成長 (이룰 성, 자랄 장)",
+      "meaning": "나라가 돈을 버는 힘이 빠르게 커지는 것이에요.",
+      "example": "경제 성장으로 우리 생활이 편리해졌어요.",
+      "quizHint": "나라가 돈을 버는 힘이 커지기",
+      "chosung": "ㄱㅈ ㅅㅈ",
+      "chosungDistractors": [
+        "가족사진",
+        "공중사진",
+        "거주수준"
+      ]
+    },
+    {
+      "id": "g6-soc-04",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "평화 통일을 위한 노력, 민주화와 산업화",
+      "word": "무장",
+      "hanjaOrReading": "武裝 (호반 무, 꾸밀 장)",
+      "meaning": "전쟁에 쓸 무기와 장비를 갖추는 것이에요.",
+      "example": "남과 북은 비무장지대에 무기를 두지 않기로 했어요.",
+      "quizHint": "무기와 장비를 갖추기",
+      "chosung": "ㅁㅈ",
+      "chosungDistractors": [
+        "문제",
+        "목적",
+        "문자"
+      ]
+    },
+    {
+      "id": "g6-soc-05",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "평화 통일을 위한 노력, 민주화와 산업화",
+      "word": "통일",
+      "hanjaOrReading": "統一 (한 통, 한 일)",
+      "meaning": "둘로 나뉜 남과 북이 하나가 되는 것이에요.",
+      "example": "통일이 되면 북한에 있는 가족을 만날 수 있어요.",
+      "quizHint": "나뉜 남과 북이 하나 되기",
+      "chosung": "ㅌㅇ",
+      "chosungDistractors": [
+        "태양",
+        "타임",
+        "타입"
+      ]
+    },
+    {
+      "id": "g6-soc-06",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "평화 통일을 위한 노력, 민주화와 산업화",
+      "word": "이산가족",
+      "hanjaOrReading": "離散 (떠날 리, 흩어질 산) + 家族 (집 가, 겨레 족)",
+      "meaning": "전쟁과 분단으로 헤어져 따로 살게 된 가족이에요.",
+      "example": "이산가족들은 고향에 가서 가족을 만나기를 바라요.",
+      "quizHint": "헤어져 따로 살게 된 가족",
+      "chosung": "ㅇㅅㄱㅈ",
+      "chosungDistractors": [
+        "이산 가정",
+        "육십갑자",
+        "음소글자"
+      ]
+    },
+    {
+      "id": "g6-soc-07",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "민주주의와 시민 참여",
+      "word": "선거",
+      "hanjaOrReading": "選擧 (가릴 선, 들 거)",
+      "meaning": "여러 사람 가운데 대표를 뽑는 일이에요.",
+      "example": "반장을 뽑는 선거에 참여해 소중한 한 표를 행사했어요.",
+      "quizHint": "대표를 뽑는 일",
+      "chosung": "ㅅㄱ",
+      "chosungDistractors": [
+        "시간",
+        "생각",
+        "세계"
+      ]
+    },
+    {
+      "id": "g6-soc-08",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "민주주의와 시민 참여",
+      "word": "주권",
+      "hanjaOrReading": "主權 (주인 주, 권세 권)",
+      "meaning": "나라의 주인이 되어 나라 일을 결정하는 가장 높은 권리예요.",
+      "example": "선거는 국민이 주권을 행사하는 중요한 기회예요.",
+      "quizHint": "나라 일을 결정하는 가장 높은 권리",
+      "chosung": "ㅈㄱ",
+      "chosungDistractors": [
+        "자기",
+        "중국",
+        "지구"
+      ]
+    },
+    {
+      "id": "g6-soc-09",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "민주주의와 시민 참여",
+      "word": "국회",
+      "hanjaOrReading": "國會 (나라 국, 모일 회)",
+      "meaning": "국민이 뽑은 국회의원들이 모여 법을 만드는 곳이에요.",
+      "example": "국회에서는 예산을 정하고 법을 만들어요.",
+      "quizHint": "법을 만드는 국회의원들이 모이는 곳",
+      "chosung": "ㄱㅎ",
+      "chosungDistractors": [
+        "결혼",
+        "계획",
+        "기회"
+      ]
+    },
+    {
+      "id": "g6-soc-10",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "민주주의와 시민 참여",
+      "word": "행정부",
+      "hanjaOrReading": "行政部 (다닐 행, 정사 정, 나눌 부)",
+      "meaning": "법에 따라 나라 일을 실제로 해 나가는 기관이에요.",
+      "example": "행정부는 대통령을 중심으로 나라 살림을 맡아요.",
+      "quizHint": "법에 따라 나라 일을 해 나가는 기관",
+      "chosung": "ㅎㅈㅂ",
+      "chosungDistractors": [
+        "학적부",
+        "행정병",
+        "회전법"
+      ]
+    },
+    {
+      "id": "g6-soc-11",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "민주주의와 시민 참여",
+      "word": "법원",
+      "hanjaOrReading": "法院 (법 법, 관청 원)",
+      "meaning": "법에 따라 옳고 그름을 판결하는 기관이에요.",
+      "example": "법원은 다툼이 생기면 법에 따라 판결해요.",
+      "quizHint": "옳고 그름을 판결하는 기관",
+      "chosung": "ㅂㅇ",
+      "chosungDistractors": [
+        "병원",
+        "보이",
+        "배우"
+      ]
+    },
+    {
+      "id": "g6-soc-12",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "민주주의와 시민 참여",
+      "word": "삼권분립",
+      "hanjaOrReading": "三權分立 (석 삼, 권세 권, 나눌 분, 설 립)",
+      "meaning": "국회, 행정부, 법원이 맡은 일을 나누어 서로 견제하게 한 것이에요.",
+      "example": "우리나라는 삼권분립으로 권력이 한곳에 모이지 않게 해요.",
+      "quizHint": "국회·행정부·법원이 권력을 나누어 맡기",
+      "chosung": "ㅅㄱㅂㄹ",
+      "chosungDistractors": [
+        "생기발랄",
+        "산골바람",
+        "세균비료"
+      ]
+    },
+    {
+      "id": "g6-soc-13",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "민주주의와 시민 참여",
+      "word": "입법",
+      "hanjaOrReading": "立法 (설 립, 법 법)",
+      "meaning": "법을 만드는 일이에요.",
+      "example": "국회의원들은 입법 활동을 해요.",
+      "quizHint": "법을 만드는 일",
+      "chosung": "ㅇㅂ",
+      "chosungDistractors": [
+        "일본",
+        "일반",
+        "앨범"
+      ]
+    },
+    {
+      "id": "g6-soc-14",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "민주주의와 시민 참여",
+      "word": "사법",
+      "hanjaOrReading": "司法 (맡을 사, 법 법)",
+      "meaning": "법에 따라 옳고 그름을 판단하는 일이에요.",
+      "example": "법원은 사법 기능을 하는 국가 기관이에요.",
+      "quizHint": "법에 따라 옳고 그름을 판단하는 일",
+      "chosung": "ㅅㅂ",
+      "chosungDistractors": [
+        "신부",
+        "새벽",
+        "신발"
+      ]
+    },
+    {
+      "id": "g6-soc-15",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "민주주의와 시민 참여",
+      "word": "미디어",
+      "hanjaOrReading": "외래어",
+      "meaning": "신문, 방송, 인터넷처럼 정보를 여러 사람에게 전하는 수단이에요.",
+      "example": "미디어의 내용을 비판적으로 살펴보아야 해요.",
+      "quizHint": "정보를 여러 사람에게 전하는 수단",
+      "chosung": "ㅁㄷㅇ",
+      "chosungDistractors": [
+        "무더위",
+        "몽둥이",
+        "미디엄"
+      ]
+    },
+    {
+      "id": "g6-soc-16",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "지구, 대륙 그리고 국가들",
+      "word": "지구본",
+      "hanjaOrReading": "地球 (땅 지, 공 구) + 本 (근본 본)",
+      "meaning": "지구를 둥근 공 모양으로 줄여서 만든 모형이에요.",
+      "example": "지구본을 돌려 보며 우리나라의 위치를 찾았어요.",
+      "quizHint": "지구를 공 모양으로 줄여 만든 모형",
+      "chosung": "ㅈㄱㅂ",
+      "chosungDistractors": [
+        "조건부",
+        "재교부",
+        "증거법"
+      ]
+    },
+    {
+      "id": "g6-soc-17",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "지구, 대륙 그리고 국가들",
+      "word": "위도",
+      "hanjaOrReading": "緯度 (씨 위, 법도 도)",
+      "meaning": "지구본에서 적도를 중심으로 위아래로 잰 위치를 나타낸 선이에요.",
+      "example": "적도보다 위쪽에 있는 곳은 북쪽 위도에 있어요.",
+      "quizHint": "적도에서 위아래로 잰 위치",
+      "chosung": "ㅇㄷ",
+      "chosungDistractors": [
+        "아들",
+        "운동",
+        "이동"
+      ]
+    },
+    {
+      "id": "g6-soc-18",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "지구, 대륙 그리고 국가들",
+      "word": "경도",
+      "hanjaOrReading": "經度 (지날 경, 법도 도)",
+      "meaning": "지구본에서 기준이 되는 선을 중심으로 좌우로 잰 위치예요.",
+      "example": "경도를 이용하면 동쪽과 서쪽의 위치를 알 수 있어요.",
+      "quizHint": "기준선에서 좌우로 잰 위치",
+      "chosung": "ㄱㄷ",
+      "chosungDistractors": [
+        "기대",
+        "감독",
+        "공동"
+      ]
+    },
+    {
+      "id": "g6-soc-19",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "지구, 대륙 그리고 국가들",
+      "word": "적도",
+      "hanjaOrReading": "赤道 (붉을 적, 길 도)",
+      "meaning": "지구를 남과 북으로 반씩 나누는 가운데 선이에요.",
+      "example": "적도 가까운 곳은 일 년 내내 더워요.",
+      "quizHint": "지구를 남북으로 나누는 가운데 선",
+      "chosung": "ㅈㄷ",
+      "chosungDistractors": [
+        "자동",
+        "정당",
+        "집단"
+      ]
+    },
+    {
+      "id": "g6-soc-20",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "지구, 대륙 그리고 국가들",
+      "word": "대륙",
+      "hanjaOrReading": "大陸 (큰 대, 뭍 륙)",
+      "meaning": "바다로 둘러싸인 아주 넓은 땅이에요.",
+      "example": "세계에는 아시아, 유럽 등 여러 대륙이 있어요.",
+      "quizHint": "바다로 둘러싸인 아주 넓은 땅",
+      "chosung": "ㄷㄹ",
+      "chosungDistractors": [
+        "달러",
+        "다리",
+        "동료"
+      ]
+    },
+    {
+      "id": "g6-soc-21",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "지구, 대륙 그리고 국가들",
+      "word": "대양",
+      "hanjaOrReading": "大洋 (큰 대, 바다 양)",
+      "meaning": "아주 넓고 큰 바다예요.",
+      "example": "태평양은 세계에서 가장 큰 대양이에요.",
+      "quizHint": "아주 넓고 큰 바다",
+      "chosung": "ㄷㅇ",
+      "chosungDistractors": [
+        "동안",
+        "다음",
+        "도움"
+      ]
+    },
+    {
+      "id": "g6-soc-22",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "지구, 대륙 그리고 국가들",
+      "word": "국경",
+      "hanjaOrReading": "國境 (나라 국, 지경 경)",
+      "meaning": "나라와 나라 사이의 경계가 되는 곳이에요.",
+      "example": "국경을 넘으려면 여권이 필요해요.",
+      "quizHint": "나라와 나라 사이의 경계",
+      "chosung": "ㄱㄱ",
+      "chosungDistractors": [
+        "결국",
+        "경기",
+        "국가"
+      ]
+    },
+    {
+      "id": "g6-soc-23",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "세계의 자연환경",
+      "word": "열대 기후",
+      "hanjaOrReading": "熱帶 (더울 열, 띠 대) + 氣候 (기운 기, 기후 후)",
+      "meaning": "일 년 내내 덥고 비가 많이 오는 기후예요.",
+      "example": "열대 기후 지역에는 열대 우림이 있어요.",
+      "quizHint": "일 년 내내 덥고 비가 많은 기후",
+      "chosung": "ㅇㄷ ㄱㅎ",
+      "chosungDistractors": [
+        "온대 기후",
+        "유도결합",
+        "이동균형"
+      ]
+    },
+    {
+      "id": "g6-soc-24",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "세계의 자연환경",
+      "word": "건조 기후",
+      "hanjaOrReading": "乾燥 (하늘 건, 마를 조) + 氣候 (기운 기, 기후 후)",
+      "meaning": "비가 거의 오지 않고 아주 건조한 기후예요.",
+      "example": "건조 기후 지역에는 사막이 많아요.",
+      "quizHint": "비가 거의 오지 않고 건조한 기후",
+      "chosung": "ㄱㅈ ㄱㅎ",
+      "chosungDistractors": [
+        "국제공항",
+        "가정간호",
+        "가족계획"
+      ]
+    },
+    {
+      "id": "g6-soc-25",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "세계의 자연환경",
+      "word": "온대 기후",
+      "hanjaOrReading": "溫帶 (따뜻할 온, 띠 대) + 氣候 (기운 기, 기후 후)",
+      "meaning": "사계절이 있고 사람 살기에 알맞은 기후예요.",
+      "example": "우리나라가 속한 곳은 온대 기후 지역이에요.",
+      "quizHint": "사계절이 있고 살기 알맞은 기후",
+      "chosung": "ㅇㄷ ㄱㅎ",
+      "chosungDistractors": [
+        "열대 기후",
+        "유도결합",
+        "유도계획"
+      ]
+    },
+    {
+      "id": "g6-soc-26",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "세계의 자연환경",
+      "word": "냉대",
+      "hanjaOrReading": "冷帶 (찰 랭, 띠 대)",
+      "meaning": "겨울이 길고 아주 추운 기후 지역이에요.",
+      "example": "냉대 지역에서는 침엽수가 자라요.",
+      "quizHint": "겨울이 길고 아주 추운 지역",
+      "chosung": "ㄴㄷ",
+      "chosungDistractors": [
+        "노동",
+        "늑대",
+        "농담"
+      ]
+    },
+    {
+      "id": "g6-soc-27",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "세계의 자연환경",
+      "word": "한대 기후",
+      "hanjaOrReading": "寒帶 (찰 한, 띠 대) + 氣候 (기운 기, 기후 후)",
+      "meaning": "일 년 내내 아주 추운 기후예요.",
+      "example": "한대 기후 지역에는 얼음과 눈이 덮여 있어요.",
+      "quizHint": "일 년 내내 아주 추운 기후",
+      "chosung": "ㅎㄷ ㄱㅎ",
+      "chosungDistractors": [
+        "행동 과학",
+        "행동 공학",
+        "확대 결합"
+      ]
+    },
+    {
+      "id": "g6-soc-28",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "세계의 자연환경",
+      "word": "빙하",
+      "hanjaOrReading": "氷河 (얼음 빙, 물 하)",
+      "meaning": "오래 쌓인 눈이 얼음처럼 굳어져 천천히 흘러가는 커다란 얼음이에요.",
+      "example": "지구가 따뜻해지면서 빙하가 녹고 있어요.",
+      "quizHint": "오래 쌓인 눈이 굳어 흐르는 큰 얼음",
+      "chosung": "ㅂㅎ",
+      "chosungDistractors": [
+        "보호",
+        "번호",
+        "방향"
+      ]
+    },
+    {
+      "id": "g6-soc-29",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "세계의 자연환경",
+      "word": "사막",
+      "hanjaOrReading": "沙漠 (모래 사, 모래 막)",
+      "meaning": "비가 거의 오지 않아 모래와 바위만 있는 마른 땅이에요.",
+      "example": "사막에서는 낙타가 사람을 태우고 다녀요.",
+      "quizHint": "모래와 바위만 있는 마른 땅",
+      "chosung": "ㅅㅁ",
+      "chosungDistractors": [
+        "선물",
+        "시민",
+        "사망"
+      ]
+    },
+    {
+      "id": "g6-soc-30",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "시장경제와 국가 간 거래",
+      "word": "가계",
+      "hanjaOrReading": "家計 (집 가, 셀 계)",
+      "meaning": "일을 해서 돈을 벌고 물건을 사며 살아가는 사람들의 모임이에요.",
+      "example": "가계는 번 돈으로 생활에 필요한 것을 사요.",
+      "quizHint": "돈을 벌고 쓰며 살아가는 집",
+      "chosung": "ㄱㄱ",
+      "chosungDistractors": [
+        "결국",
+        "경기",
+        "국가"
+      ]
+    },
+    {
+      "id": "g6-soc-31",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "시장경제와 국가 간 거래",
+      "word": "기업",
+      "hanjaOrReading": "企業 (꾀할 기, 업 업)",
+      "meaning": "물건을 만들거나 팔아서 이익을 남기는 곳이에요.",
+      "example": "기업은 물건을 만들어 사람들에게 팔아요.",
+      "quizHint": "물건을 만들어 파는 곳",
+      "chosung": "ㄱㅇ",
+      "chosungDistractors": [
+        "게임",
+        "기억",
+        "경우"
+      ]
+    },
+    {
+      "id": "g6-soc-32",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "시장경제와 국가 간 거래",
+      "word": "시장 경제",
+      "hanjaOrReading": "市場 (저자 시, 마당 장) + 經濟 (다스릴 경, 구제할 제)",
+      "meaning": "물건의 값이 오르고 내리는 원리에 따라 가게와 회사가 스스로 물건을 만들고 사고파는 방식이에요.",
+      "example": "우리나라는 시장 경제를 바탕으로 돌아가요.",
+      "quizHint": "가게와 회사가 스스로 물건을 사고파는 방식",
+      "chosung": "ㅅㅈ ㄱㅈ",
+      "chosungDistractors": [
+        "사진기자",
+        "상장기준",
+        "시장구조"
+      ]
+    },
+    {
+      "id": "g6-soc-33",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "시장경제와 국가 간 거래",
+      "word": "수요",
+      "hanjaOrReading": "需要 (구할 수, 쓸 요)",
+      "meaning": "사람들이 사고 싶어 하는 정도예요.",
+      "example": "여름에는 아이스크림 수요가 늘어요.",
+      "quizHint": "사람들이 사고 싶어 하는 것",
+      "chosung": "ㅅㅇ",
+      "chosungDistractors": [
+        "사용",
+        "서울",
+        "사이"
+      ]
+    },
+    {
+      "id": "g6-soc-34",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "시장경제와 국가 간 거래",
+      "word": "공급",
+      "hanjaOrReading": "供給 (이바지할 공, 줄 급)",
+      "meaning": "물건을 시장에 팔려고 내놓는 것이에요.",
+      "example": "수요가 늘면 공급도 함께 늘어나요.",
+      "quizHint": "팔려고 시장에 내놓기",
+      "chosung": "ㄱㄱ",
+      "chosungDistractors": [
+        "결국",
+        "경기",
+        "국가"
+      ]
+    },
+    {
+      "id": "g6-soc-35",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "시장경제와 국가 간 거래",
+      "word": "무역",
+      "hanjaOrReading": "貿易 (무역할 무, 바꿀 역)",
+      "meaning": "나라와 나라 사이에 물건을 사고파는 것이에요.",
+      "example": "우리나라는 다른 나라와 활발하게 무역을 해요.",
+      "quizHint": "나라와 나라 사이에 물건을 사고팔기",
+      "chosung": "ㅁㅇ",
+      "chosungDistractors": [
+        "미안",
+        "마음",
+        "모양"
+      ]
+    },
+    {
+      "id": "g6-soc-36",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "시장경제와 국가 간 거래",
+      "word": "수출",
+      "hanjaOrReading": "輸出 (보낼 수, 날 출)",
+      "meaning": "우리나라에서 만든 물건을 다른 나라에 파는 것이에요.",
+      "example": "우리나라는 자동차와 반도체를 수출해요.",
+      "quizHint": "만든 물건을 다른 나라에 팔기",
+      "chosung": "ㅅㅊ",
+      "chosungDistractors": [
+        "설치",
+        "신청",
+        "시청"
+      ]
+    },
+    {
+      "id": "g6-soc-37",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "시장경제와 국가 간 거래",
+      "word": "수입",
+      "hanjaOrReading": "輸入 (들일 수, 들일 입)",
+      "meaning": "다른 나라에서 만든 물건을 사 오는 것이에요.",
+      "example": "기름과 밀처럼 우리나라에서 잘 나지 않는 것을 수입해요.",
+      "quizHint": "다른 나라 물건을 사 오기",
+      "chosung": "ㅅㅇ",
+      "chosungDistractors": [
+        "사용",
+        "서울",
+        "사이"
+      ]
+    },
+    {
+      "id": "g6-soc-38",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "시장경제와 국가 간 거래",
+      "word": "환율",
+      "hanjaOrReading": "換率 (바꿀 환, 비율 률)",
+      "meaning": "우리 돈과 다른 나라 돈을 바꾸는 비율이에요.",
+      "example": "환율이 오르면 외국 물건의 값이 비싸져요.",
+      "quizHint": "우리 돈과 다른 나라 돈을 바꾸는 비율",
+      "chosung": "ㅎㅇ",
+      "chosungDistractors": [
+        "해외",
+        "회의",
+        "행위"
+      ]
+    },
+    {
+      "id": "g6-soc-39",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "시장경제와 국가 간 거래",
+      "word": "관세",
+      "hanjaOrReading": "關稅 (빗장 관, 세금 세)",
+      "meaning": "다른 나라에서 들어오는 물건에 붙는 세금이에요.",
+      "example": "관세는 국내 물건을 보호하는 데 쓰여요.",
+      "quizHint": "다른 나라 물건에 붙는 세금",
+      "chosung": "ㄱㅅ",
+      "chosungDistractors": [
+        "감사",
+        "관심",
+        "기술"
+      ]
+    },
+    {
+      "id": "g6-soc-40",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "시장경제와 국가 간 거래",
+      "word": "노동권",
+      "hanjaOrReading": "勞動權 (일할 로, 움직일 동, 권세 권)",
+      "meaning": "근로자가 안전하고 알맞게 일할 권리예요.",
+      "example": "임금을 제때 받을 권리도 노동권이에요.",
+      "quizHint": "안전하고 알맞게 일할 권리",
+      "chosung": "ㄴㄷㄱ",
+      "chosungDistractors": [
+        "냉동고",
+        "날달걀",
+        "낙동강"
+      ]
+    },
+    {
+      "id": "g6-soc-41",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "지구촌 사람들",
+      "word": "세계 시민",
+      "hanjaOrReading": "世界 (세상 세, 지경 계) + 市民 (저자 시, 백성 민)",
+      "meaning": "지구촌의 한 사람으로서 세계 문제에 관심을 갖고 함께 해결하려는 사람이에요.",
+      "example": "우리는 모두 지구촌의 세계 시민이에요.",
+      "quizHint": "세계 문제에 관심을 갖고 함께 해결하려는 사람",
+      "chosung": "ㅅㄱ ㅅㅁ",
+      "chosungDistractors": [
+        "석간신문",
+        "습곡산맥",
+        "선구식물"
+      ]
+    },
+    {
+      "id": "g6-soc-42",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "지구촌 사람들",
+      "word": "지속",
+      "hanjaOrReading": "持續 (이을 지, 이을 속)",
+      "meaning": "어떤 일이 끊이지 않고 계속 이어지는 것이에요.",
+      "example": "환경을 아끼는 지속가능한 방법으로 살아가야 해요.",
+      "quizHint": "끊이지 않고 계속 이어지기",
+      "chosung": "ㅈㅅ",
+      "chosungDistractors": [
+        "정신",
+        "자신",
+        "조사"
+      ]
+    },
+    {
+      "id": "g6-soc-43",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "지구촌 사람들",
+      "word": "난민",
+      "hanjaOrReading": "難民 (어려울 난, 백성 민)",
+      "meaning": "전쟁이나 재난을 피해 고향을 떠나 온 사람이에요.",
+      "example": "난민을 따뜻하게 도와주려는 나라들이 있어요.",
+      "quizHint": "전쟁이나 재난을 피해 고향을 떠난 사람",
+      "chosung": "ㄴㅁ",
+      "chosungDistractors": [
+        "나무",
+        "눈물",
+        "논문"
+      ]
+    },
+    {
+      "id": "g6-soc-44",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "지구촌 사람들",
+      "word": "공정 무역",
+      "hanjaOrReading": "公正 (공평할 공, 바를 정) + 貿易 (무역할 무, 바꿀 역)",
+      "meaning": "만든 사람이 정당한 값을 받도록 공평하게 사고파는 것이에요.",
+      "example": "공정 무역으로 파는 커피를 사면 먼 나라 농부를 도울 수 있어요.",
+      "quizHint": "만든 사람이 제값을 받게 공평하게 사고팔기",
+      "chosung": "ㄱㅈ ㅁㅇ",
+      "chosungDistractors": [
+        "국제무역",
+        "간접무역",
+        "궁중무용"
+      ]
+    },
+    {
+      "id": "g6-soc-45",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "지구촌 사람들",
+      "word": "기아",
+      "hanjaOrReading": "飢餓 (주릴 기, 굶주릴 아)",
+      "meaning": "먹을 것이 없어 굶주리는 것이에요.",
+      "example": "기아로 고통받는 아이들을 도우려는 노력이 이어지고 있어요.",
+      "quizHint": "먹을 것이 없어 굶주리기",
+      "chosung": "ㄱㅇ",
+      "chosungDistractors": [
+        "게임",
+        "기억",
+        "경우"
+      ]
+    },
+    {
+      "id": "g6-soc-46",
+      "grade": 6,
+      "subject": "사회",
+      "unit": "지구촌 사람들",
+      "word": "빈곤",
+      "hanjaOrReading": "貧困 (가난할 빈, 곤할 곤)",
+      "meaning": "가난해서 살기가 어려운 것이에요.",
+      "example": "빈곤과 불평등은 지구촌이 함께 해결할 문제예요.",
+      "quizHint": "가난해서 살기 어려운 것",
+      "chosung": "ㅂㄱ",
+      "chosungDistractors": [
+        "방금",
+        "발견",
+        "변경"
+      ]
+    },
+    {
+      "id": "g6-sci-01",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "산과 염기",
+      "word": "산성",
+      "hanjaOrReading": "酸性 (실 산, 성품 성)",
+      "meaning": "산과 같은 성질로, 신맛이 나고 푸른 리트머스 종이를 붉게 바꾸는 것이에요.",
+      "example": "식초는 산성 용액이에요.",
+      "quizHint": "푸른 리트머스 종이를 붉게 바꾸는 성질",
+      "chosung": "ㅅㅅ",
+      "chosungDistractors": [
+        "세상",
+        "수술",
+        "선생"
+      ]
+    },
+    {
+      "id": "g6-sci-02",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "산과 염기",
+      "word": "염기성",
+      "hanjaOrReading": "鹽基性 (소금 염, 터 기, 성품 성)",
+      "meaning": "쓴맛이 나고 미끈미끈하며 붉은 리트머스 종이를 푸르게 바꾸는 성질이에요.",
+      "example": "비눗물은 염기성 용액이에요.",
+      "quizHint": "붉은 리트머스 종이를 푸르게 바꾸는 성질",
+      "chosung": "ㅇㄱㅅ",
+      "chosungDistractors": [
+        "연구소",
+        "연구실",
+        "응급실"
+      ]
+    },
+    {
+      "id": "g6-sci-03",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "산과 염기",
+      "word": "중성",
+      "hanjaOrReading": "中性 (가운데 중, 성품 성)",
+      "meaning": "산성도 염기성도 아닌 성질이에요.",
+      "example": "물은 중성이라 리트머스 종이의 색이 변하지 않아요.",
+      "quizHint": "산성도 염기성도 아닌 성질",
+      "chosung": "ㅈㅅ",
+      "chosungDistractors": [
+        "정신",
+        "자신",
+        "조사"
+      ]
+    },
+    {
+      "id": "g6-sci-04",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "산과 염기",
+      "word": "지시약",
+      "hanjaOrReading": "指示藥 (가리킬 지, 가리킬 시, 약 약)",
+      "meaning": "용액이 산성인지 염기성인지 색 변화로 알려 주는 약이에요.",
+      "example": "지시약을 넣어 용액의 성질을 확인했어요.",
+      "quizHint": "산성인지 염기성인지 알려 주는 약",
+      "chosung": "ㅈㅅㅇ",
+      "chosungDistractors": [
+        "주사위",
+        "질산염",
+        "젓새우"
+      ]
+    },
+    {
+      "id": "g6-sci-05",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "산과 염기",
+      "word": "염산",
+      "hanjaOrReading": "鹽酸 (소금 염, 실 산)",
+      "meaning": "산성 용액의 하나로, 실험에서는 묽게 만들어 써요.",
+      "example": "묽은 염산에 리트머스 종이를 넣었어요.",
+      "quizHint": "묽게 만들어 쓰는 산성 용액",
+      "chosung": "ㅇㅅ",
+      "chosungDistractors": [
+        "의사",
+        "인생",
+        "음식"
+      ]
+    },
+    {
+      "id": "g6-sci-06",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "산과 염기",
+      "word": "석회수",
+      "hanjaOrReading": "石灰水 (돌 석, 흙 회, 물 수)",
+      "meaning": "석회를 물에 녹여 만든 염기성 용액이에요.",
+      "example": "석회수에 페놀프탈레인을 넣으면 붉게 변해요.",
+      "quizHint": "석회를 물에 녹인 염기성 용액",
+      "chosung": "ㅅㅎㅅ",
+      "chosungDistractors": [
+        "실험실",
+        "사형수",
+        "소행성"
+      ]
+    },
+    {
+      "id": "g6-sci-07",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "산과 염기",
+      "word": "중화 반응",
+      "hanjaOrReading": "中和 (가운데 중, 화할 화) + 反應 (되돌릴 반, 응할 응)",
+      "meaning": "산성과 염기성을 섞었을 때 서로의 성질이 없어지는 반응이에요.",
+      "example": "식초와 비눗물을 섞으면 중화 반응이 일어나요.",
+      "quizHint": "산성과 염기성이 섞여 성질이 없어지는 반응",
+      "chosung": "ㅈㅎ ㅂㅇ",
+      "chosungDistractors": [
+        "종합병원",
+        "중합반응",
+        "전환반응"
+      ]
+    },
+    {
+      "id": "g6-sci-08",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "산과 염기",
+      "word": "산성화",
+      "hanjaOrReading": "酸性化 (실 산, 성품 성, 될 화)",
+      "meaning": "바다나 흙이 산성으로 변하는 것이에요.",
+      "example": "산성화로 숲과 바다의 생물들이 피해를 입어요.",
+      "quizHint": "바다나 흙이 산성으로 변하기",
+      "chosung": "ㅅㅅㅎ",
+      "chosungDistractors": [
+        "사생활",
+        "실생활",
+        "식생활"
+      ]
+    },
+    {
+      "id": "g6-sci-09",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "물체의 운동",
+      "word": "속력",
+      "hanjaOrReading": "速力 (빠를 속, 힘 력)",
+      "meaning": "물체가 정해진 시간 동안 움직인 거리예요.",
+      "example": "달리기 속력을 재어 보았어요.",
+      "quizHint": "정해진 시간 동안 움직인 거리",
+      "chosung": "ㅅㄹ",
+      "chosungDistractors": [
+        "사람",
+        "소리",
+        "사랑"
+      ]
+    },
+    {
+      "id": "g6-sci-10",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "물체의 운동",
+      "word": "이동 거리",
+      "hanjaOrReading": "移動 (옮길 이, 움직일 동) + 距離 (떨어질 거, 떠날 리)",
+      "meaning": "물체가 움직인 곳에서 멈춘 곳까지의 거리예요.",
+      "example": "자동차가 1분 동안 간 이동 거리를 쟀어요.",
+      "quizHint": "움직인 곳에서 멈춘 곳까지의 거리",
+      "chosung": "ㅇㄷ ㄱㄹ",
+      "chosungDistractors": [
+        "이동 경로",
+        "우대금리",
+        "운동 기록"
+      ]
+    },
+    {
+      "id": "g6-sci-11",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "물체의 운동",
+      "word": "평균 속력",
+      "hanjaOrReading": "平均 (평평할 평, 고를 균) + 速力 (빠를 속, 힘 력)",
+      "meaning": "전체 이동 거리를 걸린 전체 시간으로 나눈 속력이에요.",
+      "example": "집에서 학교까지 평균 속력을 구했어요.",
+      "quizHint": "전체 거리를 전체 시간으로 나눈 속력",
+      "chosung": "ㅍㄱ ㅅㄹ",
+      "chosungDistractors": [
+        "평균 수량",
+        "풀고사리",
+        "풀가사리"
+      ]
+    },
+    {
+      "id": "g6-sci-12",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "물체의 운동",
+      "word": "등속 운동",
+      "hanjaOrReading": "等速 (같을 등, 빠를 속) + 運動 (움직일 운, 움직일 동)",
+      "meaning": "속력이 일정하게 유지되는 운동이에요.",
+      "example": "에스컬레이터는 등속 운동을 해요.",
+      "quizHint": "속력이 변하지 않는 운동",
+      "chosung": "ㄷㅅ ㅇㄷ",
+      "chosungDistractors": [
+        "단순 운동",
+        "등산 운동",
+        "도수운동"
+      ]
+    },
+    {
+      "id": "g6-sci-13",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "식물의 구조와 기능",
+      "word": "꽃",
+      "hanjaOrReading": "고유어",
+      "meaning": "식물이 씨를 맺는 데 필요한 기관이에요.",
+      "example": "봄이 되면 벚나무에 꽃이 피어요.",
+      "quizHint": "씨를 맺는 데 필요한 기관",
+      "chosung": "ㄲ",
+      "chosungDistractors": [
+        "꼭",
+        "끝",
+        "꿈"
+      ]
+    },
+    {
+      "id": "g6-sci-14",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "식물의 구조와 기능",
+      "word": "광합성",
+      "hanjaOrReading": "光合成 (빛 광, 합할 합, 이룰 성)",
+      "meaning": "식물이 잎에서 햇빛을 받아 양분을 만드는 것이에요.",
+      "example": "식물은 광합성으로 스스로 양분을 만들어요.",
+      "quizHint": "잎에서 햇빛을 받아 양분 만들기",
+      "chosung": "ㄱㅎㅅ",
+      "chosungDistractors": [
+        "간호사",
+        "결혼식",
+        "개회식"
+      ]
+    },
+    {
+      "id": "g6-sci-15",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "식물의 구조와 기능",
+      "word": "증산 작용",
+      "hanjaOrReading": "蒸散 (찔 증, 흩어질 산) + 作用 (지을 작, 쓸 용)",
+      "meaning": "식물이 기공으로 물을 수증기 형태로 내보내는 것이에요.",
+      "example": "잎에서 물이 빠져나가는 증산 작용을 확인했어요.",
+      "quizHint": "식물이 기공으로 물을 내보내기",
+      "chosung": "ㅈㅅ ㅈㅇ",
+      "chosungDistractors": [
+        "정신주의",
+        "중상주의",
+        "지상주의"
+      ]
+    },
+    {
+      "id": "g6-sci-16",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "식물의 구조와 기능",
+      "word": "기공",
+      "hanjaOrReading": "氣孔 (기운 기, 구멍 공)",
+      "meaning": "잎에 있는, 숨을 쉬고 물을 내보내는 작은 구멍이에요.",
+      "example": "잎 뒷면에는 기공이 많아요.",
+      "quizHint": "잎에 있는 작은 구멍",
+      "chosung": "ㄱㄱ",
+      "chosungDistractors": [
+        "결국",
+        "경기",
+        "국가"
+      ]
+    },
+    {
+      "id": "g6-sci-17",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "식물의 구조와 기능",
+      "word": "물관",
+      "hanjaOrReading": "고유어 (물 + 관)",
+      "meaning": "뿌리에서 흡수한 물과 무기 양분이 줄기를 타고 올라가는 길이에요.",
+      "example": "물관을 따라 물이 잎까지 올라가요.",
+      "quizHint": "물이 뿌리에서 잎으로 올라가는 길",
+      "chosung": "ㅁㄱ",
+      "chosungDistractors": [
+        "미국",
+        "무기",
+        "물건"
+      ]
+    },
+    {
+      "id": "g6-sci-18",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "식물의 구조와 기능",
+      "word": "체관",
+      "hanjaOrReading": "고유어 (체 + 관)",
+      "meaning": "잎에서 만든 양분이 식물의 곳곳으로 내려가는 길이에요.",
+      "example": "체관은 잎에서 만든 양분을 옮겨요.",
+      "quizHint": "잎에서 만든 양분이 내려가는 길",
+      "chosung": "ㅊㄱ",
+      "chosungDistractors": [
+        "친구",
+        "추가",
+        "축구"
+      ]
+    },
+    {
+      "id": "g6-sci-19",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "식물의 구조와 기능",
+      "word": "수분",
+      "hanjaOrReading": "受粉 (받을 수, 꽃가루 분)",
+      "meaning": "꽃가루가 암술머리에 묻는 것이에요.",
+      "example": "벌이 날아다니며 꽃의 수분을 도와요.",
+      "quizHint": "꽃가루가 암술머리에 묻기",
+      "chosung": "ㅅㅂ",
+      "chosungDistractors": [
+        "신부",
+        "새벽",
+        "신발"
+      ]
+    },
+    {
+      "id": "g6-sci-20",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "식물의 구조와 기능",
+      "word": "수정",
+      "hanjaOrReading": "受精 (받을 수, 정기 정)",
+      "meaning": "암술과 수술이 만나 씨가 만들어지는 것이에요.",
+      "example": "꽃가루가 수정되어 씨가 맺혀요.",
+      "quizHint": "암술과 수술이 만나 씨가 만들어지기",
+      "chosung": "ㅅㅈ",
+      "chosungDistractors": [
+        "사진",
+        "시작",
+        "시장"
+      ]
+    },
+    {
+      "id": "g6-sci-21",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "지구의 운동",
+      "word": "자전",
+      "hanjaOrReading": "自轉 (스스로 자, 구를 전)",
+      "meaning": "지구가 자기 축을 중심으로 하루에 한 번 도는 것이에요.",
+      "example": "지구가 자전하기 때문에 낮과 밤이 생겨요.",
+      "quizHint": "지구가 하루에 한 번 도는 것",
+      "chosung": "ㅈㅈ",
+      "chosungDistractors": [
+        "제작",
+        "전쟁",
+        "존재"
+      ]
+    },
+    {
+      "id": "g6-sci-22",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "지구의 운동",
+      "word": "공전",
+      "hanjaOrReading": "公轉 (공평할 공, 구를 전)",
+      "meaning": "지구가 태양 둘레를 일 년에 한 번 도는 것이에요.",
+      "example": "지구의 공전으로 계절에 따라 별자리가 달라져요.",
+      "quizHint": "지구가 태양 둘레를 일 년에 한 번 도는 것",
+      "chosung": "ㄱㅈ",
+      "chosungDistractors": [
+        "걱정",
+        "가족",
+        "결정"
+      ]
+    },
+    {
+      "id": "g6-sci-23",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "지구의 운동",
+      "word": "자전축",
+      "hanjaOrReading": "自轉 (스스로 자, 구를 전) + 軸 (축 축)",
+      "meaning": "지구가 자전할 때 중심이 되는 기울어진 축이에요.",
+      "example": "지구의 자전축은 약 23.5도 기울어져 있어요.",
+      "quizHint": "지구가 도는 중심이 되는 기울어진 축",
+      "chosung": "ㅈㅈㅊ",
+      "chosungDistractors": [
+        "지자체",
+        "지지층",
+        "전자책"
+      ]
+    },
+    {
+      "id": "g6-sci-24",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "지구의 운동",
+      "word": "일주운동",
+      "hanjaOrReading": "日週 (날 일, 돌 주) + 運動 (움직일 운, 움직일 동)",
+      "meaning": "해와 별이 하루 동안 동쪽에서 서쪽으로 움직이는 것처럼 보이는 것이에요.",
+      "example": "태양과 별의 일주운동을 관찰했어요.",
+      "quizHint": "해와 별이 하루 동안 움직이는 것처럼 보이기",
+      "chosung": "ㅇㅈㅇㄷ",
+      "chosungDistractors": [
+        "연주운동",
+        "일장일단",
+        "우주 운동"
+      ]
+    },
+    {
+      "id": "g6-sci-25",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "계절의 변화",
+      "word": "태양 고도",
+      "hanjaOrReading": "太陽 (큰 태, 볕 양) + 高度 (높을 고, 법도 도)",
+      "meaning": "태양이 지평선에서 얼마나 높이 떠 있는지를 각도로 나타낸 것이에요.",
+      "example": "계절에 따라 태양 고도가 달라져요.",
+      "quizHint": "태양이 지평선에서 높이 떠 있는 정도",
+      "chosung": "ㅌㅇ ㄱㄷ",
+      "chosungDistractors": [
+        "타원궤도",
+        "타원기둥",
+        "태양 궤도"
+      ]
+    },
+    {
+      "id": "g6-sci-26",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "계절의 변화",
+      "word": "남중",
+      "hanjaOrReading": "南中 (남녘 남, 가운데 중)",
+      "meaning": "해가 남쪽 하늘 한가운데에 오는 것이에요.",
+      "example": "여름에는 태양의 남중 고도가 높아 그림자가 짧아요.",
+      "quizHint": "해가 남쪽 하늘 한가운데에 오기",
+      "chosung": "ㄴㅈ",
+      "chosungDistractors": [
+        "남자",
+        "농장",
+        "내장"
+      ]
+    },
+    {
+      "id": "g6-sci-27",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "계절의 변화",
+      "word": "하지",
+      "hanjaOrReading": "夏至 (여름 하, 이를 지)",
+      "meaning": "일 년 중에서 낮이 가장 길고 태양이 가장 높이 뜨는 날이에요.",
+      "example": "하지 무렵에는 해가 오래 떠 있어요.",
+      "quizHint": "낮이 가장 긴 날",
+      "chosung": "ㅎㅈ",
+      "chosungDistractors": [
+        "혼자",
+        "현재",
+        "환자"
+      ]
+    },
+    {
+      "id": "g6-sci-28",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "계절의 변화",
+      "word": "동지",
+      "hanjaOrReading": "冬至 (겨울 동, 이를 지)",
+      "meaning": "일 년 중에서 낮이 가장 짧고 태양이 가장 낮게 뜨는 날이에요.",
+      "example": "동지에는 팥죽을 먹는 풍습이 있어요.",
+      "quizHint": "낮이 가장 짧은 날",
+      "chosung": "ㄷㅈ",
+      "chosungDistractors": [
+        "대전",
+        "등장",
+        "대장"
+      ]
+    },
+    {
+      "id": "g6-sci-29",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "계절의 변화",
+      "word": "춘분",
+      "hanjaOrReading": "春分 (봄 춘, 나눌 분)",
+      "meaning": "낮과 밤의 길이가 거의 같은 봄날이에요.",
+      "example": "춘분이 지나면 낮이 점점 길어져요.",
+      "quizHint": "낮과 밤의 길이가 같은 봄날",
+      "chosung": "ㅊㅂ",
+      "chosungDistractors": [
+        "출발",
+        "충분",
+        "초반"
+      ]
+    },
+    {
+      "id": "g6-sci-30",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "계절의 변화",
+      "word": "추분",
+      "hanjaOrReading": "秋分 (가을 추, 나눌 분)",
+      "meaning": "낮과 밤의 길이가 거의 같은 가을날이에요.",
+      "example": "추분이 지나면 낮이 점점 짧아져요.",
+      "quizHint": "낮과 밤의 길이가 같은 가을날",
+      "chosung": "ㅊㅂ",
+      "chosungDistractors": [
+        "출발",
+        "충분",
+        "초반"
+      ]
+    },
+    {
+      "id": "g6-sci-31",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "물질의 연소",
+      "word": "연소",
+      "hanjaOrReading": "燃燒 (탈 연, 사를 소)",
+      "meaning": "물질이 산소와 만나 타는 것이에요.",
+      "example": "양초가 연소할 때 열과 빛이 나와요.",
+      "quizHint": "물질이 산소와 만나 타기",
+      "chosung": "ㅇㅅ",
+      "chosungDistractors": [
+        "의사",
+        "인생",
+        "음식"
+      ]
+    },
+    {
+      "id": "g6-sci-32",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "물질의 연소",
+      "word": "발화점",
+      "hanjaOrReading": "發火點 (필 발, 불 화, 점 점)",
+      "meaning": "물질이 스스로 불이 붙기 시작하는 온도예요.",
+      "example": "종이는 나무보다 발화점이 낮아요.",
+      "quizHint": "스스로 불이 붙기 시작하는 온도",
+      "chosung": "ㅂㅎㅈ",
+      "chosungDistractors": [
+        "백화점",
+        "보호자",
+        "부활절"
+      ]
+    },
+    {
+      "id": "g6-sci-33",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "물질의 연소",
+      "word": "소화기",
+      "hanjaOrReading": "消火器 (사라질 소, 불 화, 그릇 기)",
+      "meaning": "불을 끄는 데 쓰는 기구예요.",
+      "example": "소화기로 불을 끄는 방법을 배웠어요.",
+      "quizHint": "불을 끄는 기구",
+      "chosung": "ㅅㅎㄱ",
+      "chosungDistractors": [
+        "신학교",
+        "시험관",
+        "생활관"
+      ]
+    },
+    {
+      "id": "g6-sci-34",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "물질의 연소",
+      "word": "탈 물질",
+      "hanjaOrReading": "脫 (벗을 탈) + 물질",
+      "meaning": "불이 붙기 쉽도록 타는 물질이에요.",
+      "example": "양초의 탈 물질인 심지에 불을 붙였어요.",
+      "quizHint": "불이 붙기 쉽게 타는 물질",
+      "chosung": "ㅌ ㅁㅈ",
+      "chosungDistractors": [
+        "털모자",
+        "탈모제",
+        "특매점"
+      ]
+    },
+    {
+      "id": "g6-sci-35",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "전기의 이용",
+      "word": "전기 회로",
+      "hanjaOrReading": "電氣 (번개 전, 기운 기) + 回路 (돌아갈 회, 길 로)",
+      "meaning": "전지, 전선, 전구 등이 이어져 전기가 돌아가는 길이에요.",
+      "example": "전구에 불이 켜지도록 전기 회로를 만들었어요.",
+      "quizHint": "전기가 돌아가는 길",
+      "chosung": "ㅈㄱ ㅎㄹ",
+      "chosungDistractors": [
+        "자기 회로",
+        "정기 항로",
+        "직교 행렬"
+      ]
+    },
+    {
+      "id": "g6-sci-36",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "전기의 이용",
+      "word": "도체",
+      "hanjaOrReading": "導體 (이끌 도, 몸 체)",
+      "meaning": "전기가 잘 통하는 물체예요.",
+      "example": "구리와 철은 도체예요.",
+      "quizHint": "전기가 잘 통하는 물체",
+      "chosung": "ㄷㅊ",
+      "chosungDistractors": [
+        "대체",
+        "단체",
+        "도착"
+      ]
+    },
+    {
+      "id": "g6-sci-37",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "전기의 이용",
+      "word": "부도체",
+      "hanjaOrReading": "不導體 (아닐 부, 이끌 도, 몸 체)",
+      "meaning": "전기가 잘 통하지 않는 물체예요.",
+      "example": "고무와 플라스틱은 부도체예요.",
+      "quizHint": "전기가 잘 통하지 않는 물체",
+      "chosung": "ㅂㄷㅊ",
+      "chosungDistractors": [
+        "반도체",
+        "비대칭",
+        "버들치"
+      ]
+    },
+    {
+      "id": "g6-sci-38",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "전기의 이용",
+      "word": "직렬연결",
+      "hanjaOrReading": "直列 (곧을 직, 벌일 렬) + 連結 (이을 련, 맺을 결)",
+      "meaning": "전지나 전구를 한 줄로 이어서 연결하는 것이에요.",
+      "example": "전지를 직렬연결하면 전구가 더 밝아져요.",
+      "quizHint": "한 줄로 이어서 연결하기",
+      "chosung": "ㅈㄹㅇㄱ",
+      "chosungDistractors": [
+        "적립예금",
+        "전력원가",
+        "장래인구"
+      ]
+    },
+    {
+      "id": "g6-sci-39",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "전기의 이용",
+      "word": "병렬연결",
+      "hanjaOrReading": "並列 (나란히 병, 벌일 렬) + 連結 (이을 련, 맺을 결)",
+      "meaning": "전지나 전구를 여러 갈래로 나란히 연결하는 것이에요.",
+      "example": "전구를 병렬연결하면 하나가 꺼져도 다른 전구가 켜져요.",
+      "quizHint": "나란히 여러 갈래로 연결하기",
+      "chosung": "ㅂㄹㅇㄱ",
+      "chosungDistractors": [
+        "브라운관",
+        "법률요건",
+        "분리 연구"
+      ]
+    },
+    {
+      "id": "g6-sci-40",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "전기의 이용",
+      "word": "전자석",
+      "hanjaOrReading": "電磁石 (번개 전, 자석 자, 돌 석)",
+      "meaning": "전기가 흐를 때만 자석처럼 되는 물체예요.",
+      "example": "전자석은 전기를 끄면 쇠를 잡지 못해요.",
+      "quizHint": "전기가 흐를 때만 자석처럼 되는 것",
+      "chosung": "ㅈㅈㅅ",
+      "chosungDistractors": [
+        "자존심",
+        "조종사",
+        "제정신"
+      ]
+    },
+    {
+      "id": "g6-sci-41",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "전기의 이용",
+      "word": "자기장",
+      "hanjaOrReading": "磁氣場 (자석 자, 기운 기, 마당 장)",
+      "meaning": "자석의 힘이 미치는 공간이에요.",
+      "example": "자기장 안에 철 조각을 놓으면 자석에 달라붙어요.",
+      "quizHint": "자석의 힘이 미치는 공간",
+      "chosung": "ㅈㄱㅈ",
+      "chosungDistractors": [
+        "자격증",
+        "정거장",
+        "조계종"
+      ]
+    },
+    {
+      "id": "g6-sci-42",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "과학과 나의 진로",
+      "word": "과학자",
+      "hanjaOrReading": "科學者 (과목 과, 배울 학, 놈 자)",
+      "meaning": "과학을 깊이 연구하는 사람이에요.",
+      "example": "나는 새로운 것을 밝혀내는 과학자가 되고 싶어요.",
+      "quizHint": "과학을 깊이 연구하는 사람",
+      "chosung": "ㄱㅎㅈ",
+      "chosungDistractors": [
+        "가해자",
+        "고화질",
+        "경험자"
+      ]
+    },
+    {
+      "id": "g6-sci-43",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "과학과 나의 진로",
+      "word": "공학자",
+      "hanjaOrReading": "工學者 (장인 공, 배울 학, 놈 자)",
+      "meaning": "과학을 이용해 물건이나 시설을 만드는 일을 하는 사람이에요.",
+      "example": "로봇을 만드는 공학자가 되고 싶어요.",
+      "quizHint": "과학을 이용해 물건을 만드는 사람",
+      "chosung": "ㄱㅎㅈ",
+      "chosungDistractors": [
+        "가해자",
+        "고화질",
+        "경험자"
+      ]
+    },
+    {
+      "id": "g6-sci-44",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "과학과 나의 진로",
+      "word": "융합",
+      "hanjaOrReading": "融合 (어울릴 융, 합할 합)",
+      "meaning": "여러 가지가 서로 어울려 하나로 합쳐지는 것이에요.",
+      "example": "과학과 예술의 융합으로 멋진 작품이 만들어졌어요.",
+      "quizHint": "여러 가지가 어울려 하나 되기",
+      "chosung": "ㅇㅎ",
+      "chosungDistractors": [
+        "영화",
+        "이해",
+        "오후"
+      ]
+    },
+    {
+      "id": "g6-sci-45",
+      "grade": 6,
+      "subject": "과학",
+      "unit": "과학과 나의 진로",
+      "word": "진로",
+      "hanjaOrReading": "進路 (나아갈 진, 길 로)",
+      "meaning": "앞으로 나아가고 싶은 길이나 직업이에요.",
+      "example": "내 꿈을 이루려면 진로를 어떻게 정해야 할까요?",
+      "quizHint": "앞으로 나아가고 싶은 길",
+      "chosung": "ㅈㄹ",
+      "chosungDistractors": [
+        "자리",
+        "정리",
+        "자랑"
       ]
     }
   ]
