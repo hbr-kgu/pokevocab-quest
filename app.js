@@ -20,6 +20,7 @@
   var LS_PROFILE = 'gv_profile_v1';
   var LS_STATE_PREFIX = 'gv_state_v1_';
   var LS_META = 'gv_meta_v1';
+  var LS_MUTE = 'gv_mute_v1';
   var SYNC_KEYS = ['mastered', 'wrong', 'stats'];
   var SUBJECT_CLASS = { '국어': 'kor', '사회': 'soc', '과학': 'sci' };
 
@@ -82,7 +83,18 @@
   var cardFilter = { grade: 'all', subject: 'all', unit: 'all', q: '', onlyUnmastered: false };
   var quizSetup = { grade: 'all', subject: 'all', unit: 'all', count: 5 };
   var quizPhase = 'setup';
+  var quizMode = 'battle'; // 'battle' | 'match' | 'ox' | 'basic'
   var quiz = null;
+  var battleSetup = { grade: 'all', subject: 'all', useWrong: false, partner: 'pikachu' };
+  var matchSetup = { grade: 'all', subject: 'all' };
+  var oxSetup = { grade: 'all', subject: 'all', mode: 'count' };
+  var battle = null;
+  var matchGame = null;
+  var oxGame = null;
+  var matchTimerId = null;
+  var oxTimerId = null;
+  var soundMuted = false;
+  var audio = { ctx: null, master: null };
   var flipped = {};
   var dexDotOn = false;
   var searchTimer = null;
@@ -144,6 +156,179 @@
       return JSON.stringify(k) + ':' + stableStringify(v[k]);
     }).join(',') + '}';
   }
+  function scrollTop() { try { window.scrollTo(0, 0); } catch (e) {} }
+  function hasBatchim(s) {
+    var str = String(s || '');
+    if (!str) return false;
+    var c = str.charCodeAt(str.length - 1);
+    if (c < 0xAC00 || c > 0xD7A3) return false;
+    return ((c - 0xAC00) % 28) !== 0;
+  }
+  // '을/를' 처럼 짝으로 넘기면 받침에 맞는 조사를 붙여 줘요.
+  function withJosa(word, pair) {
+    var parts = String(pair).split('/');
+    return word + (hasBatchim(word) ? parts[0] : parts[1]);
+  }
+  // 학습 코드: 공백 제거, 소문자, 한글·영문 소문자·숫자·-·_ 2~20자
+  function normalizeProfileCode(raw) {
+    return String(raw == null ? '' : raw).replace(/\s+/g, '').toLowerCase();
+  }
+  function isValidProfileCode(code) {
+    return /^[a-z0-9가-힣_-]{2,20}$/.test(String(code || ''));
+  }
+
+  /* ---------------------------------------------------------------- 효과음 (Web Audio API 합성 · 외부 음원 0개) */
+  function loadMute() {
+    try { soundMuted = localStorage.getItem(LS_MUTE) === '1'; } catch (e) { soundMuted = false; }
+  }
+  function saveMute() {
+    try { localStorage.setItem(LS_MUTE, soundMuted ? '1' : '0'); } catch (e) {}
+  }
+  function ensureAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audio.ctx) {
+      try {
+        audio.ctx = new AC();
+        audio.master = audio.ctx.createGain();
+        audio.master.gain.value = 0.5;
+        audio.master.connect(audio.ctx.destination);
+      } catch (e) { audio.ctx = null; audio.master = null; return null; }
+    }
+    if (audio.ctx.state === 'suspended') { try { audio.ctx.resume(); } catch (e) {} }
+    return audio.ctx;
+  }
+  function renderMuteBtn() {
+    var btn = document.getElementById('muteBtn');
+    if (!btn) return;
+    var icon = document.getElementById('muteIcon');
+    if (icon) icon.textContent = soundMuted ? '🔇' : '🔊';
+    btn.classList.toggle('is-muted', soundMuted);
+    btn.setAttribute('aria-pressed', soundMuted ? 'true' : 'false');
+    btn.setAttribute('aria-label', soundMuted ? '효과음 꺼짐 · 누르면 켜기' : '효과음 켜짐 · 누르면 끄기');
+    btn.title = soundMuted ? '효과음 켜기' : '효과음 끄기';
+  }
+  function toggleMute() {
+    soundMuted = !soundMuted;
+    saveMute();
+    renderMuteBtn();
+    if (!soundMuted) { ensureAudio(); sfxFlip(); }
+    toast(soundMuted ? '🔇 효과음을 껐어요' : '🔊 효과음을 켰어요', 1100);
+  }
+  function playTones(notes) {
+    if (soundMuted) return;
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      var base = ctx.currentTime + 0.005;
+      for (var i = 0; i < notes.length; i++) {
+        var n = notes[i];
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        var t0 = base + (n.at || 0);
+        var dur = n.dur || 0.12;
+        osc.type = n.type || 'triangle';
+        osc.frequency.setValueAtTime(n.f, t0);
+        if (n.to) { try { osc.frequency.exponentialRampToValueAtTime(n.to, t0 + dur); } catch (e) {} }
+        var vol = n.vol || 0.2;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g);
+        g.connect(audio.master);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.04);
+      }
+    } catch (e) {}
+  }
+  function sfxFlip() { playTones([{ f: 560, to: 760, dur: 0.06, vol: 0.12, type: 'triangle' }]); }
+  function sfxCorrect() {
+    playTones([
+      { f: 784, at: 0, dur: 0.12, vol: 0.22, type: 'sine' },
+      { f: 1046.5, at: 0.09, dur: 0.2, vol: 0.22, type: 'sine' },
+      { f: 1318.5, at: 0.18, dur: 0.22, vol: 0.10, type: 'triangle' }
+    ]);
+  }
+  function sfxCombo(level) {
+    var steps = Math.min(5, 3 + Math.floor((Number(level) || 1) / 2));
+    var scale = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    var notes = [];
+    for (var i = 0; i < steps; i++) {
+      notes.push({ f: scale[i], at: i * 0.055, dur: i === steps - 1 ? 0.24 : 0.1, vol: 0.2, type: 'triangle' });
+    }
+    notes.push({ f: scale[steps - 1] * 1.5, at: steps * 0.055, dur: 0.28, vol: 0.1, type: 'sine' });
+    playTones(notes);
+  }
+  function sfxWrong() {
+    playTones([
+      { f: 233, to: 140, dur: 0.26, vol: 0.2, type: 'triangle' },
+      { f: 175, to: 110, at: 0.1, dur: 0.24, vol: 0.14, type: 'sine' }
+    ]);
+  }
+  function sfxAttack() {
+    playTones([
+      { f: 190, to: 70, dur: 0.1, vol: 0.2, type: 'square' },
+      { f: 110, dur: 0.12, vol: 0.2, type: 'triangle' }
+    ]);
+  }
+  function sfxHit() {
+    playTones([
+      { f: 150, to: 55, dur: 0.14, vol: 0.24, type: 'triangle' },
+      { f: 320, to: 120, dur: 0.07, vol: 0.12, type: 'square' }
+    ]);
+  }
+  function sfxCounter() { playTones([{ f: 130, to: 50, dur: 0.16, vol: 0.22, type: 'square' }]); }
+  function sfxEncounter() {
+    playTones([
+      { f: 392, dur: 0.09, vol: 0.18, type: 'triangle' },
+      { f: 587.3, at: 0.08, dur: 0.14, vol: 0.18, type: 'triangle' }
+    ]);
+  }
+  function sfxVictory() {
+    playTones([
+      { f: 523.25, at: 0, dur: 0.12, vol: 0.2, type: 'square' },
+      { f: 659.25, at: 0.12, dur: 0.12, vol: 0.2, type: 'square' },
+      { f: 783.99, at: 0.24, dur: 0.12, vol: 0.2, type: 'square' },
+      { f: 1046.5, at: 0.36, dur: 0.3, vol: 0.22, type: 'square' },
+      { f: 783.99, at: 0.7, dur: 0.14, vol: 0.18, type: 'triangle' },
+      { f: 1046.5, at: 0.84, dur: 0.34, vol: 0.22, type: 'triangle' },
+      { f: 1318.5, at: 0.84, dur: 0.34, vol: 0.12, type: 'sine' }
+    ]);
+  }
+  function sfxRecord() {
+    playTones([
+      { f: 880, at: 0, dur: 0.08, vol: 0.16, type: 'triangle' },
+      { f: 1174.7, at: 0.07, dur: 0.08, vol: 0.16, type: 'triangle' },
+      { f: 1318.5, at: 0.14, dur: 0.08, vol: 0.16, type: 'triangle' },
+      { f: 1568, at: 0.21, dur: 0.08, vol: 0.18, type: 'triangle' },
+      { f: 2093, at: 0.28, dur: 0.3, vol: 0.18, type: 'sine' },
+      { f: 1046.5, at: 0.28, dur: 0.3, vol: 0.14, type: 'triangle' }
+    ]);
+  }
+  function sfxFever() {
+    playTones([
+      { f: 420, to: 1250, dur: 0.28, vol: 0.2, type: 'sawtooth' },
+      { f: 659.25, at: 0.24, dur: 0.1, vol: 0.16, type: 'square' },
+      { f: 880, at: 0.32, dur: 0.1, vol: 0.16, type: 'square' },
+      { f: 1174.7, at: 0.4, dur: 0.22, vol: 0.18, type: 'square' }
+    ]);
+  }
+  function sfxCaptureStart() {
+    playTones([
+      { f: 300, to: 900, dur: 0.18, vol: 0.18, type: 'sine' },
+      { f: 880, at: 0.55, dur: 0.05, vol: 0.14, type: 'triangle' },
+      { f: 880, at: 1.05, dur: 0.05, vol: 0.14, type: 'triangle' },
+      { f: 880, at: 1.55, dur: 0.05, vol: 0.16, type: 'triangle' }
+    ]);
+  }
+  function sfxDefeat() {
+    playTones([
+      { f: 392, at: 0, dur: 0.2, vol: 0.16, type: 'triangle' },
+      { f: 329.6, at: 0.2, dur: 0.2, vol: 0.16, type: 'triangle' },
+      { f: 261.6, at: 0.4, dur: 0.2, vol: 0.16, type: 'triangle' },
+      { f: 196, at: 0.6, dur: 0.4, vol: 0.16, type: 'triangle' }
+    ]);
+  }
 
   /* ---------------------------------------------------------------- 토스트·색종이·모달 */
   function toast(msg, ms) {
@@ -185,6 +370,7 @@
 
   var modalRoot = null;
   var modalReturnFocus = null;
+  var modalLocked = false;
   function openModal(html) {
     modalRoot = document.getElementById('modalRoot');
     modalReturnFocus = document.activeElement;
@@ -205,7 +391,11 @@
 
   /* ---------------------------------------------------------------- 상태 저장/불러오기 */
   function defaultStats() {
-    return { xp: 0, quizCount: 0, perfectCount: 0, attempts: 0, correct: 0, days: {}, dexSeen: {} };
+    return {
+      xp: 0, quizCount: 0, perfectCount: 0, attempts: 0, correct: 0,
+      battleWins: 0, bestCombo: 0, matchBestSec: 0, oxBestScore: 0,
+      days: {}, dexSeen: {}
+    };
   }
   function blankState(profileCode) {
     return { profileCode: profileCode, mastered: {}, removed: {}, wrong: {}, stats: defaultStats() };
@@ -218,10 +408,12 @@
     s.wrong = (raw.wrong && typeof raw.wrong === 'object') ? raw.wrong : {};
     var st = raw.stats && typeof raw.stats === 'object' ? raw.stats : {};
     var d = defaultStats();
-    ['xp', 'quizCount', 'perfectCount', 'attempts', 'correct'].forEach(function (k) {
+    ['xp', 'quizCount', 'perfectCount', 'attempts', 'correct', 'battleWins', 'bestCombo', 'oxBestScore'].forEach(function (k) {
       var v = Number(st[k]);
       d[k] = isFinite(v) && v > 0 ? v : 0;
     });
+    var mb = Number(st.matchBestSec);
+    d.matchBestSec = isFinite(mb) && mb > 0 ? Math.round(mb * 10) / 10 : 0;
     d.days = (st.days && typeof st.days === 'object') ? st.days : {};
     d.dexSeen = (st.dexSeen && typeof st.dexSeen === 'object') ? st.dexSeen : {};
     s.stats = d;
@@ -396,10 +588,14 @@
   function mergeStats(val) {
     if (!val || typeof val !== 'object') return;
     var s = state.stats;
-    ['xp', 'quizCount', 'perfectCount', 'attempts', 'correct'].forEach(function (k) {
+    ['xp', 'quizCount', 'perfectCount', 'attempts', 'correct', 'battleWins', 'bestCombo', 'oxBestScore'].forEach(function (k) {
       var v = Number(val[k]) || 0;
       if (v > Number(s[k] || 0)) s[k] = v;
     });
+    var mb = Number(val.matchBestSec) || 0;
+    if (mb > 0 && (!Number(s.matchBestSec) || mb < Number(s.matchBestSec))) {
+      s.matchBestSec = Math.round(mb * 10) / 10;
+    }
     var d = val.days || {};
     Object.keys(d).forEach(function (day) {
       var v = Number(d[day]) || 0;
@@ -460,7 +656,7 @@
     var tm = document.getElementById('homeSyncTime');
     if (t) t.textContent = syncState.busy ? '클라우드와 동기화하는 중…' : (syncState.status === 'online' ? '☁️ 클라우드 연결됨' : '💾 이 기기에 저장 중');
     if (tm) {
-      var txt = meta.lastSync ? '마지막 동기화: ' + fmtTime(meta.lastSync) + ' · 프로필 ' + state.profileCode : '아직 클라우드와 동기화하지 않았어요 · 프로필 ' + state.profileCode;
+      var txt = meta.lastSync ? '마지막 동기화: ' + fmtTime(meta.lastSync) + ' · 프로필 ' + (state.profileCode || '코드 입력 전') : '아직 클라우드와 동기화하지 않았어요 · ' + (state.profileCode ? '프로필 ' + state.profileCode : '학습 코드 입력 전');
       if (syncState.status !== 'online' && syncState.message && !syncState.busy) txt += ' · ' + syncState.message;
       tm.textContent = txt;
     }
@@ -477,6 +673,10 @@
   }
   function fullSync(opts) {
     opts = opts || {};
+    if (!state || !state.profileCode) {
+      if (!isModalOpen()) openOnboardingModal();
+      return Promise.resolve();
+    }
     if (syncState.busy) {
       if (opts.manual) toast('지금 동기화하고 있어요 잠깐만!');
       return Promise.resolve();
@@ -497,6 +697,7 @@
     });
   }
   function scheduleSyncUp() {
+    if (!state || !state.profileCode) return;
     if (syncTimer) clearTimeout(syncTimer);
     syncTimer = setTimeout(function () {
       syncTimer = null;
@@ -553,8 +754,9 @@
   /* ---------------------------------------------------------------- 헤더·탭 */
   function renderHeader() {
     var pl = document.getElementById('profileLabel');
-    if (pl) pl.textContent = state.profileCode;
+    if (pl) pl.textContent = state.profileCode || '내 코드';
     renderSyncBadge();
+    renderMuteBtn();
   }
   function switchTab(tab) {
     currentTab = tab;
@@ -680,10 +882,20 @@
           '<span class="pill">⭐ 도감 <b>' + unlocked + '/' + POKEMON.length + '</b></span>' +
         '</div>' +
         '<div class="hero-actions">' +
-          '<button type="button" class="btn yellow" data-go="quiz">🎯 오늘의 퀴즈 풀기</button>' +
+          '<button type="button" class="btn yellow" data-go="quiz">🎮 어배 게임 도전!</button>' +
           '<button type="button" class="btn ghost" data-go="cards">📖 어휘 카드 보기</button>' +
         '</div>' +
       '</section>' +
+
+      '<div class="sec-head"><h2 class="sec-title">🏆 게임 기록</h2><span class="sec-sub">배틀·짝맞추기·OX에서 세운 기록</span></div>' +
+      '<div class="panel game-rec-panel">' +
+        '<div class="game-rec-grid">' +
+          '<div class="game-rec"><span class="gr-ico" aria-hidden="true">⚔️</span><b>' + state.stats.battleWins + '승</b><span>배틀 승리</span>' + (state.stats.battleWins > 0 ? '<em class="gr-badge" title="최고 기록 보유">🏅</em>' : '') + '</div>' +
+          '<div class="game-rec"><span class="gr-ico" aria-hidden="true">🔥</span><b>' + state.stats.bestCombo + '콤보</b><span>최고 콤보</span>' + (state.stats.bestCombo > 0 ? '<em class="gr-badge" title="최고 기록 보유">🏅</em>' : '') + '</div>' +
+          '<div class="game-rec"><span class="gr-ico" aria-hidden="true">🃏</span><b>' + (state.stats.matchBestSec > 0 ? fmtSec(state.stats.matchBestSec) : '–') + '</b><span>짝맞추기 최고</span>' + (state.stats.matchBestSec > 0 ? '<em class="gr-badge" title="최고 기록 보유">🏅</em>' : '') + '</div>' +
+          '<div class="game-rec"><span class="gr-ico" aria-hidden="true">⭕❌</span><b>' + (state.stats.oxBestScore > 0 ? state.stats.oxBestScore + '문제' : '–') + '</b><span>OX 최고</span>' + (state.stats.oxBestScore > 0 ? '<em class="gr-badge" title="최고 기록 보유">🏅</em>' : '') + '</div>' +
+        '</div>' +
+      '</div>' +
 
       '<div class="sec-head"><h2 class="sec-title">📊 학습 진행률</h2><span class="sec-sub">' + totalMastered + ' / ' + totalAll + '개 외움</span></div>' +
       '<div class="panel">' +
@@ -876,7 +1088,37 @@
     return list;
   }
 
+  function poolByGradeSubject(grade, subject, list) {
+    var src = list || WORDS;
+    return src.filter(function (w) {
+      if (grade !== 'all' && w.grade !== Number(grade)) return false;
+      if (subject !== 'all' && w.subject !== subject) return false;
+      return true;
+    });
+  }
+
   function renderQuiz() {
+    if (quizMode === 'battle') {
+      if (quizPhase === 'play' && battle) { renderBattlePlay(); return; }
+      if (quizPhase === 'result' && battle) { renderBattleResult(); return; }
+      quizPhase = 'setup';
+      renderBattleSetup();
+      return;
+    }
+    if (quizMode === 'match') {
+      if (quizPhase === 'play' && matchGame) { renderMatchPlay(); return; }
+      if (quizPhase === 'result' && matchGame) { renderMatchResult(); return; }
+      quizPhase = 'setup';
+      renderMatchSetup();
+      return;
+    }
+    if (quizMode === 'ox') {
+      if (quizPhase === 'play' && oxGame) { renderOxPlay(); return; }
+      if (quizPhase === 'result' && oxGame) { renderOxResult(); return; }
+      quizPhase = 'setup';
+      renderOxSetup();
+      return;
+    }
     if (quizPhase === 'play' && quiz) { renderQuizPlay(); return; }
     if (quizPhase === 'result' && quiz) { renderQuizResult(); return; }
     renderQuizSetup();
@@ -900,7 +1142,8 @@
     }
 
     el.innerHTML = '' +
-      '<div class="sec-head"><div><h2 class="sec-title">🎯 어휘 퀴즈</h2><p class="sec-sub">뜻 맞추기와 초성 퀴즈가 섞여 나와요. 틀린 단어는 오답 노트에 쏙!</p></div></div>' +
+      quizHubHead() +
+      '<div class="sec-head sub-head"><div><h3 class="sec-title sub">📝 기본 퀴즈 설정</h3><p class="sec-sub">뜻 맞추기와 초성 퀴즈가 섞여 나와요. 틀린 단어는 오답 노트에 쏙!</p></div></div>' +
       '<div class="quiz-setup">' +
         (wrong.length ? '' :
           '<div class="wrong-banner"><div class="wrong-banner-info"><strong>📕 오답 노트가 비어 있어요</strong><span>퀴즈에서 틀린 단어가 자동으로 여기에 모여요.</span></div></div>') +
@@ -1121,12 +1364,14 @@
         q.graduatedThisQuestion = true;
       }
       confettiBurst();
+      sfxCorrect();
     } else {
       var cur = state.wrong[w.id] || { c: 0, last: 0, grad: 0 };
       cur.c = Number(cur.c || 0) + 1;
       cur.last = now;
       state.wrong[w.id] = cur;
       if (quiz.wrongIds.indexOf(w.id) === -1) quiz.wrongIds.push(w.id);
+      sfxWrong();
     }
     saveLocal();
     scheduleSyncUp();
@@ -1150,9 +1395,1099 @@
       state.stats.xp += 20;
       quiz.xpGain += 20;
       quiz.perfectBonus = 20;
+      sfxVictory();
+      confettiBurst();
     }
     quizPhase = 'result';
     commitChange();
+  }
+
+  /* ---------------------------------------------------------------- 퀴즈 게임 모드 공통 */
+  var QUIZ_MODES = [
+    { id: 'battle', ico: '⚔️', name: '포켓몬 배틀', desc: '파트너와 함께 야생 포켓몬 포획!', tag: '대표 게임' },
+    { id: 'match', ico: '🃏', name: '짝 맞추기', desc: '단어와 뜻을 짝지어 빠르게!', tag: '' },
+    { id: 'ox', ico: '⭕❌', name: 'OX 스피드', desc: '맞을까? 큰 O·X로 빠르게!', tag: '' },
+    { id: 'basic', ico: '📝', name: '기본 퀴즈', desc: '4지선다 뜻·초성 퀴즈', tag: '' }
+  ];
+
+  function fmtSec(sec) {
+    var s = Number(sec) || 0;
+    return (Math.round(s * 10) / 10).toFixed(1) + '초';
+  }
+
+  function modeRecordText(id) {
+    if (id === 'battle') return state.stats.battleWins > 0 ? '🏆 ' + state.stats.battleWins + '승' : '';
+    if (id === 'match') return state.stats.matchBestSec > 0 ? '🏅 ' + fmtSec(state.stats.matchBestSec) : '';
+    if (id === 'ox') return state.stats.oxBestScore > 0 ? '🏅 ' + state.stats.oxBestScore + '문제' : '';
+    if (id === 'basic') return state.stats.quizCount > 0 ? '✅ ' + state.stats.quizCount + '판' : '';
+    return '';
+  }
+
+  function modeCardsHTML(active) {
+    return '<div class="mode-cards" role="group" aria-label="게임 모드 선택">' +
+      QUIZ_MODES.map(function (m) {
+        var on = m.id === active;
+        var rec = modeRecordText(m.id);
+        return '<button type="button" class="mode-card' + (on ? ' active' : '') + (m.id === 'battle' ? ' featured' : '') + '" data-gmode="' + m.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          (m.tag ? '<span class="mode-badge">' + m.tag + '</span>' : '') +
+          '<span class="mode-ico" aria-hidden="true">' + m.ico + '</span>' +
+          '<span class="mode-name">' + m.name + '</span>' +
+          '<span class="mode-desc">' + m.desc + '</span>' +
+          (rec ? '<span class="mode-rec">' + rec + '</span>' : '') +
+        '</button>';
+      }).join('') +
+    '</div>';
+  }
+
+  function quizHubHead() {
+    return '<div class="sec-head"><div><h2 class="sec-title">🎮 어휘 게임</h2><p class="sec-sub">모드를 고르고 신나게 어휘를 익혀요!</p></div></div>' + modeCardsHTML(quizMode);
+  }
+
+  // 진행 상황을 저장하고 클라우드 동기화를 예약해요 (화면 전체를 다시 그리지 않음)
+  function persistProgress() {
+    saveLocal();
+    scheduleSyncUp();
+    checkNewUnlocks();
+    renderHeader();
+  }
+
+  function setupChipsHTML(attr, key, items, current) {
+    return items.map(function (c) {
+      var on = String(current[key]) === c[0];
+      return '<button type="button" class="fchip' + (on ? ' active' : '') + '" data-' + attr + '="' + key + '" data-value="' + c[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + c[1] + '</button>';
+    }).join('');
+  }
+
+  /* ---------------------------------------------------------------- ⚔️ 포켓몬 배틀 모드 */
+  var BATTLE_MAX_HP = 100;
+  var BATTLE_BASE_DMG = 22;  // 4번 연속 콤보면 4번, 아니면 5번 맞혀야 KO
+  var BATTLE_CRIT_DMG = 33;  // 3콤보 이상 크리티컬 1.5배
+
+  function partnerAvailable(p) {
+    return p.id === 'pikachu' || isUnlocked(p);
+  }
+  function partnerList() {
+    return POKEMON.filter(partnerAvailable);
+  }
+  function battlePartner() {
+    var found = null;
+    POKEMON.forEach(function (p) { if (p.id === battleSetup.partner) found = p; });
+    if (found && partnerAvailable(found)) return found;
+    var pika = null;
+    POKEMON.forEach(function (p) { if (p.id === 'pikachu') pika = p; });
+    battleSetup.partner = 'pikachu';
+    return pika || POKEMON[0];
+  }
+  function battleWrongPool() {
+    return activeWrongIds().map(function (id) { return WORDS_BY_ID[id]; }).filter(function (w) {
+      if (!w) return false;
+      if (battleSetup.grade !== 'all' && w.grade !== Number(battleSetup.grade)) return false;
+      if (battleSetup.subject !== 'all' && w.subject !== battleSetup.subject) return false;
+      return true;
+    });
+  }
+  function battlePool() {
+    if (battleSetup.useWrong) return battleWrongPool();
+    return poolByGradeSubject(battleSetup.grade, battleSetup.subject, WORDS);
+  }
+  function battleLabel() {
+    var g = battleSetup.grade === 'all' ? '전체 학년' : battleSetup.grade + '학년';
+    var subj = battleSetup.subject === 'all' ? '전체 과목' : battleSetup.subject;
+    return g + ' · ' + subj + (battleSetup.useWrong ? ' · 오답 노트' : '');
+  }
+
+  function renderBattleSetup() {
+    var el = document.getElementById('view-quiz');
+    if (!el) return;
+    var wrongPool = battleWrongPool();
+    if (battleSetup.useWrong && wrongPool.length === 0) battleSetup.useWrong = false;
+    var pool = battlePool();
+    var partners = partnerList();
+    var partner = battlePartner();
+    var unlocked = unlockedCount();
+
+    var partnerHTML = partners.map(function (p) {
+      var on = p.id === partner.id;
+      return '<button type="button" class="partner-pick' + (on ? ' active' : '') + '" data-partner="' + p.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(p.name) + ' 파트너 선택">' +
+        '<img src="' + p.img + '" alt="" loading="lazy">' +
+        '<span>' + esc(p.name) + '</span>' +
+        (p.id === 'pikachu' && !isUnlocked(p) ? '<small>기본</small>' : '') +
+      '</button>';
+    }).join('');
+
+    el.innerHTML = '' +
+      quizHubHead() +
+      '<div class="sec-head sub-head"><div><h3 class="sec-title sub">⚔️ 배틀 준비</h3><p class="sec-sub">파트너를 고르고 야생 포켓몬에게 도전해요! 하트 3개, 4~5번 맞히면 포획 성공!</p></div></div>' +
+      '<div class="quiz-setup">' +
+        '<div class="panel">' +
+          '<div class="setup-block"><p class="setup-title">학년</p><div class="filter-row">' + setupChipsHTML('bsetup', 'grade', [['all', '전체'], ['3', '3학년 복습'], ['4', '4학년 예습']], battleSetup) + '</div></div>' +
+          '<div class="setup-block" style="margin-top:12px"><p class="setup-title">과목</p><div class="filter-row">' + setupChipsHTML('bsetup', 'subject', [['all', '전체'], ['국어', '국어'], ['사회', '사회'], ['과학', '과학']], battleSetup) + '</div></div>' +
+          '<div class="setup-block" style="margin-top:12px"><p class="setup-title">출제 범위</p><div class="filter-row">' +
+            '<label class="toggle-chip' + (battleSetup.useWrong ? ' on' : '') + (wrongPool.length ? '' : ' disabled') + '"><input type="checkbox" id="battleWrongToggle"' + (battleSetup.useWrong ? ' checked' : '') + (wrongPool.length ? '' : ' disabled') + '> 📕 오답 노트만 (' + wrongPool.length + '개)</label>' +
+          '</div>' +
+          (wrongPool.length ? '' : '<p class="setup-note" style="margin-top:8px">오답 노트에 이 조건의 단어가 없어요. 퀴즈에서 틀린 단어가 여기에 모여요.</p>') +
+          '</div>' +
+          '<div class="setup-block" style="margin-top:12px"><p class="setup-title">내 파트너 포켓몬 <span class="setup-sub">해금 ' + unlocked + '/' + POKEMON.length + '마리</span></p>' +
+            '<div class="partner-grid">' + partnerHTML + '</div>' +
+          '</div>' +
+          '<p class="setup-note" style="margin-top:14px">이 조건에 맞는 단어 <b>' + pool.length + '개</b>' + (pool.length ? ' · 4~5문제면 포획!' : '') + '</p>' +
+        '</div>' +
+        '<button type="button" class="btn primary big" id="battleStartBtn"' + (pool.length < 1 ? ' disabled' : '') + '>⚔️ 배틀 시작!</button>' +
+        (pool.length < 1 ? '<p class="setup-note" style="text-align:center">이 조건에는 단어가 없어요. 다른 조건을 골라 보세요.</p>' : '') +
+      '</div>';
+  }
+
+  function buildBattleQuestion(w) {
+    var type = Math.random() < 0.5 ? 'meaning' : 'chosung';
+    var distractors = pickDistractors(w, type === 'chosung', 3);
+    var opts = [w].concat(distractors).map(function (x) {
+      return { key: x.id, text: type === 'meaning' ? x.meaning : x.word };
+    });
+    shuffle(opts);
+    return {
+      wordId: w.id, type: type, options: opts, answered: false, selected: null, correct: null,
+      hintShown: false, graduated: false, dmg: 0, crit: false, combo: 0, finish: false, xpGain: 0
+    };
+  }
+
+  function nextBattleQuestion() {
+    if (!battle) return null;
+    if (!battle.queue.length) {
+      battle.queue = shuffle(battle.pool.slice()).map(function (w) { return w.id; });
+    }
+    var id = battle.queue.pop();
+    return buildBattleQuestion(WORDS_BY_ID[id]);
+  }
+
+  function startBattle() {
+    var pool = battlePool();
+    if (!pool.length) { toast('이 조건에는 단어가 없어요'); return; }
+    var partner = battlePartner();
+    var wildPool = POKEMON.filter(function (p) { return p.id !== partner.id; });
+    var wild = wildPool[Math.floor(Math.random() * wildPool.length)] || POKEMON[0];
+    battle = {
+      pool: pool, queue: [], partner: partner, wild: wild,
+      maxHp: BATTLE_MAX_HP, hp: BATTLE_MAX_HP,
+      maxHearts: 3, hearts: 3,
+      combo: 0, maxCombo: 0, score: 0, xpGain: 0, wrongIds: [], graduatedCount: 0,
+      q: null, phase: 'question', win: false, newComboRecord: false,
+      startBestCombo: Number(state.stats.bestCombo || 0),
+      captureBonus: 0, token: 1, timerId: null
+    };
+    battle.q = nextBattleQuestion();
+    quizPhase = 'play';
+    sfxEncounter();
+    renderQuiz();
+    scrollTop();
+  }
+
+  function answerBattle(key) {
+    if (!battle || quizPhase !== 'play' || battle.phase !== 'question') return;
+    var q = battle.q;
+    if (!q || q.answered) return;
+    var w = WORDS_BY_ID[q.wordId];
+    if (!w) return;
+    var now = Date.now();
+    q.answered = true;
+    q.selected = key;
+    q.correct = key === q.wordId;
+    recordDay(now);
+    state.stats.attempts += 1;
+    if (q.correct) {
+      state.stats.correct += 1;
+      battle.score += 1;
+      battle.combo += 1;
+      if (battle.combo > battle.maxCombo) battle.maxCombo = battle.combo;
+      q.combo = battle.combo;
+      q.crit = battle.combo >= 3;
+      q.dmg = q.crit ? BATTLE_CRIT_DMG : BATTLE_BASE_DMG;
+      battle.hp = Math.max(0, battle.hp - q.dmg);
+      var gain = 5;
+      var wr = state.wrong[w.id];
+      if (wr && (!wr.grad || Number(wr.grad) < Number(wr.last || 0))) {
+        wr.grad = now;
+        q.graduated = true;
+        gain += 5;
+        battle.graduatedCount += 1;
+      }
+      state.stats.xp += gain;
+      battle.xpGain += gain;
+      q.xpGain = gain;
+      if (battle.maxCombo > state.stats.bestCombo) state.stats.bestCombo = battle.maxCombo;
+      q.finish = battle.hp <= 0;
+      battle.phase = 'correct';
+      sfxAttack();
+      sfxHit();
+      if (q.crit) sfxCombo(battle.combo);
+      else sfxCorrect();
+    } else {
+      battle.combo = 0;
+      battle.hearts = Math.max(0, battle.hearts - 1);
+      var cur = state.wrong[w.id] || { c: 0, last: 0, grad: 0 };
+      cur.c = Number(cur.c || 0) + 1;
+      cur.last = now;
+      state.wrong[w.id] = cur;
+      if (battle.wrongIds.indexOf(w.id) === -1) battle.wrongIds.push(w.id);
+      battle.phase = 'wrong';
+      sfxCounter();
+      sfxWrong();
+    }
+    persistProgress();
+    renderBattlePlay();
+  }
+
+  function battleNext() {
+    if (!battle) return;
+    var q = battle.q;
+    if (q && q.answered && !q.correct && battle.hearts <= 0) { finishBattle(false); return; }
+    if (battle.hp <= 0) return;
+    battle.q = nextBattleQuestion();
+    battle.phase = 'question';
+    renderBattlePlay();
+  }
+
+  function startCapture() {
+    if (!battle || battle.phase !== 'correct' || battle.hp > 0) return;
+    battle.phase = 'capturing';
+    renderBattlePlay();
+    sfxCaptureStart();
+    var tok = battle.token;
+    clearTimeout(battle.timerId);
+    battle.timerId = setTimeout(function () {
+      if (!battle || battle.token !== tok) return;
+      finishBattle(true);
+    }, 1900);
+  }
+
+  function finishBattle(win) {
+    if (!battle) return;
+    clearTimeout(battle.timerId);
+    battle.timerId = null;
+    battle.token += 1;
+    battle.win = !!win;
+    if (win) {
+      battle.captureBonus = 20;
+      state.stats.xp += 20;
+      battle.xpGain += 20;
+      state.stats.battleWins += 1;
+    }
+    if (battle.maxCombo > state.stats.bestCombo) state.stats.bestCombo = battle.maxCombo;
+    battle.newComboRecord = battle.maxCombo > battle.startBestCombo && battle.maxCombo >= 2;
+    battle.phase = 'result';
+    quizPhase = 'result';
+    commitChange();
+    scrollTop();
+    if (win) {
+      confettiBurst();
+      sfxVictory();
+      if (battle.newComboRecord) setTimeout(function () { if (battle) sfxRecord(); }, 900);
+    } else {
+      sfxDefeat();
+    }
+  }
+
+  function heartsHTML(n, max) {
+    var out = '';
+    for (var i = 0; i < max; i++) out += i < n ? '❤️' : '🤍';
+    return out;
+  }
+
+  function renderBattlePlay() {
+    var el = document.getElementById('view-quiz');
+    if (!el || !battle) return;
+    var b = battle;
+    var q = b.q;
+    var w = WORDS_BY_ID[q.wordId];
+    var answered = !!q.answered;
+    var hpPct = Math.max(0, Math.min(100, Math.round((b.hp / b.maxHp) * 100)));
+    var hpCls = hpPct > 50 ? '' : (hpPct > 25 ? ' mid' : ' low');
+    var capturing = b.phase === 'capturing';
+    var wrongHit = b.phase === 'wrong';
+
+    var comboPill = b.combo >= 2
+      ? '<span class="combo-pill">🔥 ' + b.combo + '콤보</span>'
+      : '<span class="combo-pill off">콤보 ' + b.combo + '</span>';
+
+    var head = '<div class="quiz-head">' +
+      '<button type="button" class="btn ghost small" id="battleQuitBtn">← 그만하기</button>' +
+      '<div class="battle-status">' + comboPill + '</div>' +
+      '<span class="quiz-count">⭐ +' + b.xpGain + ' XP</span>' +
+    '</div>';
+
+    var dmgPop = '';
+    var critLine = '';
+    if (b.phase === 'correct') {
+      dmgPop = '<span class="dmg-pop' + (q.crit ? ' crit' : '') + '">-' + q.dmg + '</span>';
+      if (q.crit) critLine = '<div class="crit-line crit">💥 3콤보 이상 크리티컬! 효과가 굉장했다!</div>';
+      else if (b.combo >= 2) critLine = '<div class="crit-line">🔥 ' + b.combo + '콤보! 다음 공격은 크리티컬!</div>';
+    }
+
+    var arena = '<div class="battle-arena' + (wrongHit ? ' shake-screen' : '') + '">' +
+      '<div class="wild-zone' + (capturing ? ' capturing' : '') + '">' +
+        '<div class="combatant-bar">' +
+          '<span class="combatant-name">야생 ' + esc(b.wild.name) + '</span>' +
+          '<div class="hp-row"><span class="hp-tag">HP</span><div class="hp-bar' + hpCls + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + hpPct + '" aria-label="야생 포켓몬 체력"><span style="width:' + hpPct + '%"></span></div><span class="hp-num">' + hpPct + '%</span></div>' +
+        '</div>' +
+        (capturing
+          ? '<div class="capture-stage"><div class="monball" role="img" aria-label="몬스터볼"><span class="monball-btn"></span></div><p class="capture-text">몬스터볼이 흔들흔들…</p></div>'
+          : '<div class="wild-sprite' + (b.phase === 'correct' ? ' hit' : '') + (wrongHit ? ' attacking' : '') + '"><img src="' + b.wild.img + '" alt="야생 ' + esc(b.wild.name) + '"></div>' + dmgPop) +
+      '</div>' +
+      '<div class="partner-zone">' +
+        '<div class="partner-sprite' + (b.phase === 'correct' ? ' attacking' : '') + (wrongHit ? ' hit' : '') + '"><img src="' + b.partner.img + '" alt="' + esc(b.partner.name) + '"></div>' +
+        '<div class="partner-info"><span class="combatant-name">' + esc(b.partner.name) + '</span><span class="heart-row" aria-label="하트 ' + b.hearts + '개 남음">' + heartsHTML(b.hearts, b.maxHearts) + '</span></div>' +
+      '</div>' +
+    '</div>';
+
+    var card = '';
+    if (!capturing) {
+      var optionsHTML = q.options.map(function (o, i) {
+        var cls = 'opt';
+        if (answered) {
+          if (o.key === q.wordId) cls += ' correct';
+          else if (o.key === q.selected) cls += ' wrong';
+          else cls += ' dim';
+        }
+        return '<button type="button" class="' + cls + '" data-bopt="' + esc(o.key) + '"' + (answered ? ' disabled' : '') + '>' +
+          '<span class="opt-no">' + (i + 1) + '</span><span class="opt-text">' + esc(o.text) + '</span></button>';
+      }).join('');
+
+      var prompt = '';
+      if (q.type === 'meaning') {
+        prompt = '<span class="qtype">📖 뜻 맞추기</span>' +
+          '<div class="qword">' + esc(w.word) + '</div>' +
+          '<div class="qsub">' + esc(w.hanjaOrReading) + ' · ' + w.grade + '학년 ' + esc(w.subject) + '</div>' +
+          '<p class="qask">이 단어의 뜻은 무엇일까요?</p>';
+      } else {
+        prompt = '<span class="qtype chosung">🔤 초성 퀴즈</span>' +
+          '<div class="chosung-display">' + w.chosung.split(' ').map(function (part) {
+            return '<span class="cs-word">' + part.split('').map(function (ch) { return '<span class="cs-tile">' + esc(ch) + '</span>'; }).join('') + '</span>';
+          }).join('') + '</div>' +
+          '<p class="qask">초성을 보고 낱말을 맞혀 보세요!</p>' +
+          '<div class="hint-row"><button type="button" class="btn ghost small" id="battleHintBtn"' + (q.hintShown ? ' disabled' : '') + '>' + (q.hintShown ? '💡 힌트 확인했어요' : '💡 힌트 보기') + '</button></div>' +
+          (q.hintShown ? '<div class="hint-box"><small>' + w.grade + '학년 ' + esc(w.subject) + ' · ' + esc(w.unit) + '</small>' + esc(w.quizHint) + '</div>' : '');
+      }
+
+      var feedback = '';
+      if (answered) {
+        if (q.correct) {
+          var note = '⭐ +' + q.xpGain + ' XP' + (q.graduated ? ' · 오답 노트 졸업! 🎓 +5 XP' : '');
+          var nextLabel = q.finish ? '🔴 몬스터볼 던지기!' : '다음 문제 →';
+          var nextId = q.finish ? 'battleThrowBtn' : 'battleNextBtn';
+          feedback = '<div class="feedback ok">' +
+            '<div class="fb-title">' + (q.finish ? '야생 포켓몬의 기운이 약해졌어요!' : (q.crit ? '크리티컬 명중! 💥' : '명중! ⚡')) + '</div>' +
+            '<div class="fb-word">' + esc(w.word) + '<small>' + esc(w.chosung) + '</small></div>' +
+            '<p>' + esc(w.meaning) + '</p>' +
+            '<p class="fb-note">' + note + '</p>' +
+            '<button type="button" class="btn primary" id="' + nextId + '">' + nextLabel + '</button>' +
+          '</div>';
+        } else {
+          var dead = b.hearts <= 0;
+          feedback = '<div class="feedback no">' +
+            '<div class="fb-title">앗! 야생의 반격! 💥</div>' +
+            '<p class="fb-answer">정답: <b>' + esc(q.type === 'meaning' ? w.meaning : w.word) + '</b></p>' +
+            '<div class="fb-word">' + esc(w.word) + '<small>' + esc(w.chosung) + '</small></div>' +
+            '<p>' + esc(w.meaning) + '</p>' +
+            '<p class="fb-note">📕 오답 노트에 저장했어요. ' + (dead ? '하트를 모두 잃었어요…' : '하트 ' + b.hearts + '개 남음!') + '</p>' +
+            '<button type="button" class="btn primary" id="battleNextBtn">' + (dead ? '배틀 결과 보기 →' : '다음 문제 →') + '</button>' +
+          '</div>';
+        }
+      }
+      card = '<div class="qcard battle-q' + (answered ? (q.correct ? ' correct' : ' wrong') : '') + '">' + prompt + '<div class="options">' + optionsHTML + '</div>' + feedback + '</div>';
+    } else {
+      card = '<div class="panel capture-panel"><p class="capture-hint">🔴 몬스터볼이 흔들흔들… 두근두근!</p></div>';
+    }
+
+    el.innerHTML = head + arena + critLine + card;
+  }
+
+  function renderBattleResult() {
+    var el = document.getElementById('view-quiz');
+    if (!el || !battle) return;
+    var b = battle;
+    var wrongList = b.wrongIds.map(function (id) {
+      var w = WORDS_BY_ID[id];
+      return '<li><b>' + esc(w.word) + '</b> <span>· ' + esc(w.meaning) + '</span></li>';
+    }).join('');
+    var hero;
+    if (b.win) {
+      hero = '<div class="capture-hero"><div class="monball small done" aria-hidden="true"><span class="monball-btn"></span></div><img class="captured-img" src="' + b.wild.img + '" alt="' + esc(b.wild.name) + '"></div>' +
+        '<h2 class="result-score">포획 성공! 🎉</h2>' +
+        '<p class="result-msg">' + esc(withJosa('야생 ' + b.wild.name, '을/를')) + ' ' + esc(withJosa('몬스터볼', '으로/로')) + ' 잡았어요!</p>';
+    } else {
+      hero = '<div class="result-emoji">💫</div>' +
+        '<h2 class="result-score">아쉽게 쓰러졌어요…</h2>' +
+        '<p class="result-msg">야생 ' + esc(b.wild.name) + '에게 져 버렸어요. 다시 도전해 봐요!</p>';
+    }
+    var statsHTML = '<div class="result-stats">' +
+      '<div class="result-stat"><b>+' + b.xpGain + ' XP</b><span>획득 XP</span></div>' +
+      '<div class="result-stat"><b>' + b.score + '방</b><span>맞힌 문제</span></div>' +
+      '<div class="result-stat"><b>' + b.maxCombo + '콤보</b><span>최고 콤보</span></div>' +
+      (b.win ? '<div class="result-stat"><b>+' + b.captureBonus + ' XP</b><span>포획 보너스</span></div>' : '') +
+      (b.win ? '<div class="result-stat"><b>' + state.stats.battleWins + '승</b><span>배틀 승리</span></div>' : '') +
+      (b.graduatedCount ? '<div class="result-stat"><b>' + b.graduatedCount + '개</b><span>오답 노트 졸업</span></div>' : '') +
+    '</div>';
+    var recordBadge = b.newComboRecord ? '<div class="record-badge">🏅 신기록! 최고 콤보 ' + b.maxCombo + '콤보!</div>' : '';
+
+    el.innerHTML = '<div class="result-card battle-result">' +
+      hero +
+      recordBadge +
+      statsHTML +
+      (wrongList ? '<div class="result-wrong"><h3>📕 오답 노트에 담긴 단어</h3><ul>' + wrongList + '</ul></div>' : '') +
+      '<div class="result-actions">' +
+        '<button type="button" class="btn yellow" data-qact="retry">🔁 ' + (b.win ? '다시 배틀!' : '다시 도전!') + '</button>' +
+        '<button type="button" class="btn ghost" data-qact="setup">⚙️ 조건 바꾸기</button>' +
+        '<button type="button" class="btn primary" data-qact="home">🏠 홈으로</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function handleBattleClick(t) {
+    if (quizPhase === 'setup') {
+      var chip = t.closest ? t.closest('[data-bsetup]') : null;
+      if (chip) {
+        battleSetup[chip.getAttribute('data-bsetup')] = chip.getAttribute('data-value');
+        sfxFlip();
+        renderBattleSetup();
+        return;
+      }
+      var pk = t.closest ? t.closest('[data-partner]') : null;
+      if (pk) {
+        battleSetup.partner = pk.getAttribute('data-partner');
+        sfxFlip();
+        renderBattleSetup();
+        return;
+      }
+      if (t.closest && t.closest('#battleStartBtn')) { startBattle(); return; }
+      return;
+    }
+    if (quizPhase === 'play') {
+      if (t.closest && t.closest('#battleQuitBtn')) {
+        if (window.confirm('배틀을 그만할까요? 지금까지 받은 XP는 그대로 남아요.')) {
+          if (battle) { clearTimeout(battle.timerId); battle.timerId = null; battle.token += 1; }
+          battle = null;
+          quizPhase = 'setup';
+          renderQuiz();
+          scrollTop();
+        }
+        return;
+      }
+      if (t.closest && t.closest('#battleHintBtn')) {
+        if (battle && battle.q) { battle.q.hintShown = true; renderBattlePlay(); }
+        return;
+      }
+      var opt = t.closest ? t.closest('[data-bopt]') : null;
+      if (opt) { answerBattle(opt.getAttribute('data-bopt')); return; }
+      if (t.closest && t.closest('#battleNextBtn')) { battleNext(); return; }
+      if (t.closest && t.closest('#battleThrowBtn')) { startCapture(); return; }
+      return;
+    }
+  }
+
+  /* ---------------------------------------------------------------- 🃏 단어↔뜻 짝 맞추기 */
+  function matchLabel() {
+    var g = matchSetup.grade === 'all' ? '전체 학년' : matchSetup.grade + '학년';
+    var subj = matchSetup.subject === 'all' ? '전체 과목' : matchSetup.subject;
+    return g + ' · ' + subj;
+  }
+  function clearMatchTimer() {
+    if (matchTimerId) { clearInterval(matchTimerId); matchTimerId = null; }
+  }
+
+  function renderMatchSetup() {
+    var el = document.getElementById('view-quiz');
+    if (!el) return;
+    var pool = poolByGradeSubject(matchSetup.grade, matchSetup.subject, WORDS);
+    el.innerHTML = '' +
+      quizHubHead() +
+      '<div class="sec-head sub-head"><div><h3 class="sec-title sub">🃏 단어↔뜻 짝 맞추기</h3><p class="sec-sub">8장 카드 중 단어 4장과 뜻 4장을 짝지어요. 빠를수록 신기록!</p></div></div>' +
+      '<div class="quiz-setup">' +
+        '<div class="panel">' +
+          '<div class="setup-block"><p class="setup-title">학년</p><div class="filter-row">' + setupChipsHTML('msetup', 'grade', [['all', '전체'], ['3', '3학년 복습'], ['4', '4학년 예습']], matchSetup) + '</div></div>' +
+          '<div class="setup-block" style="margin-top:12px"><p class="setup-title">과목</p><div class="filter-row">' + setupChipsHTML('msetup', 'subject', [['all', '전체'], ['국어', '국어'], ['사회', '사회'], ['과학', '과학']], matchSetup) + '</div></div>' +
+          (state.stats.matchBestSec > 0
+            ? '<div class="setup-record"><span>🏅 최고 기록</span><b>' + fmtSec(state.stats.matchBestSec) + '</b></div>'
+            : '<p class="setup-note" style="margin-top:12px">아직 기록이 없어요. 첫 기록에 도전해 보세요!</p>') +
+        '</div>' +
+        '<button type="button" class="btn primary big" id="matchStartBtn"' + (pool.length < 4 ? ' disabled' : '') + '>🃏 짝 맞추기 시작!</button>' +
+        (pool.length < 4 ? '<p class="setup-note" style="text-align:center">이 조건에는 단어가 4개 미만이라 시작할 수 없어요.</p>' : '') +
+      '</div>';
+  }
+
+  function startMatch() {
+    var pool = poolByGradeSubject(matchSetup.grade, matchSetup.subject, WORDS);
+    if (pool.length < 4) { toast('단어가 4개 이상 있어야 짝을 맞출 수 있어요'); return; }
+    clearMatchTimer();
+    var picked = shuffle(pool.slice()).slice(0, 4);
+    var cards = [];
+    picked.forEach(function (w, i) {
+      cards.push({ id: 'w' + i, pairId: w.id, type: 'word', wordId: w.id, text: w.word });
+      cards.push({ id: 'm' + i, pairId: w.id, type: 'meaning', wordId: w.id, text: w.meaning });
+    });
+    shuffle(cards);
+    matchGame = {
+      cards: cards, open: [], matched: {}, matchedPairs: 0, combo: 0, maxCombo: 0, xpGain: 0,
+      wrongAttempts: 0, locked: false, endLock: false, startAt: Date.now(), elapsed: 0, finishAt: 0,
+      phase: 'play', newRecord: false, bonus: 0
+    };
+    quizPhase = 'play';
+    recordDay(Date.now());
+    renderMatchPlay();
+    matchTimerId = setInterval(function () {
+      if (!matchGame || matchGame.phase !== 'play' || matchGame.endLock) return;
+      matchGame.elapsed = (Date.now() - matchGame.startAt) / 1000;
+      var t = document.getElementById('matchTimer');
+      if (t) t.textContent = fmtSec(matchGame.elapsed);
+    }, 100);
+    sfxFlip();
+    scrollTop();
+  }
+
+  function renderMatchPlay() {
+    var el = document.getElementById('view-quiz');
+    if (!el || !matchGame) return;
+    var mg = matchGame;
+    var cardsHTML = mg.cards.map(function (c, i) {
+      var isOpen = mg.open.indexOf(i) !== -1;
+      var isMatched = !!mg.matched[c.id];
+      var shown = isOpen || isMatched;
+      return '<button type="button" class="mcard' + (shown ? ' flipped' : '') + (isMatched ? ' matched' : '') + '" data-mcard="' + i + '" aria-pressed="' + (shown ? 'true' : 'false') + '" aria-label="' + (shown ? esc(c.text) : '카드 ' + (i + 1) + ' 뒤집기') + '">' +
+        '<span class="mcard-inner">' +
+          '<span class="mcard-face mcard-back" aria-hidden="true"><span class="mcard-q">?</span></span>' +
+          '<span class="mcard-face mcard-front ' + c.type + '">' +
+            '<span class="mcard-tag">' + (c.type === 'word' ? '단어' : '뜻') + '</span>' +
+            '<span class="mcard-text">' + esc(c.text) + '</span>' +
+          '</span>' +
+        '</span>' +
+      '</button>';
+    }).join('');
+    el.innerHTML = '' +
+      '<div class="quiz-head">' +
+        '<button type="button" class="btn ghost small" id="matchQuitBtn">← 그만하기</button>' +
+        '<div class="match-hud"><span class="match-timer" id="matchTimer">' + fmtSec(mg.elapsed) + '</span><span class="match-combo" id="matchCombo">' + (mg.combo >= 2 ? '🔥 ' + mg.combo + '콤보' : mg.matchedPairs + ' / 4 짝') + '</span></div>' +
+        '<span class="quiz-xp" id="matchXp">⭐ +' + mg.xpGain + ' XP</span>' +
+      '</div>' +
+      '<div class="match-grid" id="matchGrid">' + cardsHTML + '</div>' +
+      '<p class="match-tip">카드를 눌러 뒤집고, 단어와 뜻을 짝지어 보세요! 짝을 맞추면 파스텔 초록색으로 고정돼요.</p>';
+  }
+
+  function updateMatchHud() {
+    if (!matchGame) return;
+    var mg = matchGame;
+    var c = document.getElementById('matchCombo');
+    if (c) c.textContent = mg.combo >= 2 ? '🔥 ' + mg.combo + '콤보' : mg.matchedPairs + ' / 4 짝';
+    var x = document.getElementById('matchXp');
+    if (x) x.textContent = '⭐ +' + mg.xpGain + ' XP';
+  }
+
+  function flipMatchCard(idx) {
+    var mg = matchGame;
+    if (!mg || mg.phase !== 'play' || mg.locked || mg.endLock) return;
+    if (mg.open.indexOf(idx) !== -1) return;
+    var c = mg.cards[idx];
+    if (!c || mg.matched[c.id]) return;
+    var cardEl = document.querySelector('#view-quiz [data-mcard="' + idx + '"]');
+    if (!cardEl) return;
+    cardEl.classList.add('flipped');
+    cardEl.setAttribute('aria-pressed', 'true');
+    cardEl.setAttribute('aria-label', c.text);
+    sfxFlip();
+    mg.open.push(idx);
+    if (mg.open.length < 2) return;
+    var a = mg.open[0], b = mg.open[1];
+    var ca = mg.cards[a], cb = mg.cards[b];
+    var elA = document.querySelector('#view-quiz [data-mcard="' + a + '"]');
+    var elB = cardEl;
+    var isMatch = ca.pairId === cb.pairId && ca.id !== cb.id;
+    state.stats.attempts += 1;
+    if (isMatch) {
+      mg.matched[ca.id] = true;
+      mg.matched[cb.id] = true;
+      mg.matchedPairs += 1;
+      mg.combo += 1;
+      if (mg.combo > mg.maxCombo) mg.maxCombo = mg.combo;
+      if (mg.maxCombo > state.stats.bestCombo) state.stats.bestCombo = mg.maxCombo;
+      mg.xpGain += 5;
+      state.stats.xp += 5;
+      state.stats.correct += 1;
+      mg.open = [];
+      if (elA) { elA.classList.add('matched'); elA.setAttribute('aria-pressed', 'true'); }
+      if (elB) { elB.classList.add('matched'); elB.setAttribute('aria-pressed', 'true'); }
+      sfxCorrect();
+      persistProgress();
+      updateMatchHud();
+      if (mg.matchedPairs >= 4) {
+        mg.endLock = true;
+        mg.finishAt = Date.now();
+        mg.elapsed = (mg.finishAt - mg.startAt) / 1000;
+        clearMatchTimer();
+        var saved = mg;
+        setTimeout(function () { if (matchGame === saved) finishMatch(); }, 520);
+      }
+    } else {
+      mg.locked = true;
+      mg.combo = 0;
+      mg.wrongAttempts += 1;
+      if (elA) elA.classList.add('wrong');
+      if (elB) elB.classList.add('wrong');
+      sfxWrong();
+      persistProgress();
+      updateMatchHud();
+      setTimeout(function () {
+        if (matchGame !== mg) return;
+        [a, b].forEach(function (i) {
+          var e2 = document.querySelector('#view-quiz [data-mcard="' + i + '"]');
+          if (e2) {
+            e2.classList.remove('flipped', 'wrong');
+            e2.setAttribute('aria-pressed', 'false');
+            e2.setAttribute('aria-label', '카드 ' + (i + 1) + ' 뒤집기');
+          }
+        });
+        mg.open = [];
+        mg.locked = false;
+      }, 650);
+    }
+  }
+
+  function finishMatch() {
+    var mg = matchGame;
+    if (!mg || mg.phase !== 'play' || !mg.endLock) return;
+    clearMatchTimer();
+    mg.elapsed = Math.max(0.1, ((mg.finishAt || Date.now()) - mg.startAt) / 1000);
+    mg.elapsedDisplay = Math.max(0.1, Math.round(mg.elapsed * 10) / 10);
+    mg.phase = 'result';
+    mg.bonus = 10;
+    mg.xpGain += 10;
+    state.stats.xp += 10;
+    if (mg.maxCombo > state.stats.bestCombo) state.stats.bestCombo = mg.maxCombo;
+    var prev = Number(state.stats.matchBestSec || 0);
+    if (!prev || mg.elapsedDisplay < prev) {
+      mg.newRecord = true;
+      state.stats.matchBestSec = mg.elapsedDisplay;
+    }
+    quizPhase = 'result';
+    commitChange();
+    scrollTop();
+    confettiBurst();
+    if (mg.newRecord) {
+      sfxRecord();
+      setTimeout(function () { if (matchGame === mg) sfxVictory(); }, 650);
+    } else {
+      sfxVictory();
+    }
+  }
+
+  function renderMatchResult() {
+    var el = document.getElementById('view-quiz');
+    if (!el || !matchGame) return;
+    var mg = matchGame;
+    el.innerHTML = '<div class="result-card">' +
+      '<div class="result-emoji">🃏</div>' +
+      '<h2 class="result-score">짝을 모두 맞췄어요!</h2>' +
+      (mg.newRecord ? '<div class="record-badge">🏅 신기록! ' + fmtSec(mg.elapsedDisplay) + '</div>' : '') +
+      '<div class="result-stats">' +
+        '<div class="result-stat"><b>' + fmtSec(mg.elapsedDisplay) + '</b><span>걸린 시간</span></div>' +
+        '<div class="result-stat"><b>' + (state.stats.matchBestSec > 0 ? fmtSec(state.stats.matchBestSec) : '-') + '</b><span>최고 기록</span></div>' +
+        '<div class="result-stat"><b>' + mg.maxCombo + '콤보</b><span>최고 콤보</span></div>' +
+        '<div class="result-stat"><b>+' + mg.xpGain + ' XP</b><span>획득 XP</span></div>' +
+        '<div class="result-stat"><b>' + mg.wrongAttempts + '번</b><span>틀린 횟수</span></div>' +
+      '</div>' +
+      '<div class="result-actions">' +
+        '<button type="button" class="btn yellow" data-qact="retry">🔁 한 판 더!</button>' +
+        '<button type="button" class="btn ghost" data-qact="setup">⚙️ 조건 바꾸기</button>' +
+        '<button type="button" class="btn primary" data-qact="home">🏠 홈으로</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function handleMatchClick(t) {
+    if (quizPhase === 'setup') {
+      var chip = t.closest ? t.closest('[data-msetup]') : null;
+      if (chip) {
+        matchSetup[chip.getAttribute('data-msetup')] = chip.getAttribute('data-value');
+        sfxFlip();
+        renderMatchSetup();
+        return;
+      }
+      if (t.closest && t.closest('#matchStartBtn')) { startMatch(); return; }
+      return;
+    }
+    if (quizPhase === 'play') {
+      if (t.closest && t.closest('#matchQuitBtn')) {
+        if (window.confirm('짝 맞추기를 그만할까요? 지금까지 받은 XP는 그대로 남아요.')) {
+          clearMatchTimer();
+          if (matchGame) matchGame.phase = 'quit';
+          matchGame = null;
+          quizPhase = 'setup';
+          renderQuiz();
+          scrollTop();
+        }
+        return;
+      }
+      var card = t.closest ? t.closest('[data-mcard]') : null;
+      if (card) flipMatchCard(Number(card.getAttribute('data-mcard')));
+      return;
+    }
+  }
+
+  /* ---------------------------------------------------------------- ⭕❌ OX 스피드 퀴즈 */
+  function oxPool() { return poolByGradeSubject(oxSetup.grade, oxSetup.subject, WORDS); }
+
+  function buildOxQuestion(w, pool, candPool) {
+    var isTrue = Math.random() < 0.5;
+    var statement = w.meaning;
+    var otherId = null;
+    if (!isTrue) {
+      var src = candPool || pool;
+      var cands = src.filter(function (x) {
+        return x.id !== w.id && x.meaning !== w.meaning && !relatedWord(x, w);
+      });
+      if (!cands.length) {
+        cands = WORDS.filter(function (x) { return x.id !== w.id && x.meaning !== w.meaning && !relatedWord(x, w); });
+      }
+      if (cands.length) {
+        var other = cands[Math.floor(Math.random() * cands.length)];
+        statement = other.meaning;
+        otherId = other.id;
+      } else {
+        isTrue = true;
+      }
+    }
+    return { wordId: w.id, statement: statement, isTrue: isTrue, sourceWordId: otherId, answered: null, correct: null, gained: 0, feverBonus: false };
+  }
+
+  function buildOxQuestions(pool, need, candPool) {
+    var out = [];
+    var bag = [];
+    var guard = 0;
+    while (out.length < need && guard < need * 4 + 50) {
+      if (!bag.length) bag = shuffle(pool.slice());
+      var w = bag.pop();
+      if (!w) break;
+      out.push(buildOxQuestion(w, pool, candPool));
+      guard++;
+    }
+    return out;
+  }
+
+  function oxUsedSec(g) {
+    var now = Date.now();
+    var paused = g.pausedTotal || 0;
+    if (g.lockAt) paused += now - g.lockAt;
+    return (now - g.startAt - paused) / 1000;
+  }
+
+  function clearOxTimers() {
+    if (oxTimerId) { clearInterval(oxTimerId); oxTimerId = null; }
+    if (oxGame) {
+      if (oxGame.nextTimer) { clearTimeout(oxGame.nextTimer); oxGame.nextTimer = null; }
+      if (oxGame.lockAt) { oxGame.pausedTotal = (oxGame.pausedTotal || 0) + (Date.now() - oxGame.lockAt); oxGame.lockAt = 0; }
+    }
+  }
+
+  function renderOxSetup() {
+    var el = document.getElementById('view-quiz');
+    if (!el) return;
+    var pool = oxPool();
+    el.innerHTML = '' +
+      quizHubHead() +
+      '<div class="sec-head sub-head"><div><h3 class="sec-title sub">⭕❌ OX 스피드 퀴즈</h3><p class="sec-sub">“이 단어의 뜻이 맞을까?” 큰 O·X 버튼으로 빠르게 판단해요!</p></div></div>' +
+      '<div class="quiz-setup">' +
+        '<div class="panel">' +
+          '<div class="setup-block"><p class="setup-title">학년</p><div class="filter-row">' + setupChipsHTML('oxsetup', 'grade', [['all', '전체'], ['3', '3학년 복습'], ['4', '4학년 예습']], oxSetup) + '</div></div>' +
+          '<div class="setup-block" style="margin-top:12px"><p class="setup-title">과목</p><div class="filter-row">' + setupChipsHTML('oxsetup', 'subject', [['all', '전체'], ['국어', '국어'], ['사회', '사회'], ['과학', '과학']], oxSetup) + '</div></div>' +
+          '<div class="setup-block" style="margin-top:12px"><p class="setup-title">도전 방식</p><div class="filter-row">' + setupChipsHTML('oxsetup', 'mode', [['count', '10문제'], ['time', '60초 타임어택']], oxSetup) + '</div></div>' +
+          (state.stats.oxBestScore > 0
+            ? '<div class="setup-record"><span>🏅 최고 기록</span><b>' + state.stats.oxBestScore + '문제</b></div>'
+            : '<p class="setup-note" style="margin-top:12px">아직 기록이 없어요. 첫 기록에 도전해 보세요!</p>') +
+          '<p class="setup-note" style="margin-top:12px">이 조건에 맞는 단어 <b>' + pool.length + '개</b>' + (pool.length ? ' · 3연속 정답부터 🔥 피버 타임(XP 2배)!' : '') + '</p>' +
+        '</div>' +
+        '<button type="button" class="btn primary big" id="oxStartBtn"' + (pool.length < 1 ? ' disabled' : '') + '>⭕❌ OX 퀴즈 시작!</button>' +
+        (pool.length < 1 ? '<p class="setup-note" style="text-align:center">이 조건에는 단어가 없어요. 다른 조건을 골라 보세요.</p>' : '') +
+      '</div>';
+  }
+
+  function startOx(opts) {
+    opts = opts || {};
+    var pool = opts.pool || oxPool();
+    if (!pool.length) { toast('이 조건에는 단어가 없어요'); return; }
+    clearOxTimers();
+    var mode = opts.mode || oxSetup.mode;
+    var limit = opts.limit || (mode === 'time' ? 60 : 10);
+    var candPool = opts.candPool || (opts.review ? oxPool() : pool);
+    var need = mode === 'time' ? 120 : limit;
+    var qs = buildOxQuestions(pool, need, candPool);
+    if (!qs.length) { toast('문제를 만들 단어가 부족해요'); return; }
+    oxGame = {
+      pool: pool, candPool: candPool, poolIds: pool.map(function (w) { return w.id; }),
+      mode: mode, limit: limit, index: 0, answeredCount: 0, correctCount: 0,
+      combo: 0, maxCombo: 0, fever: false, xpGain: 0, wrongIds: [], graduated: 0,
+      questions: qs, q: qs[0], locked: false, lockAt: 0, pausedTotal: 0,
+      startAt: Date.now(), timeLeft: limit, phase: 'play', newRecord: false,
+      nextTimer: null, review: !!opts.review, label: opts.label || '',
+      config: { poolIds: pool.map(function (w) { return w.id; }), mode: mode, limit: limit, review: !!opts.review, label: opts.label || '' }
+    };
+    quizPhase = 'play';
+    recordDay(Date.now());
+    renderOxPlay();
+    if (oxGame.mode === 'time') {
+      oxTimerId = setInterval(function () {
+        var g = oxGame;
+        if (!g || g.phase !== 'play') return;
+        if (g.lockAt) return;
+        updateOxTimerText();
+        if (oxUsedSec(g) >= g.limit) finishOx();
+      }, 100);
+    }
+    scrollTop();
+  }
+
+  function updateOxTimerText() {
+    var g = oxGame;
+    if (!g) return;
+    var t = document.getElementById('oxTimer');
+    if (!t) return;
+    if (g.mode === 'time') t.textContent = '⏱ ' + Math.max(0, g.limit - oxUsedSec(g)).toFixed(1) + '초';
+    else t.textContent = Math.min(g.index + 1, g.limit) + ' / ' + g.limit + '문제';
+  }
+
+  function renderOxPlay() {
+    var el = document.getElementById('view-quiz');
+    if (!el || !oxGame) return;
+    var g = oxGame;
+    var q = g.q;
+    var w = WORDS_BY_ID[q.wordId];
+    var answered = q.answered !== null && q.answered !== undefined;
+    var fever = g.combo >= 3;
+    var timeTxt = g.mode === 'time'
+      ? '⏱ ' + Math.max(0, g.limit - oxUsedSec(g)).toFixed(1) + '초'
+      : (Math.min(g.index + 1, g.limit)) + ' / ' + g.limit + '문제';
+    var comboBadge = g.combo >= 2
+      ? '<span class="combo-pill">🔥 ' + g.combo + '콤보</span>'
+      : '<span class="combo-pill off">콤보 ' + g.combo + '</span>';
+    var head = '<div class="quiz-head">' +
+      '<button type="button" class="btn ghost small" id="oxQuitBtn">← 그만하기</button>' +
+      '<div class="match-hud"><span class="match-timer" id="oxTimer">' + timeTxt + '</span>' + comboBadge + '</div>' +
+      '<span class="quiz-count">정답 <b>' + g.correctCount + '</b></span>' +
+    '</div>';
+    var feverBanner = fever ? '<div class="fever-banner">🔥 피버 타임! 연속 ' + g.combo + '정답 · XP 2배!</div>' : '';
+    var cardCls = 'ox-card' + (answered ? (q.correct ? ' correct' : ' wrong') : '');
+    var feedback = '';
+    if (answered) {
+      feedback = q.correct
+        ? '<div class="ox-feedback ok">' + (q.feverBonus ? '🔥 피버! ' : '') + '정답! <b>+' + q.gained + ' XP</b></div>'
+        : '<div class="ox-feedback no">아쉬워요! 정답은 ' + (q.isTrue ? '⭕' : '❌') + ' · <b>' + esc(w.word) + '</b>의 뜻은 ' + esc(w.meaning) + ' 📕 오답 노트 저장</div>';
+    }
+    var oAnswered = answered && q.answered === true;
+    var xAnswered = answered && q.answered === false;
+    var obCls = 'ox-btn o' + (answered ? (oAnswered ? (q.correct ? ' picked-correct' : ' picked-wrong') : (q.isTrue ? ' reveal-correct' : '')) : '');
+    var xbCls = 'ox-btn x' + (answered ? (xAnswered ? (q.correct ? ' picked-correct' : ' picked-wrong') : (!q.isTrue ? ' reveal-correct' : '')) : '');
+    el.innerHTML = head + feverBanner +
+      '<div class="' + cardCls + '">' +
+        '<span class="qtype">⭕❌ 이 단어의 뜻이 맞을까요?</span>' +
+        '<div class="ox-word">' + esc(w.word) + '</div>' +
+        '<p class="ox-statement">“' + esc(q.statement) + '”</p>' +
+      '</div>' +
+      '<div class="ox-buttons">' +
+        '<button type="button" class="' + obCls + '" data-ox="1"' + (answered ? ' disabled' : '') + ' aria-label="맞아요 O"><span class="ox-sym">O</span><span class="ox-label">맞아요</span></button>' +
+        '<button type="button" class="' + xbCls + '" data-ox="0"' + (answered ? ' disabled' : '') + ' aria-label="아니에요 X"><span class="ox-sym">X</span><span class="ox-label">아니에요</span></button>' +
+      '</div>' +
+      feedback +
+      '<p class="ox-tip">' + (g.mode === 'time' ? '60초 안에 최대한 많이 맞혀 보세요!' : '큰 O·X 버튼을 눌러 빠르게 넘겨요!') + '</p>';
+  }
+
+  function answerOx(sayTrue) {
+    var g = oxGame;
+    if (!g || g.phase !== 'play' || g.locked) return;
+    var q = g.q;
+    if (!q || (q.answered !== null && q.answered !== undefined)) return;
+    var w = WORDS_BY_ID[q.wordId];
+    if (!w) return;
+    var now = Date.now();
+    q.answered = sayTrue;
+    q.correct = sayTrue === q.isTrue;
+    g.answeredCount += 1;
+    g.locked = true;
+    if (g.mode === 'time') g.lockAt = Date.now();
+    recordDay(now);
+    state.stats.attempts += 1;
+    if (q.correct) {
+      state.stats.correct += 1;
+      g.correctCount += 1;
+      g.combo += 1;
+      if (g.combo > g.maxCombo) g.maxCombo = g.combo;
+      var wasFever = g.fever;
+      g.fever = g.combo >= 3;
+      var gain = g.fever ? 10 : 5;
+      q.feverBonus = g.fever;
+      var wr = state.wrong[w.id];
+      if (wr && (!wr.grad || Number(wr.grad) < Number(wr.last || 0))) {
+        wr.grad = now;
+        gain += 5;
+        g.graduated += 1;
+      }
+      state.stats.xp += gain;
+      g.xpGain += gain;
+      q.gained = gain;
+      if (g.maxCombo > state.stats.bestCombo) state.stats.bestCombo = g.maxCombo;
+      if (g.fever && !wasFever) sfxFever();
+      else if (g.fever) sfxCombo(g.combo);
+      else sfxCorrect();
+    } else {
+      g.combo = 0;
+      g.fever = false;
+      var cur = state.wrong[w.id] || { c: 0, last: 0, grad: 0 };
+      cur.c = Number(cur.c || 0) + 1;
+      cur.last = now;
+      state.wrong[w.id] = cur;
+      if (g.wrongIds.indexOf(w.id) === -1) g.wrongIds.push(w.id);
+      sfxWrong();
+    }
+    persistProgress();
+    renderOxPlay();
+    var delay = q.correct ? 520 : 950;
+    if (g.nextTimer) clearTimeout(g.nextTimer);
+    g.nextTimer = setTimeout(function () {
+      if (oxGame !== g || g.phase !== 'play') return;
+      if (g.mode === 'time' && g.lockAt) { g.pausedTotal += Date.now() - g.lockAt; g.lockAt = 0; }
+      g.locked = false;
+      g.index += 1;
+      if (g.mode === 'count' && g.index >= g.limit) { finishOx(); return; }
+      if (g.mode === 'time' && oxUsedSec(g) >= g.limit) { finishOx(); return; }
+      if (g.index >= g.questions.length) {
+        g.questions = g.questions.concat(buildOxQuestions(g.pool, 60, g.candPool));
+      }
+      g.q = g.questions[g.index];
+      renderOxPlay();
+    }, delay);
+  }
+
+  function finishOx() {
+    var g = oxGame;
+    if (!g || g.phase !== 'play') return;
+    if (g.mode === 'time') g.timeLeft = Math.max(0, g.limit - oxUsedSec(g));
+    clearOxTimers();
+    g.phase = 'result';
+    quizPhase = 'result';
+    if (g.maxCombo > state.stats.bestCombo) state.stats.bestCombo = g.maxCombo;
+    var prev = Number(state.stats.oxBestScore || 0);
+    if (g.correctCount > prev) {
+      g.newRecord = g.correctCount > 0;
+      state.stats.oxBestScore = g.correctCount;
+    }
+    g.accuracy = g.answeredCount ? Math.round((g.correctCount * 100) / g.answeredCount) : 0;
+    commitChange();
+    scrollTop();
+    if (g.newRecord) {
+      confettiBurst();
+      sfxRecord();
+      var saved = g;
+      setTimeout(function () { if (oxGame === saved) sfxVictory(); }, 650);
+    } else if (g.correctCount > 0) {
+      confettiBurst();
+      sfxVictory();
+    } else {
+      sfxDefeat();
+    }
+  }
+
+  function renderOxResult() {
+    var el = document.getElementById('view-quiz');
+    if (!el || !oxGame) return;
+    var g = oxGame;
+    var title = g.mode === 'time'
+      ? '60초 동안 ' + g.correctCount + '개 맞혔어요!'
+      : g.limit + '문제 중 ' + g.correctCount + '개 맞혔어요!';
+    var pct = g.accuracy;
+    var emoji = g.newRecord ? '🏆' : (pct >= 80 ? '🔥' : (pct >= 50 ? '💪' : '🌱'));
+    var msg = g.newRecord ? '신기록이에요! 정말 빠르고 정확해요!' : (pct >= 80 ? '정말 잘했어요! 다음엔 신기록 도전!' : (pct >= 50 ? '좋아요! 오답을 복습하면 더 빨라져요!' : '틀린 단어를 오답 노트에서 다시 만나 보면 금방 외워져요!'));
+    var wrongList = g.wrongIds.map(function (id) {
+      var w = WORDS_BY_ID[id];
+      return '<li><b>' + esc(w.word) + '</b> <span>· ' + esc(w.meaning) + '</span></li>';
+    }).join('');
+    var totalQ = g.mode === 'time' ? g.answeredCount : g.limit;
+    el.innerHTML = '<div class="result-card">' +
+      '<div class="result-emoji">' + emoji + '</div>' +
+      '<h2 class="result-score">' + title + '</h2>' +
+      '<p class="result-msg">' + msg + '</p>' +
+      (g.newRecord ? '<div class="record-badge">🏅 신기록! OX 최고 ' + state.stats.oxBestScore + '문제!</div>' : '') +
+      '<div class="result-stats">' +
+        '<div class="result-stat"><b>' + g.correctCount + ' / ' + totalQ + '</b><span>정답 수</span></div>' +
+        '<div class="result-stat"><b>' + pct + '%</b><span>정답률</span></div>' +
+        '<div class="result-stat"><b>' + g.maxCombo + '콤보</b><span>최고 콤보</span></div>' +
+        '<div class="result-stat"><b>+' + g.xpGain + ' XP</b><span>획득 XP</span></div>' +
+        (g.graduated ? '<div class="result-stat"><b>' + g.graduated + '개</b><span>오답 노트 졸업</span></div>' : '') +
+      '</div>' +
+      (wrongList ? '<div class="result-wrong"><h3>📕 오답 노트에 담긴 단어</h3><ul>' + wrongList + '</ul></div>' : '') +
+      '<div class="result-actions">' +
+        (g.wrongIds.length ? '<button type="button" class="btn primary" data-qact="review">📕 오답 복습</button>' : '') +
+        '<button type="button" class="btn yellow" data-qact="retry">🔁 한 번 더!</button>' +
+        '<button type="button" class="btn ghost" data-qact="setup">⚙️ 조건 바꾸기</button>' +
+        '<button type="button" class="btn primary" data-qact="home">🏠 홈으로</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function handleOxClick(t) {
+    if (quizPhase === 'setup') {
+      var chip = t.closest ? t.closest('[data-oxsetup]') : null;
+      if (chip) {
+        oxSetup[chip.getAttribute('data-oxsetup')] = chip.getAttribute('data-value');
+        sfxFlip();
+        renderOxSetup();
+        return;
+      }
+      if (t.closest && t.closest('#oxStartBtn')) { startOx(); return; }
+      return;
+    }
+    if (quizPhase === 'play') {
+      if (t.closest && t.closest('#oxQuitBtn')) {
+        if (window.confirm('OX 퀴즈를 그만할까요? 지금까지 받은 XP는 그대로 남아요.')) {
+          clearOxTimers();
+          oxGame = null;
+          quizPhase = 'setup';
+          renderQuiz();
+          scrollTop();
+        }
+        return;
+      }
+      var b = t.closest ? t.closest('[data-ox]') : null;
+      if (b) { answerOx(b.getAttribute('data-ox') === '1'); return; }
+      return;
+    }
+  }
+
+  function handleQuizResultAction(a) {
+    if (a === 'home') { quizPhase = 'setup'; switchTab('home'); return; }
+    if (a === 'setup') { quizPhase = 'setup'; renderQuiz(); scrollTop(); return; }
+    if (a === 'retry') {
+      if (quizMode === 'battle') { startBattle(); return; }
+      if (quizMode === 'match') { startMatch(); return; }
+      if (quizMode === 'ox') {
+        var g = oxGame;
+        if (!g) { quizPhase = 'setup'; renderQuiz(); return; }
+        var opool = g.config.poolIds.map(function (id) { return WORDS_BY_ID[id]; }).filter(Boolean);
+        startOx({
+          pool: opool.length ? opool : null, mode: g.config.mode, limit: g.config.limit,
+          review: g.config.review, label: g.config.label, candPool: oxPool()
+        });
+        return;
+      }
+      if (quiz) {
+        var bpool = quiz.poolIds.map(function (id) { return WORDS_BY_ID[id]; }).filter(Boolean);
+        if (bpool.length) { startQuiz(bpool, quiz.countSetting, quiz.label); return; }
+      }
+      quizPhase = 'setup';
+      renderQuiz();
+      return;
+    }
+    if (a === 'review' && quizMode === 'ox' && oxGame) {
+      var wrongWords = oxGame.wrongIds.map(function (id) { return WORDS_BY_ID[id]; }).filter(Boolean);
+      if (!wrongWords.length) { toast('복습할 오답이 없어요'); return; }
+      startOx({
+        pool: wrongWords, mode: 'count', limit: Math.min(10, wrongWords.length),
+        review: true, label: '오답 복습', candPool: oxPool()
+      });
+    }
   }
 
   /* ---------------------------------------------------------------- 도감 */
@@ -1216,16 +2551,72 @@
         '<p style="color:var(--ink);font-weight:800">✅ 해금 조건: ' + esc(p.cond) + ' (' + pr[0] + '/' + pr[1] + esc(pr[2]) + ')</p>' +
       '</div>' +
       '<div class="modal-actions"><button type="button" class="btn primary" data-modal="close">닫기</button></div>';
+    modalLocked = false;
     openModal(html);
+  }
+
+  /* ---------------------------------------------------------------- 내 학습 코드 (첫 접속·전환) */
+  function openOnboardingModal() {
+    modalLocked = true;
+    var html = '' +
+      '<div class="onboard-hero">' +
+        '<img class="onboard-mascot" src="img/25.png" alt="">' +
+        '<h2>👋 안녕! 내 학습 코드를 알려 줘!</h2>' +
+        '<p>나만의 코드를 입력하면 진도·오답·포켓몬 도감이 따로 저장돼요! 한 번 입력하면 이 기기에서 기억해요.</p>' +
+      '</div>' +
+      '<input id="onboardInput" type="text" placeholder="예: minsu2027" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="내 학습 코드">' +
+      '<p class="onboard-err" id="onboardErr" role="alert" hidden></p>' +
+      '<p class="onboard-hint">영어 소문자·숫자·-·_ 또는 한글 2~20자 · 실명·전화번호·주소는 넣지 마세요.</p>' +
+      '<div class="modal-actions"><button type="button" class="btn primary big" id="onboardStartBtn">🚀 시작하기</button></div>';
+    openModal(html);
+    setTimeout(function () {
+      var inp = document.getElementById('onboardInput');
+      if (inp) inp.focus();
+    }, 80);
+  }
+  function showOnboardError(msg) {
+    var err = document.getElementById('onboardErr');
+    if (err) { err.textContent = msg; err.hidden = false; }
+  }
+  function saveOnboardFromModal() {
+    var inp = document.getElementById('onboardInput');
+    if (!inp) return;
+    var code = normalizeProfileCode(inp.value);
+    if (!code) { showOnboardError('학습 코드를 입력해 주세요!'); inp.focus(); return; }
+    if (!isValidProfileCode(code)) { showOnboardError('영어 소문자·숫자·-·_ 또는 한글 2~20자로 써 주세요!'); inp.focus(); return; }
+    modalLocked = false;
+    closeModal();
+    profile = code;
+    try { localStorage.setItem(LS_PROFILE, profile); } catch (e) {}
+    state = loadState(profile);
+    markAllUnlockedSeenSilently();
+    saveLocal();
+    renderHeader();
+    switchTab('home');
+    toast('🎉 "' + code + '" 코드로 시작할게요!');
+    fullSync({ silent: true });
+  }
+  function resetGames() {
+    clearMatchTimer();
+    if (oxTimerId) { clearInterval(oxTimerId); oxTimerId = null; }
+    if (battle && battle.timerId) { clearTimeout(battle.timerId); battle.timerId = null; }
+    if (oxGame && oxGame.nextTimer) { clearTimeout(oxGame.nextTimer); oxGame.nextTimer = null; }
+    battle = null;
+    matchGame = null;
+    oxGame = null;
+    quiz = null;
+    quizPhase = 'setup';
   }
 
   /* ---------------------------------------------------------------- 프로필 */
   function openProfileModal() {
+    if (!state.profileCode) { openOnboardingModal(); return; }
+    modalLocked = false;
     var html = '' +
-      '<h2>👤 프로필 코드</h2>' +
-      '<p>같은 코드를 쓰는 기기끼리 학습 진도를 클라우드로 함께 이어요. 기본값은 <b>gw2027</b>이에요.</p>' +
-      '<input id="profileInput" type="text" value="' + esc(state.profileCode) + '" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="프로필 코드">' +
-      '<p>영어 소문자·숫자·-·_ 만 쓸 수 있어요(2~24자). 실명·전화번호·주소 같은 개인정보는 넣지 마세요.</p>' +
+      '<h2>👤 내 학습 코드</h2>' +
+      '<p>같은 코드를 쓰는 기기끼리 학습 진도를 클라우드로 함께 이어요. 코드마다 진도·오답·도감이 따로 저장돼요.</p>' +
+      '<input id="profileInput" type="text" value="' + esc(state.profileCode) + '" maxlength="20" placeholder="예: minsu2027" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="학습 코드">' +
+      '<p>영어 소문자·숫자·-·_ 또는 한글 2~20자만 쓸 수 있어요. 실명·전화번호·주소 같은 개인정보는 넣지 마세요.</p>' +
       '<div class="modal-actions">' +
         '<button type="button" class="btn ghost" data-modal="close">취소</button>' +
         '<button type="button" class="btn primary" id="profileSaveBtn">저장하고 동기화</button>' +
@@ -1239,21 +2630,22 @@
   function saveProfileFromModal() {
     var inp = document.getElementById('profileInput');
     if (!inp) return;
-    var code = String(inp.value || '').trim().toLowerCase();
-    if (!/^[a-z0-9_-]{2,24}$/.test(code)) {
-      toast('코드는 영어 소문자·숫자·-·_ 로 2~24자만 쓸 수 있어요');
+    var code = normalizeProfileCode(inp.value);
+    if (!isValidProfileCode(code)) {
+      toast('코드는 영어 소문자·숫자·-·_ 또는 한글 2~20자로 써요');
       return;
     }
     closeModal();
     if (code === state.profileCode) { fullSync({ manual: true }); return; }
     profile = code;
     try { localStorage.setItem(LS_PROFILE, profile); } catch (e) {}
+    resetGames();
     state = loadState(profile);
     markAllUnlockedSeenSilently();
     saveLocal();
     renderHeader();
     renderActiveView();
-    toast('프로필을 "' + code + '"(으)로 바꿨어요');
+    toast('학습 코드를 "' + code + '"(으)로 바꿨어요');
     fullSync({ silent: true });
   }
 
@@ -1280,8 +2672,15 @@
     // 상단 배지
     var syncBadge = document.getElementById('syncBadge');
     if (syncBadge) syncBadge.addEventListener('click', function () { fullSync({ manual: true }); });
+    var muteBtn = document.getElementById('muteBtn');
+    if (muteBtn) muteBtn.addEventListener('click', toggleMute);
     var profileBadge = document.getElementById('profileBadge');
-    if (profileBadge) profileBadge.addEventListener('click', openProfileModal);
+    if (profileBadge) profileBadge.addEventListener('click', function () {
+      if (!state.profileCode) openOnboardingModal(); else openProfileModal();
+    });
+    // 첫 사용자 탭·키 입력에서 AudioContext를 깨워요 (iOS/모바일 사파리 호환)
+    document.addEventListener('pointerdown', function () { if (!soundMuted) ensureAudio(); }, { passive: true });
+    document.addEventListener('keydown', function () { if (!soundMuted) ensureAudio(); });
 
     // 홈 화면 클릭 위임
     var home = document.getElementById('view-home');
@@ -1327,6 +2726,30 @@
     var quizView = document.getElementById('view-quiz');
     quizView.addEventListener('click', function (e) {
       var t = e.target;
+      if (quizPhase === 'result') {
+        var act = t.closest ? t.closest('[data-qact]') : null;
+        if (act) handleQuizResultAction(act.getAttribute('data-qact'));
+        return;
+      }
+      if (quizPhase === 'setup') {
+        var mcard = t.closest ? t.closest('[data-gmode]') : null;
+        if (mcard) {
+          var m = mcard.getAttribute('data-gmode');
+          if (m !== quizMode) {
+            clearMatchTimer();
+            if (oxTimerId) { clearInterval(oxTimerId); oxTimerId = null; }
+            quizMode = m;
+            quizPhase = 'setup';
+            sfxFlip();
+            renderQuiz();
+            scrollTop();
+          }
+          return;
+        }
+      }
+      if (quizMode === 'battle') { handleBattleClick(t); return; }
+      if (quizMode === 'match') { handleMatchClick(t); return; }
+      if (quizMode === 'ox') { handleOxClick(t); return; }
       if (quizPhase === 'setup') {
         var chip = t.closest ? t.closest('[data-qsetup]') : null;
         if (chip) {
@@ -1334,6 +2757,7 @@
           var val = chip.getAttribute('data-value');
           if (key === 'count') quizSetup.count = Number(val);
           else { quizSetup[key] = val; quizSetup.unit = 'all'; }
+          sfxFlip();
           renderQuizSetup();
           return;
         }
@@ -1367,29 +2791,14 @@
         if (t.closest && t.closest('#quizNextBtn')) { nextQuestion(); return; }
         return;
       }
-      if (quizPhase === 'result') {
-        var act = t.closest ? t.closest('[data-qact]') : null;
-        if (!act) return;
-        var a = act.getAttribute('data-qact');
-        if (a === 'retry') {
-          var pool = quiz.poolIds.map(function (id) { return WORDS_BY_ID[id]; }).filter(Boolean);
-          var label = quiz.label;
-          var count = quiz.countSetting;
-          if (pool.length) { startQuiz(pool, count, label); }
-          else { quizPhase = 'setup'; renderQuiz(); }
-        } else if (a === 'setup') {
-          quizPhase = 'setup';
-          renderQuiz();
-        } else if (a === 'home') {
-          quizPhase = 'setup';
-          switchTab('home');
-        }
-      }
     });
     quizView.addEventListener('change', function (e) {
-      if (quizPhase === 'setup' && e.target && e.target.id === 'quizUnitSelect') {
+      if (e.target && e.target.id === 'quizUnitSelect' && quizPhase === 'setup' && quizMode === 'basic') {
         quizSetup.unit = e.target.value;
         renderQuizSetup();
+      } else if (e.target && e.target.id === 'battleWrongToggle') {
+        battleSetup.useWrong = !!e.target.checked;
+        renderBattleSetup();
       }
     });
 
@@ -1410,7 +2819,7 @@
         var willFlip = !card.classList.contains('flipped');
         card.classList.toggle('flipped', willFlip);
         front.setAttribute('aria-pressed', willFlip ? 'true' : 'false');
-        if (willFlip) flipped[id] = true; else delete flipped[id];
+        if (willFlip) { flipped[id] = true; sfxFlip(); } else delete flipped[id];
         return;
       }
       var backBtn = e.target.closest ? e.target.closest('.btn-flip-back') : null;
@@ -1430,17 +2839,22 @@
 
       // 모달 내부 처리
       var modalBtn = e.target.closest ? e.target.closest('[data-modal]') : null;
-      if (modalBtn && modalBtn.getAttribute('data-modal') === 'close') { closeModal(); return; }
+      if (modalBtn && modalBtn.getAttribute('data-modal') === 'close' && !modalLocked) { closeModal(); return; }
       if (e.target.closest && e.target.closest('#profileSaveBtn')) { saveProfileFromModal(); return; }
+      if (e.target.closest && e.target.closest('#onboardStartBtn')) { saveOnboardFromModal(); return; }
       var mroot = document.getElementById('modalRoot');
-      if (mroot && e.target === mroot) closeModal();
+      if (mroot && e.target === mroot && !modalLocked) closeModal();
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && isModalOpen()) closeModal();
+      if (e.key === 'Escape' && isModalOpen() && !modalLocked) closeModal();
       if (e.key === 'Enter' && isModalOpen() && document.activeElement && document.activeElement.id === 'profileInput') {
         e.preventDefault();
         saveProfileFromModal();
+      }
+      if (e.key === 'Enter' && isModalOpen() && document.activeElement && document.activeElement.id === 'onboardInput') {
+        e.preventDefault();
+        saveOnboardFromModal();
       }
     });
   }
@@ -1454,15 +2868,28 @@
 
   /* ---------------------------------------------------------------- 시작 */
   function init() {
-    try { profile = localStorage.getItem(LS_PROFILE) || DEFAULT_PROFILE; } catch (e) { profile = DEFAULT_PROFILE; }
+    loadMute();
     loadMeta();
-    state = loadState(profile);
-    markAllUnlockedSeenSilently();
+    var savedProfile = null;
+    try { savedProfile = localStorage.getItem(LS_PROFILE); } catch (e) { savedProfile = null; }
     bindEvents();
-    renderHeader();
-    switchTab('home');
-    // 앱 시작 시 클라우드에서 불러와 합치고, 다르면 올려요.
-    fullSync({ silent: true });
+    if (savedProfile) {
+      // 이미 코드를 입력한 기기: 그 코드로 바로 홈 화면으로!
+      profile = savedProfile;
+      state = loadState(profile);
+      markAllUnlockedSeenSilently();
+      renderHeader();
+      switchTab('home');
+      // 앱 시작 시 클라우드에서 불러와 합치고, 다르면 올려요.
+      fullSync({ silent: true });
+    } else {
+      // 처음 접속한 기기: 기본 코드(gw2027)를 자동으로 쓰지 않고 내 학습 코드를 먼저 받아요.
+      profile = '';
+      state = blankState('');
+      renderHeader();
+      switchTab('home');
+      openOnboardingModal();
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
