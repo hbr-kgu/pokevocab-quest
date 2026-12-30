@@ -177,6 +177,60 @@
     return /^[a-z0-9가-힣_-]{2,20}$/.test(String(code || ''));
   }
 
+  /* ---------------------------------------------------------------- 초성 퀴즈 보기 */
+  var CHOSUNG_LIST = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  var LETTER_READING = {
+    N: '엔', S: '에스', M: '엠', L: '엘', X: '엑스', O: '오', T: '티', V: '브이', U: '유',
+    A: '에이', B: '비', C: '씨', D: '디', E: '이', F: '에프', G: '지', H: '에이치',
+    I: '아이', J: '제이', K: '케이', P: '피', Q: '큐', R: '알', W: '더블유', Y: '와이', Z: '제트'
+  };
+  // 퀴즈에 보여 줄 초성: 띄어쓰기 위치는 살리고, 라틴 문자는 한국어 이름(엔·에스…)의 초성으로 센다.
+  function quizChosung(text) {
+    var s = '';
+    String(text == null ? '' : text).split('').forEach(function (ch) {
+      if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) s += (LETTER_READING[ch.toUpperCase()] || ch.toUpperCase());
+      else s += ch;
+    });
+    var out = '';
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i), code = ch.charCodeAt(0);
+      if (code >= 0xAC00 && code <= 0xD7A3) out += CHOSUNG_LIST.charAt(Math.floor((code - 0xAC00) / 588));
+      else if (ch === ' ') out += ' ';
+      else if (/[A-Za-z]/.test(ch)) out += ch.toUpperCase();
+      else if (/[0-9]/.test(ch)) out += ch;
+      else return '';
+    }
+    return out;
+  }
+  function normNoSpace(s) { return String(s == null ? '' : s).replace(/\s+/g, ''); }
+  function chosungKeyOf(text) { return normNoSpace(quizChosung(text).replace(/ /g, '')); }
+  // 정답과 초성이 100% 같은 실제 한국어 오답 보기 목록 (vocab-data.js 의 chosungDistractors)
+  function chosungDistractorsFor(w) {
+    if (!w || !Array.isArray(w.chosungDistractors)) return [];
+    var ans = chosungKeyOf(w.word);
+    if (!ans) return [];
+    var seen = {};
+    seen[ans] = true;
+    var out = [];
+    w.chosungDistractors.forEach(function (d) {
+      var text = String(d == null ? '' : d).trim();
+      var key = normNoSpace(text);
+      if (!key || seen[key]) return;
+      if (chosungKeyOf(text) !== ans) return;
+      seen[key] = true;
+      out.push(text);
+    });
+    return out;
+  }
+  function hasChosungOptions(w) { return chosungDistractorsFor(w).length >= 3; }
+  function buildChosungOptions(w) {
+    var opts = [{ key: w.id, text: w.word }];
+    shuffle(chosungDistractorsFor(w).slice()).slice(0, 3).forEach(function (d, i) {
+      opts.push({ key: 'd' + i, text: d });
+    });
+    return shuffle(opts);
+  }
+
   /* ---------------------------------------------------------------- 효과음 (Web Audio API 합성 · 외부 음원 0개) */
   function loadMute() {
     try { soundMuted = localStorage.getItem(LS_MUTE) === '1'; } catch (e) { soundMuted = false; }
@@ -634,31 +688,51 @@
       return null;
     });
   }
-  function renderSyncBadge() {
-    var badge = document.getElementById('syncBadge');
-    var label = document.getElementById('syncLabel');
-    if (!badge || !label) return;
-    badge.classList.remove('is-online', 'is-local', 'is-syncing');
+  function syncStatusInfo() {
     if (syncState.busy) {
-      badge.classList.add('is-syncing');
-      label.textContent = '동기화 중…';
-      badge.title = '클라우드와 동기화하는 중이에요';
-    } else if (syncState.status === 'online') {
-      badge.classList.add('is-online');
-      label.textContent = '클라우드 연결됨';
-      badge.title = '클라우드에 저장돼 있어요' + (meta.lastSync ? ' · 마지막 동기화 ' + fmtTime(meta.lastSync) : '');
-    } else {
-      badge.classList.add('is-local');
-      label.textContent = '이 기기 저장 중';
-      badge.title = '이 기기에만 저장돼 있어요 (클라우드 연결 안 됨)' + (syncState.message ? ' · ' + syncState.message : '');
+      return { cls: 'is-syncing', label: '☁️ 동기화 중…', title: '클라우드와 동기화하는 중이에요' };
     }
+    if (syncState.status === 'online') {
+      return {
+        cls: 'is-online', label: '☁️ 클라우드 연결됨',
+        title: '클라우드에 저장돼 있어요' + (meta.lastSync ? ' · 마지막 동기화 ' + fmtTime(meta.lastSync) : '')
+      };
+    }
+    return {
+      cls: 'is-local', label: '💾 이 기기에 저장 중',
+      title: '이 기기에만 저장돼 있어요 (클라우드 연결 안 됨)' + (syncState.message ? ' · ' + syncState.message : '')
+    };
+  }
+  function renderSyncBadge() {
+    var info = syncStatusInfo();
+    // 상단 헤더: 평소엔 숨기고, 오프라인·오류·동기화 중일 때만 작은 점으로 알려요.
+    var mini = document.getElementById('syncMini');
+    if (mini) {
+      var showMini = !!syncState.busy || syncState.status !== 'online';
+      mini.hidden = !showMini;
+      mini.className = 'sync-mini ' + info.cls;
+      mini.title = info.title;
+      mini.setAttribute('aria-label', info.label + ' · 눌러서 지금 동기화');
+    }
+    // 홈 대시보드 아래 동기화 카드
     var t = document.getElementById('homeSyncTitle');
     var tm = document.getElementById('homeSyncTime');
-    if (t) t.textContent = syncState.busy ? '클라우드와 동기화하는 중…' : (syncState.status === 'online' ? '☁️ 클라우드 연결됨' : '💾 이 기기에 저장 중');
+    if (t) t.textContent = info.label;
     if (tm) {
       var txt = meta.lastSync ? '마지막 동기화: ' + fmtTime(meta.lastSync) + ' · 프로필 ' + (state.profileCode || '코드 입력 전') : '아직 클라우드와 동기화하지 않았어요 · ' + (state.profileCode ? '프로필 ' + state.profileCode : '학습 코드 입력 전');
       if (syncState.status !== 'online' && syncState.message && !syncState.busy) txt += ' · ' + syncState.message;
       tm.textContent = txt;
+    }
+    // '내 학습 코드' 모달 안의 동기화 상태
+    var ms = document.getElementById('modalSyncBox');
+    if (ms) {
+      ms.className = 'modal-sync ' + info.cls;
+      var mt = document.getElementById('modalSyncTitle');
+      if (mt) mt.textContent = info.label;
+      var md = document.getElementById('modalSyncDetail');
+      if (md) md.textContent = info.title + (meta.lastSync && !syncState.busy ? ' · 마지막 동기화 ' + fmtTime(meta.lastSync) : '');
+      var mb = document.getElementById('modalSyncBtn');
+      if (mb) mb.disabled = !!syncState.busy;
     }
   }
   function markOnline() {
@@ -752,14 +826,29 @@
   }
 
   /* ---------------------------------------------------------------- 헤더·탭 */
+  function updateTopbarHeight() {
+    var tb = document.querySelector('.topbar');
+    if (!tb) return;
+    try { document.documentElement.style.setProperty('--topbar-h', (tb.offsetHeight || 52) + 'px'); } catch (e) {}
+  }
+  // 배틀 진행 중에만 body.in-battle (슬림 헤더 + 컴팩트 무대 + 고정 무대)
+  function setInBattle(on) {
+    if (!document.body) return;
+    var has = document.body.classList.contains('in-battle');
+    if (!!on === has) return;
+    document.body.classList.toggle('in-battle', !!on);
+    updateTopbarHeight();
+  }
   function renderHeader() {
     var pl = document.getElementById('profileLabel');
     if (pl) pl.textContent = state.profileCode || '내 코드';
     renderSyncBadge();
     renderMuteBtn();
+    updateTopbarHeight();
   }
   function switchTab(tab) {
     currentTab = tab;
+    if (tab !== 'quiz') setInBattle(false);
     $all('.nav-btn').forEach(function (b) {
       var on = b.getAttribute('data-tab') === tab;
       b.classList.toggle('active', on);
@@ -870,7 +959,7 @@
       '<section class="hero" aria-label="오늘의 요약">' +
         '<div class="hero-top">' +
           '<div>' +
-            '<h2 class="hero-greeting">건우야, 오늘도 어휘 한 조각! 👋</h2>' +
+            '<h2 class="hero-greeting">오늘도 어휘 한 조각! 👋</h2>' +
             '<p class="hero-date">' + esc(fmtDateKo(now)) + ' · ' + esc(DATA.curriculum) + '</p>' +
           '</div>' +
           '<img class="hero-mascot" src="img/25.png" alt="">' +
@@ -1098,6 +1187,7 @@
   }
 
   function renderQuiz() {
+    setInBattle(quizMode === 'battle' && quizPhase === 'play' && !!battle);
     if (quizMode === 'battle') {
       if (quizPhase === 'play' && battle) { renderBattlePlay(); return; }
       if (quizPhase === 'result' && battle) { renderBattleResult(); return; }
@@ -1181,16 +1271,32 @@
     return a.word.indexOf(b.word) !== -1 || b.word.indexOf(a.word) !== -1;
   }
   function pickDistractors(answer, needDiffChosung, count) {
-    var norm = function (s) { return String(s).replace(/\s+/g, ''); };
-    var answerCs = norm(answer.chosung);
-    var pool = WORDS.filter(function (x) {
+    var answerCs = normNoSpace(answer.chosung);
+    var base = WORDS.filter(function (x) {
       if (x.id === answer.id) return false;
       if (relatedWord(x, answer)) return false;
-      if (needDiffChosung && norm(x.chosung) === answerCs) return false;
+      if (needDiffChosung && normNoSpace(x.chosung) === answerCs) return false;
       if (!needDiffChosung && x.meaning === answer.meaning) return false;
       return true;
     });
-    shuffle(pool);
+    // 같은 과목·같은 학년·같은 단원의 단어를 우선 오답 보기로 골라요.
+    function prio(x) {
+      var score = 0;
+      if (x.subject === answer.subject) score += 3;
+      if (x.grade === answer.grade) score += 2;
+      if (x.unit === answer.unit) score += 1;
+      return score;
+    }
+    var groups = {};
+    base.forEach(function (x) {
+      var k = prio(x);
+      if (!groups[k]) groups[k] = [];
+      groups[k].push(x);
+    });
+    var pool = [];
+    Object.keys(groups).map(Number).sort(function (a, b) { return b - a; }).forEach(function (k) {
+      pool = pool.concat(shuffle(groups[k]));
+    });
     var out = [];
     var seenText = {};
     seenText[answer.meaning] = true;
@@ -1209,12 +1315,19 @@
     var total = Math.min(count, pool.length);
     var chosen = shuffle(pool.slice()).slice(0, total);
     var questions = chosen.map(function (w) {
-      var type = Math.random() < 0.5 ? 'meaning' : 'chosung';
-      var distractors = pickDistractors(w, type === 'chosung', 3);
-      var opts = [w].concat(distractors).map(function (x) {
-        return { key: x.id, text: type === 'meaning' ? x.meaning : x.word };
-      });
-      shuffle(opts);
+      // 초성 퀴즈: 보기 4개가 모두 정답과 똑같은 초성인 실제 한국어 단어/구 (초성만 보고는 못 찍어요!)
+      var useChosung = Math.random() < 0.5 && hasChosungOptions(w);
+      var type = useChosung ? 'chosung' : 'meaning';
+      var opts;
+      if (type === 'chosung') {
+        opts = buildChosungOptions(w);
+      } else {
+        var distractors = pickDistractors(w, false, 3);
+        opts = [w].concat(distractors).map(function (x) {
+          return { key: x.id, text: x.meaning };
+        });
+        shuffle(opts);
+      }
       return { wordId: w.id, type: type, options: opts, answered: false, selected: null, correct: null, hintShown: false };
     });
     return {
@@ -1257,10 +1370,10 @@
     } else {
       prompt = '' +
         '<span class="qtype chosung">🔤 초성 퀴즈</span>' +
-        '<div class="chosung-display">' + w.chosung.split(' ').map(function (part) {
+        '<div class="chosung-display">' + quizChosung(w.word).split(' ').map(function (part) {
           return '<span class="cs-word">' + part.split('').map(function (ch) { return '<span class="cs-tile">' + esc(ch) + '</span>'; }).join('') + '</span>';
         }).join('') + '</div>' +
-        '<p class="qask">초성을 보고 낱말을 맞혀 보세요!</p>' +
+        '<p class="qask">초성이 똑같은 낱말을 모두 골라 보세요!</p>' +
         '<div class="hint-row"><button type="button" class="btn ghost small" id="quizHintBtn"' + (q.hintShown ? ' disabled' : '') + '>' + (q.hintShown ? '💡 힌트 확인했어요' : '💡 힌트 보기') + '</button></div>' +
         (q.hintShown ? '<div class="hint-box"><small>' + w.grade + '학년 ' + esc(w.subject) + ' · ' + esc(w.unit) + '</small>' + esc(w.quizHint) + '</div>' : '');
     }
@@ -1279,7 +1392,7 @@
     var feedback = '';
     if (answered) {
       var graduated = !!q.graduatedThisQuestion;
-      var title = q.correct ? ['정답이에요! 🎉', '딱 맞았어요! ⚡', '최고예요! 🌟', '역시 건우! 🏆'][quiz.index % 4] : '아쉬워요! 정답을 확인해요';
+      var title = q.correct ? ['정답이에요! 🎉', '딱 맞았어요! ⚡', '최고예요! 🌟', '완벽해요! 🏆'][quiz.index % 4] : '아쉬워요! 정답을 확인해요';
       var more = '';
       if (q.correct) {
         more = '<p class="fb-note">⭐ +5 XP' + (graduated ? ' · 오답 노트 졸업! 🎓 +5 XP' : '') + '</p>';
@@ -1538,12 +1651,18 @@
   }
 
   function buildBattleQuestion(w) {
-    var type = Math.random() < 0.5 ? 'meaning' : 'chosung';
-    var distractors = pickDistractors(w, type === 'chosung', 3);
-    var opts = [w].concat(distractors).map(function (x) {
-      return { key: x.id, text: type === 'meaning' ? x.meaning : x.word };
-    });
-    shuffle(opts);
+    // 초성 퀴즈: 보기 4개 모두 정답과 똑같은 초성 (기본 퀴즈와 동일)
+    var type = (Math.random() < 0.5 && hasChosungOptions(w)) ? 'chosung' : 'meaning';
+    var opts;
+    if (type === 'chosung') {
+      opts = buildChosungOptions(w);
+    } else {
+      var distractors = pickDistractors(w, false, 3);
+      opts = [w].concat(distractors).map(function (x) {
+        return { key: x.id, text: x.meaning };
+      });
+      shuffle(opts);
+    }
     return {
       wordId: w.id, type: type, options: opts, answered: false, selected: null, correct: null,
       hintShown: false, graduated: false, dmg: 0, crit: false, combo: 0, finish: false, xpGain: 0
@@ -1695,6 +1814,7 @@
   function renderBattlePlay() {
     var el = document.getElementById('view-quiz');
     if (!el || !battle) return;
+    setInBattle(true);
     var b = battle;
     var q = b.q;
     var w = WORDS_BY_ID[q.wordId];
@@ -1759,10 +1879,10 @@
           '<p class="qask">이 단어의 뜻은 무엇일까요?</p>';
       } else {
         prompt = '<span class="qtype chosung">🔤 초성 퀴즈</span>' +
-          '<div class="chosung-display">' + w.chosung.split(' ').map(function (part) {
+          '<div class="chosung-display">' + quizChosung(w.word).split(' ').map(function (part) {
             return '<span class="cs-word">' + part.split('').map(function (ch) { return '<span class="cs-tile">' + esc(ch) + '</span>'; }).join('') + '</span>';
           }).join('') + '</div>' +
-          '<p class="qask">초성을 보고 낱말을 맞혀 보세요!</p>' +
+          '<p class="qask">초성이 똑같은 낱말을 모두 골라 보세요!</p>' +
           '<div class="hint-row"><button type="button" class="btn ghost small" id="battleHintBtn"' + (q.hintShown ? ' disabled' : '') + '>' + (q.hintShown ? '💡 힌트 확인했어요' : '💡 힌트 보기') + '</button></div>' +
           (q.hintShown ? '<div class="hint-box"><small>' + w.grade + '학년 ' + esc(w.subject) + ' · ' + esc(w.unit) + '</small>' + esc(w.quizHint) + '</div>' : '');
       }
@@ -1803,6 +1923,7 @@
   function renderBattleResult() {
     var el = document.getElementById('view-quiz');
     if (!el || !battle) return;
+    setInBattle(false);
     var b = battle;
     var wrongList = b.wrongIds.map(function (id) {
       var w = WORDS_BY_ID[id];
@@ -2617,11 +2738,17 @@
       '<p>같은 코드를 쓰는 기기끼리 학습 진도를 클라우드로 함께 이어요. 코드마다 진도·오답·도감이 따로 저장돼요.</p>' +
       '<input id="profileInput" type="text" value="' + esc(state.profileCode) + '" maxlength="20" placeholder="예: minsu2027" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="학습 코드">' +
       '<p>영어 소문자·숫자·-·_ 또는 한글 2~20자만 쓸 수 있어요. 실명·전화번호·주소 같은 개인정보는 넣지 마세요.</p>' +
+      '<div class="modal-sync is-local" id="modalSyncBox">' +
+        '<span class="sync-dot" aria-hidden="true"></span>' +
+        '<div class="modal-sync-text"><strong id="modalSyncTitle">💾 이 기기에 저장 중</strong><small id="modalSyncDetail"></small></div>' +
+        '<button type="button" class="btn sky small" id="modalSyncBtn">🔄 지금 동기화</button>' +
+      '</div>' +
       '<div class="modal-actions">' +
         '<button type="button" class="btn ghost" data-modal="close">취소</button>' +
         '<button type="button" class="btn primary" id="profileSaveBtn">저장하고 동기화</button>' +
       '</div>';
     openModal(html);
+    renderSyncBadge();
     setTimeout(function () {
       var inp = document.getElementById('profileInput');
       if (inp) { inp.focus(); inp.select(); }
@@ -2670,8 +2797,8 @@
     });
 
     // 상단 배지
-    var syncBadge = document.getElementById('syncBadge');
-    if (syncBadge) syncBadge.addEventListener('click', function () { fullSync({ manual: true }); });
+    var syncMiniBtn = document.getElementById('syncMini');
+    if (syncMiniBtn) syncMiniBtn.addEventListener('click', function () { fullSync({ manual: true }); });
     var muteBtn = document.getElementById('muteBtn');
     if (muteBtn) muteBtn.addEventListener('click', toggleMute);
     var profileBadge = document.getElementById('profileBadge');
@@ -2681,6 +2808,7 @@
     // 첫 사용자 탭·키 입력에서 AudioContext를 깨워요 (iOS/모바일 사파리 호환)
     document.addEventListener('pointerdown', function () { if (!soundMuted) ensureAudio(); }, { passive: true });
     document.addEventListener('keydown', function () { if (!soundMuted) ensureAudio(); });
+    window.addEventListener('resize', updateTopbarHeight);
 
     // 홈 화면 클릭 위임
     var home = document.getElementById('view-home');
@@ -2840,6 +2968,7 @@
       // 모달 내부 처리
       var modalBtn = e.target.closest ? e.target.closest('[data-modal]') : null;
       if (modalBtn && modalBtn.getAttribute('data-modal') === 'close' && !modalLocked) { closeModal(); return; }
+      if (e.target.closest && e.target.closest('#modalSyncBtn')) { fullSync({ manual: true }); return; }
       if (e.target.closest && e.target.closest('#profileSaveBtn')) { saveProfileFromModal(); return; }
       if (e.target.closest && e.target.closest('#onboardStartBtn')) { saveOnboardFromModal(); return; }
       var mroot = document.getElementById('modalRoot');

@@ -42,6 +42,7 @@
   --radius: 22px;
   --radius-sm: 14px;
   --nav-h: 66px;
+  --topbar-h: 56px;
 
   --font-body: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont,
     "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "맑은 고딕", sans-serif;
@@ -158,8 +159,8 @@ button:disabled { cursor: default; }
   justify-content: space-between;
   gap: 8px 12px;
   margin: 0 calc(clamp(12px, 3vw, 28px) * -1);
-  padding: 10px clamp(12px, 3vw, 28px) 10px;
-  padding-top: max(10px, env(safe-area-inset-top));
+  padding: 6px clamp(12px, 3vw, 28px) 6px;
+  padding-top: max(6px, env(safe-area-inset-top));
   background: color-mix(in srgb, var(--bg) 86%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
@@ -169,8 +170,8 @@ button:disabled { cursor: default; }
 
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-mascot {
-  width: 46px;
-  height: 46px;
+  width: 34px;
+  height: 34px;
   object-fit: contain;
   flex: none;
   filter: drop-shadow(0 3px 5px rgba(29, 43, 74, 0.18));
@@ -179,7 +180,7 @@ button:disabled { cursor: default; }
 .brand-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.15rem, 3.2vw, 1.45rem);
+  font-size: clamp(1.02rem, 2.9vw, 1.32rem);
   font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.2;
@@ -187,6 +188,7 @@ button:disabled { cursor: default; }
   white-space: nowrap;
 }
 .brand-sub {
+  display: none;
   margin: 2px 0 0;
   font-size: 0.74rem;
   color: var(--ink-soft);
@@ -195,19 +197,19 @@ button:disabled { cursor: default; }
   text-overflow: ellipsis;
 }
 
-.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
 
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding: 0 13px;
+  padding: 0 11px;
   border-radius: 999px;
   border: 1.5px solid var(--line);
   background: var(--surface);
   color: var(--ink-soft);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 700;
   white-space: nowrap;
   box-shadow: var(--shadow);
@@ -216,6 +218,24 @@ button:disabled { cursor: default; }
 .badge:active { transform: scale(0.97); }
 .profile-badge { color: var(--navy); border-color: var(--line-strong); }
 
+/* 상단 동기화 미니 점: 평소엔 숨김, 오프라인·오류·동기화 중일 때만 표시 */
+.sync-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+}
+.sync-mini[hidden] { display: none !important; }
+.sync-mini .sync-dot { width: 11px; height: 11px; box-shadow: 0 0 0 4px var(--surface-3); }
+.sync-mini.is-local .sync-dot { background: var(--ink-faint); }
+.sync-mini.is-syncing .sync-dot { background: var(--yellow-deep); animation: pulse 0.9s infinite; }
+.sync-mini.is-online .sync-dot { background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
+
 .sync-dot {
   width: 10px;
   height: 10px;
@@ -223,10 +243,6 @@ button:disabled { cursor: default; }
   background: var(--ink-faint);
   flex: none;
 }
-.sync-badge.is-online { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
-.sync-badge.is-online .sync-dot { background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
-.sync-badge.is-syncing .sync-dot { background: var(--yellow-deep); animation: pulse 0.9s infinite; }
-.sync-badge.is-local .sync-dot { background: var(--ink-faint); }
 
 .main { padding-top: 14px; min-height: 50vh; }
 
@@ -1755,3 +1771,159 @@ button.dex-card:active { transform: scale(0.98); }
 }
 .modal .onboard-hint { text-align: center; font-size: 0.8rem; }
 .modal input#onboardInput { font-size: 1.1rem; text-align: center; letter-spacing: 0.03em; }
+
+/* ==========================================================================
+   📱 슬림 헤더 · 모바일 배틀 한 화면 최적화 (2026-12-30)
+   ========================================================================== */
+
+/* 넓은 화면(태블릿·PC)에서는 헤더·배틀 여유롭게 */
+@media (min-width: 760px) {
+  .brand-mascot { width: 42px; height: 42px; }
+  .brand-title { font-size: clamp(1.2rem, 2.4vw, 1.42rem); }
+  .brand-sub { display: block; }
+  .top-actions { gap: 8px; }
+  .topbar { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 8px; }
+}
+
+/* '내 학습 코드' 모달 안 동기화 상태 */
+.modal-sync {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+}
+.modal-sync .sync-dot { background: var(--ink-faint); box-shadow: 0 0 0 4px var(--surface-3); }
+.modal-sync.is-online .sync-dot { background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
+.modal-sync.is-syncing .sync-dot { background: var(--yellow-deep); animation: pulse 0.9s infinite; }
+.modal-sync.is-local .sync-dot { background: var(--ink-faint); }
+.modal-sync-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.modal-sync-text strong { font-size: 0.86rem; font-weight: 800; color: var(--ink); }
+.modal-sync-text small { font-size: 0.72rem; font-weight: 600; color: var(--ink-soft); line-height: 1.35; overflow-wrap: anywhere; }
+.modal-sync .btn { flex: none; }
+
+/* ---------- ⚔️ 배틀 진행 중: 고정(sticky) 무대 (모든 화면 공통) ---------- */
+/* 배틀 무대는 헤더 바로 아래에 고정 (스크롤해도 포켓몬·HP·하트·공격 효과가 계속 보임) */
+body.in-battle .battle-arena {
+  position: sticky;
+  top: var(--topbar-h, 56px);
+  z-index: 20;
+  overflow: visible;
+  background:
+    radial-gradient(200px 110px at 20% 8%, var(--sky-soft), transparent 70%),
+    radial-gradient(180px 100px at 92% 92%, var(--yellow-soft), transparent 70%),
+    linear-gradient(180deg, var(--surface-2), var(--surface) 70%, var(--surface));
+  box-shadow: 0 8px 20px rgba(29, 43, 74, 0.14), 0 2px 0 var(--line-strong);
+  border-bottom-color: var(--line-strong);
+}
+@media (prefers-color-scheme: dark) {
+  body.in-battle .battle-arena {
+    background:
+      radial-gradient(200px 110px at 20% 8%, var(--sky-soft), transparent 70%),
+      radial-gradient(180px 100px at 92% 92%, var(--yellow-soft), transparent 70%),
+      linear-gradient(180deg, var(--surface-2), var(--surface) 70%, var(--surface));
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5), 0 2px 0 var(--line-strong);
+  }
+}
+
+@media (max-width: 760px) {
+  /* 슬림 헤더: 한 줄 · 피카츄 + 제목 / 🔊 + 코드 칩 */
+  .brand-mascot { width: 30px; height: 30px; }
+  .brand { gap: 7px; }
+  .brand-title { font-size: 1.02rem; }
+  .badge { padding: 0 10px; font-size: 0.76rem; gap: 4px; }
+  .mute-badge { min-width: 40px; padding: 0 8px; font-size: 1rem; }
+  .topbar { gap: 4px 8px; }
+
+  /* 배틀 진행 중: 슬림 헤더 + 얆은 하단 내비 */
+  body.in-battle .main { padding-top: 4px; }
+  body.in-battle .app { padding-bottom: calc(var(--nav-h) + 10px + env(safe-area-inset-bottom)); }
+  body.in-battle .topbar {
+    padding-top: max(4px, env(safe-area-inset-top));
+    padding-bottom: 4px;
+    background: color-mix(in srgb, var(--bg) 96%, transparent);
+  }
+  body.in-battle .brand-mascot { width: 28px; height: 28px; }
+  body.in-battle .brand-title { font-size: 1rem; }
+  body.in-battle .brand-sub { display: none; }
+  body.in-battle .bottom-nav { padding-top: 3px; padding-bottom: calc(3px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; }
+  body.in-battle .nav-btn { min-height: 46px; gap: 0; font-size: 0.7rem; }
+  body.in-battle .nav-ico { font-size: 1.12rem; }
+
+  /* 컴팩트 배틀: 무대 */
+  body.in-battle .battle-arena {
+    padding: 8px 10px 6px;
+    gap: 8px;
+    margin-bottom: 6px;
+    border-radius: 18px;
+    border-width: 2px;
+    align-items: center;
+  }
+  body.in-battle .wild-zone,
+  body.in-battle .partner-zone { gap: 3px; }
+  body.in-battle .wild-sprite { width: 64px; height: 64px; }
+  body.in-battle .partner-sprite { width: 52px; height: 52px; }
+  body.in-battle .combatant-bar { gap: 1px; }
+  body.in-battle .combatant-name { font-size: 0.72rem; }
+  body.in-battle .hp-row { gap: 4px; }
+  body.in-battle .hp-tag,
+  body.in-battle .hp-num { font-size: 0.6rem; }
+  body.in-battle .hp-num { min-width: 26px; }
+  body.in-battle .hp-bar { height: 9px; }
+  body.in-battle .partner-info { gap: 0; }
+  body.in-battle .heart-row { font-size: 0.78rem; }
+  body.in-battle .dmg-pop { top: 32%; right: 0; font-size: 1.35rem; }
+  body.in-battle .dmg-pop.crit { font-size: 1.65rem; }
+
+  /* 컴팩트 배틀: 상단 줄 + 콤보/안내 배너 */
+  body.in-battle .quiz-head { margin-bottom: 2px; gap: 6px; }
+  body.in-battle .quiz-head .btn.small { min-height: 38px; padding: 0 10px; font-size: 0.78rem; }
+  body.in-battle .quiz-count,
+  body.in-battle .quiz-xp { font-size: 0.76rem; }
+  body.in-battle .combo-pill { padding: 2px 8px; font-size: 12px; }
+  body.in-battle .crit-line { margin: 1px 2px 2px; padding: 2px 8px; font-size: 12px; }
+  body.in-battle .crit-line.crit { font-size: 12.5px; }
+
+  /* 컴팩트 배틀: 문제 카드 + 4개 보기 */
+  body.in-battle .qcard { padding: 10px 12px; gap: 5px; border-radius: 18px; }
+  body.in-battle .qtype { padding: 3px 9px; font-size: 0.7rem; }
+  body.in-battle .qword { font-size: 22px; padding: 2px 0; line-height: 1.15; }
+  body.in-battle .qsub { font-size: 0.72rem; }
+  body.in-battle .qask { font-size: 0.85rem; margin-top: 2px; }
+  body.in-battle .chosung-display { padding: 2px 0; gap: 8px; }
+  body.in-battle .cs-word { gap: 5px; }
+  body.in-battle .cs-tile { min-width: 36px; height: 40px; padding: 0 7px; font-size: 1.15rem; border-radius: 11px; box-shadow: 0 3px 0 rgba(190, 135, 0, 0.22); }
+  body.in-battle .hint-row .btn.small { min-height: 38px; padding: 0 10px; font-size: 0.78rem; }
+  body.in-battle .hint-box { padding: 6px 10px; font-size: 0.8rem; line-height: 1.4; }
+  body.in-battle .hint-box small { font-size: 0.7rem; margin-bottom: 1px; }
+  body.in-battle .options { gap: 6px; margin-top: 2px; }
+  body.in-battle .opt {
+    padding: 8px 10px;
+    min-height: 44px;
+    font-size: 13.5px;
+    line-height: 1.3;
+    border-radius: 13px;
+    gap: 8px;
+  }
+  body.in-battle .opt .opt-no { width: 24px; height: 24px; font-size: 0.72rem; }
+  body.in-battle .feedback { padding: 8px 10px; gap: 4px; border-radius: 14px; }
+  body.in-battle .fb-title { font-size: 1.02rem; }
+  body.in-battle .fb-word { font-size: 0.94rem; }
+  body.in-battle .feedback p { font-size: 0.82rem; line-height: 1.4; }
+  body.in-battle .feedback .fb-ex { font-size: 0.76rem; }
+  body.in-battle .fb-note { font-size: 0.78rem; }
+  body.in-battle .feedback .btn { min-height: 44px; margin-top: 2px; }
+  body.in-battle .capture-panel { padding: 10px 12px; }
+  body.in-battle .capture-hint { font-size: 0.84rem; }
+}
+
+/* 아주 좁은 화면(≤360px)에서도 헤더 한 줄 유지 */
+@media (max-width: 360px) {
+  .brand-mascot { width: 26px; height: 26px; }
+  .brand-title { font-size: 0.96rem; }
+  .badge { padding: 0 8px; font-size: 0.72rem; }
+  .mute-badge { min-width: 38px; }
+  .sync-mini { width: 36px; min-height: 44px; }
+}
