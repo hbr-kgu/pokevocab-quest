@@ -1373,7 +1373,8 @@
         '<div class="chosung-display">' + quizChosung(w.word).split(' ').map(function (part) {
           return '<span class="cs-word">' + part.split('').map(function (ch) { return '<span class="cs-tile">' + esc(ch) + '</span>'; }).join('') + '</span>';
         }).join('') + '</div>' +
-        '<p class="qask">초성이 똑같은 낱말을 모두 골라 보세요!</p>' +
+        '<p class="qask" style="font-weight:700;">' + esc(w.meaning) + '</p>' +
+        '<p class="qsub" style="margin-top:2px;">이 뜻에 맞는 교과 낱말을 골라 보세요!</p>' +
         '<div class="hint-row"><button type="button" class="btn ghost small" id="quizHintBtn"' + (q.hintShown ? ' disabled' : '') + '>' + (q.hintShown ? '💡 힌트 확인했어요' : '💡 힌트 보기') + '</button></div>' +
         (q.hintShown ? '<div class="hint-box"><small>' + w.grade + '학년 ' + esc(w.subject) + ' · ' + esc(w.unit) + '</small>' + esc(w.quizHint) + '</div>' : '');
     }
@@ -1882,7 +1883,8 @@
           '<div class="chosung-display">' + quizChosung(w.word).split(' ').map(function (part) {
             return '<span class="cs-word">' + part.split('').map(function (ch) { return '<span class="cs-tile">' + esc(ch) + '</span>'; }).join('') + '</span>';
           }).join('') + '</div>' +
-          '<p class="qask">초성이 똑같은 낱말을 모두 골라 보세요!</p>' +
+          '<p class="qask" style="font-weight:700;">' + esc(w.meaning) + '</p>' +
+          '<p class="qsub" style="margin-top:2px;">이 뜻에 맞는 교과 낱말을 골라 보세요!</p>' +
           '<div class="hint-row"><button type="button" class="btn ghost small" id="battleHintBtn"' + (q.hintShown ? ' disabled' : '') + '>' + (q.hintShown ? '💡 힌트 확인했어요' : '💡 힌트 보기') + '</button></div>' +
           (q.hintShown ? '<div class="hint-box"><small>' + w.grade + '학년 ' + esc(w.subject) + ' · ' + esc(w.unit) + '</small>' + esc(w.quizHint) + '</div>' : '');
       }
