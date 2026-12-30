@@ -725,6 +725,34 @@ button:disabled { cursor: default; }
   line-height: 1.2;
 }
 .back-meaning { margin: 0; font-size: 0.88rem; font-weight: 600; line-height: 1.45; color: var(--ink); }
+.back-dict {
+  margin: 0;
+  padding: 6px 9px 7px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--sky);
+}
+.back-dict-label {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: #175C9C; /* on #FFFFFF 6.89:1 */
+}
+.back-dict-text {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.42;
+  color: var(--ink-soft); /* on #FFFFFF 5.82:1 */
+}
+@media (prefers-color-scheme: dark) {
+  .back-dict-label { color: var(--sky-deep); } /* on #1A2338 9.42:1 */
+  .back-dict-text { color: var(--ink-soft); } /* on #1A2338 8.23:1 */
+}
 .back-example { margin: 0; font-size: 0.78rem; line-height: 1.42; color: var(--ink-soft); }
 .back-hanja {
   margin: 0;
@@ -740,6 +768,9 @@ button:disabled { cursor: default; }
 .back-actions .btn { min-height: 44px; padding: 0 10px; font-size: 0.82rem; }
 @media (min-width: 620px) {
   .back-meaning { font-size: 0.92rem; }
+  .back-dict { padding: 7px 11px 8px; }
+  .back-dict-label { font-size: 0.7rem; }
+  .back-dict-text { font-size: 0.78rem; }
   .back-example { font-size: 0.82rem; }
   .back-hanja { font-size: 0.76rem; }
   .back-actions .btn { font-size: 0.88rem; }

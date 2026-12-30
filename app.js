@@ -1567,6 +1567,10 @@
           '<div class="flip-face flip-back">' +
             '<div class="back-word">' + esc(w.word) + ' <small>(' + esc(w.chosung) + ')</small></div>' +
             '<p class="back-meaning">' + esc(w.meaning) + '</p>' +
+            '<div class="back-dict">' +
+              '<span class="back-dict-label">📖 사전적 의미</span>' +
+              '<p class="back-dict-text">' + esc(w.dictMeaning || '') + '</p>' +
+            '</div>' +
             '<p class="back-example">예: ' + esc(w.example) + '</p>' +
             '<p class="back-hanja">한자·읽기: ' + esc(w.hanjaOrReading) + '</p>' +
             '<div class="back-actions">' +
@@ -1591,7 +1595,7 @@
       }
       if (cardFilter.onlyUnmastered && isMastered(w.id)) return false;
       if (q) {
-        var hay = (w.word + ' ' + w.meaning + ' ' + w.example + ' ' + w.hanjaOrReading + ' ' + w.unit + ' ' + w.quizHint).toLowerCase();
+        var hay = (w.word + ' ' + w.meaning + ' ' + (w.dictMeaning || '') + ' ' + w.example + ' ' + w.hanjaOrReading + ' ' + w.unit + ' ' + w.quizHint).toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
