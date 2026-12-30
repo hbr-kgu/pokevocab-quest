@@ -1981,22 +1981,117 @@ body.in-battle .battle-arena {
 }
 @media (prefers-color-scheme: dark) { .skill-line { color: var(--yellow); } }
 
-/* ---------- 배틀 파트너 셀(진화·기술 강화 버튼 포함) ---------- */
-.partner-cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.partner-cell .partner-pick { width: 100%; height: 100%; }
-.partner-pick .partner-name { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.partner-pick .partner-skill { color: var(--sky-deep); font-weight: 800; }
-.partner-evo-btn, .partner-skill-btn {
-  width: 100%;
-  min-height: 38px;
-  padding: 0 4px;
-  font-size: 0.68rem;
-  border-radius: 11px;
+/* ---------- 배틀 파트너 카드(이미지·이름·배지) + 성장 요약 바 ---------- */
+.partner-card { position: relative; }
+.partner-card .partner-name { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.partner-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--sky-soft);
+  color: var(--sky-deep);
+  font-size: 0.6rem;
+  font-weight: 800;
+  line-height: 1.5;
   white-space: nowrap;
 }
-@media (min-width: 760px) {
-  .partner-evo-btn, .partner-skill-btn { font-size: 0.74rem; }
+.partner-card.active .partner-badge { background: var(--surface); }
+.partner-ready {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 0.82rem;
+  line-height: 1;
+  animation: pulse 1.2s ease-in-out infinite;
 }
+.partner-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+}
+.partner-summary.ready {
+  border-color: var(--yellow-deep);
+  background: var(--yellow-soft);
+}
+.ps-text {
+  flex: 1 1 150px;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.ps-text b { color: var(--navy); }
+.ps-text .ps-skill { color: var(--sky-deep); }
+.partner-growth-btn { flex: none; position: relative; }
+.partner-growth-btn.has-ready { box-shadow: 0 0 0 3px var(--yellow-soft); }
+.ps-ready-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--coral);
+  color: #FFFFFF;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ---------- 전용 포켓몬 상세 모달 ---------- */
+.poke-modal { display: grid; gap: 12px; }
+.dex-note {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+.poke-info { display: grid; gap: 10px; }
+.poke-row {
+  display: grid;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+}
+.poke-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.poke-row-head span { font-size: 0.74rem; font-weight: 800; color: var(--ink-soft); }
+.poke-row-head b { font-size: 0.88rem; font-weight: 800; color: var(--navy); }
+.poke-sub { font-size: 0.72rem; font-weight: 800; color: var(--ink-soft); }
+.poke-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+.poke-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+.poke-stat b { color: var(--sky-deep); }
+.poke-actions { display: grid; gap: 8px; }
+.poke-actions .btn { width: 100%; }
+.modal-pick-btn { font-size: 0.98rem; }
 
 /* ---------- 도감: 진화 버튼·진화 단계 배지·진화 계보 ---------- */
 .dex-cell { display: flex; flex-direction: column; gap: 6px; min-width: 0; }

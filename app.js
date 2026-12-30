@@ -24,173 +24,220 @@
   var SYNC_KEYS = ['mastered', 'wrong', 'stats'];
   var SUBJECT_CLASS = { '국어': 'kor', '사회': 'soc', '과학': 'sci' };
 
-  /* 포켓몬 도감: img/ 폴더의 공식 포켓몬 PNG 20종만 사용
+  /* 포켓몬 도감: img/ 폴더의 공식 포켓몬 PNG 26종만 사용
      - line: 진화 계보의 기본 id, stage: 0=기본 / 1=1차 진화 / 2=최종 진화
      - evoNext/evoAt: 누적 XP가 evoAt 이상이면 ✨ 진화하기! 버튼이 나타나요
-     - skill: 배틀 파트너 대표 기술명 (기술 레벨 Lv.1~5는 누적 XP로 강화) */
+     - skill: 배틀 파트너 대표 기술명 (기술 레벨 Lv.1~5는 누적 XP로 강화)
+     - 기본 해금은 피카츄(025) 단 1마리! 나머지는 어휘 활동·누적 XP로 하나씩 열려요.
+     - legend: true → 진화 없는 전설·환상 포켓몬 (상세 모달에 전설 안내 표시) */
   var POKEMON = [
+    {
+      id: 'pikachu', no: '025', img: 'img/25.png', name: '피카츄',
+      line: 'pikachu', stage: 0, evoNext: null, evoAt: 0, skill: '10만볼트',
+      cond: '기본 해금', target: 1, unit: '',
+      desc: '어휘 여행을 함께 시작하는 첫 번째 파트너! 번개처럼 빠르게 어휘를 맞혀요.',
+      progress: function () { return [1, 1, '']; }
+    },
     {
       id: 'bulbasaur', no: '001', img: 'img/1.png', name: '이상해씨',
       line: 'bulbasaur', stage: 0, evoNext: null, evoAt: 0, skill: '덩굴채찍',
-      cond: '외운 단어 5개', target: 5, unit: '개',
-      desc: '씨앗에서 싹이 트듯, 어휘 공부의 첫걸음을 뗀 친구에게 찾아와요.',
-      progress: function () { return [masteredCount(), 5, '개']; }
+      cond: '카드 30개 외우기', target: 30, unit: '개',
+      desc: '씨앗에서 싹이 트듯, 카드를 30개 외우면 어휘 공부의 첫걸음을 뗀 친구에게 찾아와요.',
+      progress: function () { return [masteredCount(), 30, '개']; }
     },
     {
       id: 'squirtle', no: '007', img: 'img/7.png', name: '꼬부기',
       line: 'squirtle', stage: 0, evoNext: null, evoAt: 0, skill: '물대포',
-      cond: '퀴즈 1번 끝까지 풀기', target: 1, unit: '번',
-      desc: '첫 퀴즈를 끝까지 해내면 물결을 타고 등장해요.',
-      progress: function () { return [state.stats.quizCount, 1, '번']; }
-    },
-    {
-      id: 'pikachu', no: '025', img: 'img/25.png', name: '피카츄',
-      line: 'pikachu', stage: 0, evoNext: null, evoAt: 0, skill: '10만볼트',
-      cond: 'XP 100 모으기', target: 100, unit: 'XP',
-      desc: '어휘를 외우고 퀴즈를 맞혀 XP 100을 모으면 번개처럼 달려와요.',
-      progress: function () { return [state.stats.xp, 100, 'XP']; }
+      cond: '퀴즈 5번 끝까지 풀기', target: 5, unit: '번',
+      desc: '퀴즈를 5번 끝까지 해내면 물결을 타고 등장해요.',
+      progress: function () { return [state.stats.quizCount, 5, '번']; }
     },
     {
       id: 'eevee', no: '133', img: 'img/133.png', name: '이브이',
       line: 'eevee', stage: 0, evoNext: null, evoAt: 0, skill: '전광석화',
-      cond: '만점 퀴즈 1번 (5문제 이상)', target: 1, unit: '번',
-      desc: '5문제 이상 퀴즈에서 만점을 받으면 여러 모습으로 변신하는 이브이를 만나요.',
-      progress: function () { return [state.stats.perfectCount, 1, '번']; }
-    },
-    {
-      id: 'lucario', no: '448', img: 'img/448.png', name: '루카리오',
-      line: 'lucario', stage: 0, evoNext: null, evoAt: 0, skill: '파동탄',
-      cond: '3학년 복습 어휘 20개 외우기', target: 20, unit: '개',
-      desc: '3학년 복습 어휘를 20개 외우면 파동을 느끼고 나타나요.',
-      progress: function () { return [masteredByGrade(3), 20, '개']; }
+      cond: '연속 출석 5일', target: 5, unit: '일',
+      desc: '5일 연속으로 어휘 공부를 하면 여러 모습으로 변신하는 이브이를 만나요.',
+      progress: function () { return [calcStreak(), 5, '일']; }
     },
     {
       id: 'charizard', no: '006', img: 'img/6.png', name: '리자몽',
       line: 'charizard', stage: 0, evoNext: null, evoAt: 0, skill: '화염방사',
-      cond: '4학년 예습 어휘 20개 외우기', target: 20, unit: '개',
-      desc: '4학년 예습 어휘를 20개 외우면 하늘 높이 날아와요.',
-      progress: function () { return [masteredByGrade(4), 20, '개']; }
-    },
-    {
-      id: 'greninja', no: '658', img: 'img/658.png', name: '개굴닌자',
-      line: 'greninja', stage: 0, evoNext: null, evoAt: 0, skill: '물수리검',
-      cond: '오답 노트 3개 졸업하기', target: 3, unit: '개',
-      desc: '틀린 단어를 다시 맞혀 오답 노트 3개를 졸업시키면 닌자처럼 등장해요.',
-      progress: function () { return [graduatedCount(), 3, '개']; }
-    },
-    {
-      id: 'rayquaza', no: '384', img: 'img/384.png', name: '레쿠쟈',
-      line: 'rayquaza', stage: 0, evoNext: null, evoAt: 0, skill: '화룡점정',
-      cond: '국어·사회·과학 각각 40% 외우기', target: 40, unit: '%',
-      desc: '국어, 사회, 과학을 골고루 40% 이상 외우면 전설의 포켓몬 레쿠쟈가 나타나요!',
-      progress: function () { return [minSubjectPct(), 40, '%']; }
+      cond: '퀴즈 만점 5번', target: 5, unit: '번',
+      desc: '퀴즈에서 만점을 5번 받으면 하늘 높이 날아와요.',
+      progress: function () { return [state.stats.perfectCount, 5, '번']; }
     },
     {
       id: 'treecko', no: '252', img: 'img/252.png', name: '나무지기',
-      line: 'treecko', stage: 0, evoNext: 'grovyle', evoAt: 150, skill: '풀베기', starter: true,
-      cond: '기본 해금', target: 1, unit: '',
-      desc: '호연 지방의 풀 타입 스타팅! 날렵하게 뛰어다니며 어휘 에너지를 모아요.',
-      progress: function () { return [1, 1, '']; }
+      line: 'treecko', stage: 0, evoNext: 'grovyle', evoAt: 600, skill: '풀베기',
+      cond: 'XP 300 모으기', target: 300, unit: 'XP',
+      desc: '호연 지방의 풀 타입 스타팅! 누적 XP 300을 모으면 날렵하게 뛰어나와요.',
+      progress: function () { return [Math.min(state.stats.xp, 300), 300, 'XP']; }
     },
     {
       id: 'grovyle', no: '253', img: 'img/253.png', name: '나무돌이',
-      line: 'treecko', stage: 1, evoNext: 'sceptile', evoAt: 400, skill: '잎날가르기',
-      cond: '나무지기 진화 (XP 150)', target: 150, unit: 'XP',
+      line: 'treecko', stage: 1, evoNext: 'sceptile', evoAt: 1500, skill: '잎날가르기',
+      cond: '나무지기 진화 (XP 600)', target: 600, unit: 'XP',
       desc: '나무지기가 진화한 모습! 잎처럼 날카로운 머리로 어휘를 척척 베어 내요.',
       progress: function () {
-        if (evoStage('treecko') >= 1) return [150, 150, 'XP'];
-        return [Math.min(state.stats.xp, 150), 150, 'XP'];
+        if (evoStage('treecko') >= 1) return [600, 600, 'XP'];
+        return [Math.min(state.stats.xp, 600), 600, 'XP'];
       }
     },
     {
       id: 'sceptile', no: '254', img: 'img/254.png', name: '나무킹',
       line: 'treecko', stage: 2, evoNext: null, evoAt: 0, skill: '리프블레이드',
-      cond: '나무돌이 진화 (XP 400)', target: 400, unit: 'XP',
+      cond: '나무돌이 진화 (XP 1,500)', target: 1500, unit: 'XP',
       desc: '나무돌이의 최종 진화! 숲을 지키는 리프블레이드의 달인!',
       progress: function () {
-        if (evoStage('treecko') >= 2) return [400, 400, 'XP'];
-        return [Math.min(state.stats.xp, 400), 400, 'XP'];
+        if (evoStage('treecko') >= 2) return [1500, 1500, 'XP'];
+        return [Math.min(state.stats.xp, 1500), 1500, 'XP'];
       }
     },
     {
       id: 'torchic', no: '255', img: 'img/255.png', name: '아차모',
-      line: 'torchic', stage: 0, evoNext: 'combusken', evoAt: 150, skill: '불꽃세례', starter: true,
-      cond: '기본 해금', target: 1, unit: '',
-      desc: '호연 지방의 불꽃 타입 스타팅! 작은 몸속에 뜨거운 불꽃을 품었어요.',
-      progress: function () { return [1, 1, '']; }
+      line: 'torchic', stage: 0, evoNext: 'combusken', evoAt: 650, skill: '불꽃세례',
+      cond: 'XP 350 모으기', target: 350, unit: 'XP',
+      desc: '호연 지방의 불꽃 타입 스타팅! 누적 XP 350을 모으면 작은 몸속에 뜨거운 불꽃을 피워 올려요.',
+      progress: function () { return [Math.min(state.stats.xp, 350), 350, 'XP']; }
     },
     {
       id: 'combusken', no: '256', img: 'img/256.png', name: '영치코',
-      line: 'torchic', stage: 1, evoNext: 'blaziken', evoAt: 400, skill: '더블킥',
-      cond: '아차모 진화 (XP 150)', target: 150, unit: 'XP',
+      line: 'torchic', stage: 1, evoNext: 'blaziken', evoAt: 1500, skill: '더블킥',
+      cond: '아차모 진화 (XP 650)', target: 650, unit: 'XP',
       desc: '아차모가 진화한 모습! 불꽃과 격투를 함께 다루는 강한 친구!',
       progress: function () {
-        if (evoStage('torchic') >= 1) return [150, 150, 'XP'];
-        return [Math.min(state.stats.xp, 150), 150, 'XP'];
+        if (evoStage('torchic') >= 1) return [650, 650, 'XP'];
+        return [Math.min(state.stats.xp, 650), 650, 'XP'];
       }
     },
     {
       id: 'blaziken', no: '257', img: 'img/257.png', name: '번치코',
       line: 'torchic', stage: 2, evoNext: null, evoAt: 0, skill: '블레이즈킥',
-      cond: '영치코 진화 (XP 400)', target: 400, unit: 'XP',
+      cond: '영치코 진화 (XP 1,500)', target: 1500, unit: 'XP',
       desc: '영치코의 최종 진화! 블레이즈킥으로 불꽃을 내뿜어요!',
       progress: function () {
-        if (evoStage('torchic') >= 2) return [400, 400, 'XP'];
-        return [Math.min(state.stats.xp, 400), 400, 'XP'];
+        if (evoStage('torchic') >= 2) return [1500, 1500, 'XP'];
+        return [Math.min(state.stats.xp, 1500), 1500, 'XP'];
       }
     },
     {
       id: 'mudkip', no: '258', img: 'img/258.png', name: '물짱이',
-      line: 'mudkip', stage: 0, evoNext: 'marshtomp', evoAt: 150, skill: '진흙뿌리기', starter: true,
-      cond: '기본 해금', target: 1, unit: '',
-      desc: '호연 지방의 물 타입 스타팅! 머리의 큰 지느러미로 물결을 느껴요.',
-      progress: function () { return [1, 1, '']; }
+      line: 'mudkip', stage: 0, evoNext: 'marshtomp', evoAt: 700, skill: '진흙뿌리기',
+      cond: 'XP 400 모으기', target: 400, unit: 'XP',
+      desc: '호연 지방의 물 타입 스타팅! 누적 XP 400을 모으면 머리의 큰 지느러미로 물결을 느껴요.',
+      progress: function () { return [Math.min(state.stats.xp, 400), 400, 'XP']; }
     },
     {
       id: 'marshtomp', no: '259', img: 'img/259.png', name: '늪짱이',
-      line: 'mudkip', stage: 1, evoNext: 'swampert', evoAt: 400, skill: '머드샷',
-      cond: '물짱이 진화 (XP 150)', target: 150, unit: 'XP',
+      line: 'mudkip', stage: 1, evoNext: 'swampert', evoAt: 1500, skill: '머드샷',
+      cond: '물짱이 진화 (XP 700)', target: 700, unit: 'XP',
       desc: '물짱이가 진화한 모습! 흙과 물을 함께 다루는 늪의 친구!',
       progress: function () {
-        if (evoStage('mudkip') >= 1) return [150, 150, 'XP'];
-        return [Math.min(state.stats.xp, 150), 150, 'XP'];
+        if (evoStage('mudkip') >= 1) return [700, 700, 'XP'];
+        return [Math.min(state.stats.xp, 700), 700, 'XP'];
       }
     },
     {
       id: 'swampert', no: '260', img: 'img/260.png', name: '대짱이',
       line: 'mudkip', stage: 2, evoNext: null, evoAt: 0, skill: '탁류',
-      cond: '늪짱이 진화 (XP 400)', target: 400, unit: 'XP',
+      cond: '늪짱이 진화 (XP 1,500)', target: 1500, unit: 'XP',
       desc: '늪짱이의 최종 진화! 탁류처럼 밀어붙이는 힘을 가졌어요!',
       progress: function () {
-        if (evoStage('mudkip') >= 2) return [400, 400, 'XP'];
-        return [Math.min(state.stats.xp, 400), 400, 'XP'];
+        if (evoStage('mudkip') >= 2) return [1500, 1500, 'XP'];
+        return [Math.min(state.stats.xp, 1500), 1500, 'XP'];
       }
     },
     {
       id: 'blissey', no: '242', img: 'img/242.png', name: '해피너스',
       line: 'blissey', stage: 0, evoNext: null, evoAt: 0, skill: '알낳기',
-      cond: 'XP 200 모으기', target: 200, unit: 'XP',
-      desc: '따뜻한 마음으로 알을 나눠 주는 회복 포켓몬! 함께 있으면 기운이 솟아나요.',
-      progress: function () { return [state.stats.xp, 200, 'XP']; }
+      cond: 'XP 800 모으기', target: 800, unit: 'XP',
+      desc: '따뜻한 마음으로 알을 나눠 주는 회복 포켓몬! 누적 XP 800을 모으면 함께 기운이 솟아나요.',
+      progress: function () { return [Math.min(state.stats.xp, 800), 800, 'XP']; }
+    },
+    {
+      id: 'lucario', no: '448', img: 'img/448.png', name: '루카리오',
+      line: 'lucario', stage: 0, evoNext: null, evoAt: 0, skill: '파동탄',
+      cond: 'XP 1,200 모으기', target: 1200, unit: 'XP',
+      desc: '누적 XP 1,200을 모으면 파동을 느끼고 당당하게 나타나요.',
+      progress: function () { return [Math.min(state.stats.xp, 1200), 1200, 'XP']; }
+    },
+    {
+      id: 'greninja', no: '658', img: 'img/658.png', name: '개굴닌자',
+      line: 'greninja', stage: 0, evoNext: null, evoAt: 0, skill: '물수리검',
+      cond: '배틀 10승 (또는 XP 1,400)', target: 10, unit: '승',
+      desc: '배틀에서 10승을 거두면 닌자처럼 등장해요. 누적 XP 1,400을 모아도 만날 수 있어요!',
+      progress: function () {
+        if (state.stats.xp >= 1400) return [10, 10, '승'];
+        return [state.stats.battleWins, 10, '승'];
+      }
+    },
+    {
+      id: 'mewtwo', no: '150', img: 'img/150.png', name: '뮤츠',
+      line: 'mewtwo', stage: 0, evoNext: null, evoAt: 0, skill: '사이코브레이크', legend: true,
+      cond: 'XP 1,600 모으기', target: 1600, unit: 'XP',
+      desc: '인간이 만든 최강의 유전자 포켓몬! 누적 XP 1,600을 모으면 염력으로 등장해요.',
+      progress: function () { return [Math.min(state.stats.xp, 1600), 1600, 'XP']; }
+    },
+    {
+      id: 'lugia', no: '249', img: 'img/249.png', name: '루기아',
+      line: 'lugia', stage: 0, evoNext: null, evoAt: 0, skill: '에어로블라스트', legend: true,
+      cond: 'XP 1,800 모으기', target: 1800, unit: 'XP',
+      desc: '바다의 신이라 불리는 전설의 포켓몬! 누적 XP 1,800을 모으면 에어로블라스트가 빛나요.',
+      progress: function () { return [Math.min(state.stats.xp, 1800), 1800, 'XP']; }
+    },
+    {
+      id: 'rayquaza', no: '384', img: 'img/384.png', name: '레쿠쟈',
+      line: 'rayquaza', stage: 0, evoNext: null, evoAt: 0, skill: '화룡점정', legend: true,
+      cond: 'XP 2,000 모으기', target: 2000, unit: 'XP',
+      desc: '하늘을 지키는 초고대 전설의 포켓몬! 누적 XP 2,000을 모으면 대기를 가르며 나타나요.',
+      progress: function () { return [Math.min(state.stats.xp, 2000), 2000, 'XP']; }
+    },
+    {
+      id: 'dialga', no: '483', img: 'img/483.png', name: '디아루가',
+      line: 'dialga', stage: 0, evoNext: null, evoAt: 0, skill: '시간의포효', legend: true,
+      cond: 'XP 2,400 모으기', target: 2400, unit: 'XP',
+      desc: '시간을 다스리는 전설의 포켓몬! 누적 XP 2,400을 모으면 시간의포효가 울려 퍼져요.',
+      progress: function () { return [Math.min(state.stats.xp, 2400), 2400, 'XP']; }
+    },
+    {
+      id: 'palkia', no: '484', img: 'img/484.png', name: '펄기아',
+      line: 'palkia', stage: 0, evoNext: null, evoAt: 0, skill: '공간절단', legend: true,
+      cond: 'XP 2,400 모으기', target: 2400, unit: 'XP',
+      desc: '공간을 다스리는 전설의 포켓몬! 누적 XP 2,400을 모으면 공간절단이 빛나요.',
+      progress: function () { return [Math.min(state.stats.xp, 2400), 2400, 'XP']; }
+    },
+    {
+      id: 'giratina', no: '487', img: 'img/487.png', name: '기라티나',
+      line: 'giratina', stage: 0, evoNext: null, evoAt: 0, skill: '섀도다이브', legend: true,
+      cond: 'XP 2,800 모으기', target: 2800, unit: 'XP',
+      desc: '뒤틀린 세계를 지키는 전설의 포켓몬! 누적 XP 2,800을 모으면 그림자 속에서 나타나요.',
+      progress: function () { return [Math.min(state.stats.xp, 2800), 2800, 'XP']; }
     },
     {
       id: 'kyurem', no: '646', img: 'img/646.png', name: '큐레무',
-      line: 'kyurem', stage: 0, evoNext: null, evoAt: 0, skill: '얼다세계',
-      cond: 'XP 700 모으기', target: 700, unit: 'XP',
-      desc: '차가운 얼음과 전설의 기운을 품은 거대한 드래곤! 700 XP를 모으면 나타나요.',
-      progress: function () { return [state.stats.xp, 700, 'XP']; }
+      line: 'kyurem', stage: 0, evoNext: null, evoAt: 0, skill: '얼다세계', legend: true,
+      cond: 'XP 3,000 모으기', target: 3000, unit: 'XP',
+      desc: '차가운 얼음과 전설의 기운을 품은 거대한 드래곤! 누적 XP 3,000을 모으면 나타나요.',
+      progress: function () { return [Math.min(state.stats.xp, 3000), 3000, 'XP']; }
+    },
+    {
+      id: 'zacian', no: '888', img: 'img/888.png', name: '자시안',
+      line: 'zacian', stage: 0, evoNext: null, evoAt: 0, skill: '거수참', legend: true,
+      cond: 'XP 3,400 모으기', target: 3400, unit: 'XP',
+      desc: '검을 물고 싸우는 갈라르의 전설! 누적 XP 3,400을 모으면 거수참이 빛나요.',
+      progress: function () { return [Math.min(state.stats.xp, 3400), 3400, 'XP']; }
     },
     {
       id: 'arceus', no: '493', img: 'img/493.png', name: '아르세우스',
-      line: 'arceus', stage: 0, evoNext: null, evoAt: 0, skill: '심판의 뭉치',
-      cond: 'XP 1,000 모으기', target: 1000, unit: 'XP',
-      desc: '모든 것을 창조했다는 전설의 포켓몬! 1,000 XP를 모으면 심판의 뭉치가 빛나요.',
-      progress: function () { return [state.stats.xp, 1000, 'XP']; }
+      line: 'arceus', stage: 0, evoNext: null, evoAt: 0, skill: '심판의뭉치', legend: true,
+      cond: 'XP 4,000 모으기', target: 4000, unit: 'XP',
+      desc: '모든 것을 창조했다는 최종 보스 전설의 포켓몬! 누적 XP 4,000을 모으면 심판의뭉치가 빛나요.',
+      progress: function () { return [Math.min(state.stats.xp, 4000), 4000, 'XP']; }
     }
   ];
 
-  /* 기술 레벨 기준: Lv.1 0 XP · Lv.2 100 XP · Lv.3 250 XP · Lv.4 500 XP · Lv.5 1,000 XP */
-  var TECH_LEVEL_XP = [0, 100, 250, 500, 1000];
+  /* 기술 레벨 기준: Lv.1 0 XP · Lv.2 300 XP · Lv.3 800 XP · Lv.4 1,600 XP · Lv.5 3,000 XP */
+  var TECH_LEVEL_XP = [0, 300, 800, 1600, 3000];
 
   var POKEMON_BY_ID = {};
   POKEMON.forEach(function (p) { POKEMON_BY_ID[p.id] = p; });
@@ -941,6 +988,7 @@
     var goals = [];
     POKEMON.forEach(function (p) {
       if (p.stage !== 0) return;
+      if (!partnerAvailable(p)) return; // 기본 해금 전 계보는 진화 목표로 안내하지 않아요
       var cur = currentForm(p.line);
       if (!cur || !cur.evoNext) return;
       var next = nextFormOf(cur);
@@ -950,6 +998,7 @@
       goals.push({
         kind: 'evo', priority: 3, ref: cur.line, ready: ready,
         ratio: at > 0 ? Math.min(1, xp / at) : 1,
+        gap: Math.max(0, at - xp),
         title: cur.name + ' → ' + next.name + ' 진화',
         detail: ready ? '지금 진화할 수 있어요!' : ('누적 XP ' + xp + ' / ' + at),
         btn: '✨ 진화하기!', tag: '진화'
@@ -957,7 +1006,7 @@
     });
     POKEMON.forEach(function (p) {
       if (p.stage !== 0) return;
-      if (!(p.id === 'pikachu' || p.starter === true || isUnlocked(p))) return;
+      if (!partnerAvailable(p)) return;
       var nx = techNextXp(p.line);
       if (nx === null || nx === undefined) return;
       var cur = currentForm(p.line);
@@ -966,6 +1015,7 @@
       goals.push({
         kind: 'skill', priority: 2, ref: p.line, ready: ready,
         ratio: nx > 0 ? Math.min(1, xp / nx) : 1,
+        gap: Math.max(0, nx - xp),
         title: cur.name + ' · ' + cur.skill + ' Lv.' + (lv + 1) + ' 강화',
         detail: ready ? '지금 강화할 수 있어요!' : ('누적 XP ' + xp + ' / ' + nx),
         btn: '⬆️ 기술 강화!', tag: '기술'
@@ -980,6 +1030,7 @@
       goals.push({
         kind: 'dex', priority: 1, ref: p.id, ready: false,
         ratio: Math.min(1, curV / target),
+        gap: Math.max(0, target - curV),
         title: p.name + ' 해금',
         detail: curV + ' / ' + target + (pr[2] || ''),
         btn: '', tag: '도감'
@@ -989,6 +1040,7 @@
     goals.sort(function (a, b) {
       if (a.ready !== b.ready) return a.ready ? -1 : 1;
       if (b.ratio !== a.ratio) return b.ratio - a.ratio;
+      if (a.gap !== b.gap) return a.gap - b.gap;
       if (b.priority !== a.priority) return b.priority - a.priority;
       return 0;
     });
@@ -2065,7 +2117,9 @@
   var BATTLE_CRIT_DMG = 33;  // 3콤보 이상 크리티컬 1.5배 (Lv.1 기준 · 레벨이 오르면 함께 상승)
 
   function partnerAvailable(p) {
-    return p.id === 'pikachu' || p.starter === true || isUnlocked(p);
+    // 기본 해금은 피카츄 1마리! 나머지는 도감에서 해금되면 파트너로 선택할 수 있어요.
+    // (이미 진화를 마친 기존 진도는 그대로 이어 씁니다)
+    return p.id === 'pikachu' || isUnlocked(p) || evoStage(p.line) > 0;
   }
   function partnerLines() {
     return POKEMON.filter(function (p) { return p.stage === 0 && partnerAvailable(p); });
@@ -2107,31 +2161,34 @@
     var partners = partnerList();
     battlePartner(); // 저장된 파트너 id 보정(해금 안 됐으면 피카츄로)
     var unlocked = unlockedCount();
+    var cur = battlePartner();
 
+    // 파트너 카드: 이미지 + 이름 + 작은 배지(Lv.N · ✨)만 깔끔하게! 성장·진화 버튼은 요약 바로 이동
     var partnerHTML = partners.map(function (p) {
       var lineId = p.line;
       var on = lineId === battleSetup.partner;
       var lv = techLevel(lineId);
-      var evoBtn = canEvolveForm(p)
-        ? '<button type="button" class="btn yellow small partner-evo-btn" data-evolve="' + lineId + '">✨ 진화하기!</button>'
-        : '';
-      var skillBtn = canSkillUp(lineId)
-        ? '<button type="button" class="btn sky small partner-skill-btn" data-skillup="' + lineId + '">⬆️ 기술 강화 Lv.' + (lv + 1) + '</button>'
-        : '';
-      return '<div class="partner-cell' + (on ? ' active' : '') + '">' +
-        '<button type="button" class="partner-pick' + (on ? ' active' : '') + '" data-partner="' + lineId + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(p.name) + ' 파트너 선택">' +
-          '<img src="' + p.img + '" alt="" loading="lazy">' +
-          '<span class="partner-name">' + esc(p.name) + '</span>' +
-          '<small class="partner-skill">' + esc(p.skill) + ' Lv.' + lv + '</small>' +
-          (lineId === 'pikachu' && !isUnlocked(p) ? '<small>기본</small>' : '') +
-        '</button>' +
-        evoBtn + skillBtn +
-      '</div>';
+      var ready = canEvolveForm(p) || canSkillUp(lineId);
+      return '<button type="button" class="partner-card partner-pick' + (on ? ' active' : '') + '" data-partner="' + lineId + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(p.name) + ' 파트너 선택 · 이미 선택된 카드를 한 번 더 누르면 성장·진화 보기">' +
+        '<img src="' + p.img + '" alt="" loading="lazy">' +
+        '<span class="partner-name">' + esc(p.name) + '</span>' +
+        '<span class="partner-badge">Lv.' + lv + '</span>' +
+        (ready ? '<span class="partner-ready" aria-label="성장 준비 완료">✨</span>' : '') +
+      '</button>';
     }).join('');
+
+    var curLv = techLevel(cur.line);
+    var curReady = canEvolveForm(cur) || canSkillUp(cur.line);
+    var anyReady = partners.some(function (p) { return canEvolveForm(p) || canSkillUp(p.line); });
+    var summaryHTML = '' +
+      '<div class="partner-summary' + (curReady ? ' ready' : '') + '">' +
+        '<span class="ps-text">내 파트너: <b>' + esc(cur.name) + '</b> · <span class="ps-skill">' + esc(cur.skill) + ' Lv.' + curLv + '</span></span>' +
+        '<button type="button" class="btn yellow small partner-growth-btn' + (anyReady ? ' has-ready' : '') + '" data-partner-detail="' + cur.line + '">✨ 성장·진화 보기' + (anyReady ? '<span class="ps-ready-dot" aria-label="준비된 성장 있음">!</span>' : '') + '</button>' +
+      '</div>';
 
     el.innerHTML = '' +
       quizHubHead() +
-      '<div class="sec-head sub-head"><div><h3 class="sec-title sub">⚔️ 배틀 준비</h3><p class="sec-sub">파트너를 고르고 야생 포켓몬에게 도전해요! 하트 3개, 기술 레벨이 오를수록 더 세게 공격해요!</p></div></div>' +
+      '<div class="sec-head sub-head"><div><h3 class="sec-title sub">⚔️ 배틀 준비</h3><p class="sec-sub">파트너를 고르고 야생 포켓몬에게 도전해요! 카드를 한 번 더 누르면 성장·진화를 볼 수 있어요.</p></div></div>' +
       '<div class="quiz-setup">' +
         '<div class="panel">' +
           '<div class="setup-block"><p class="setup-title">학년</p><div class="filter-row">' + setupChipsHTML('bsetup', 'grade', gradeChipItems(), battleSetup) + '</div>' + gradePreviewHintHTML() + '</div>' +
@@ -2143,6 +2200,7 @@
           '</div>' +
           '<div class="setup-block" style="margin-top:12px"><p class="setup-title">내 파트너 포켓몬 <span class="setup-sub">해금 ' + unlocked + '/' + POKEMON.length + '마리</span></p>' +
             '<div class="partner-grid">' + partnerHTML + '</div>' +
+            summaryHTML +
           '</div>' +
           '<p class="setup-note" style="margin-top:14px">이 조건에 맞는 단어 <b>' + pool.length + '개</b>' + (pool.length ? ' · 4~5문제면 포획!' : '') + '</p>' +
         '</div>' +
@@ -2488,9 +2546,20 @@
         renderBattleSetup();
         return;
       }
+      var pdetail = t.closest ? t.closest('[data-partner-detail]') : null;
+      if (pdetail) {
+        openPokemonModal(pdetail.getAttribute('data-partner-detail'));
+        return;
+      }
       var pk = t.closest ? t.closest('[data-partner]') : null;
       if (pk) {
-        battleSetup.partner = pk.getAttribute('data-partner');
+        var pid = pk.getAttribute('data-partner');
+        if (battleSetup.partner === pid) {
+          // 이미 선택된 파트너 카드를 한 번 더 누르면 전용 상세 모달(성장·진화)
+          openPokemonModal(pid);
+          return;
+        }
+        battleSetup.partner = pid;
         sfxFlip();
         renderBattleSetup();
         return;
@@ -3204,16 +3273,19 @@
       '</div>' +
       '<div class="sec-head"><h2 class="sec-title">포켓몬 친구들</h2><span class="sec-sub">🔒 잠긴 친구는 실루엣으로 보여요</span></div>' +
       '<div class="dex-grid">' + POKEMON.map(dexCardHTML).join('') + '</div>' +
-      '<p class="dex-tip" style="margin-top:14px">공식 포켓몬 그림 ' + POKEMON.length + '종 · 힘을 모아 XP가 차면 ✨ 진화하기! 버튼이 나타나요.</p>';
+      '<p class="dex-tip" style="margin-top:14px">공식 포켓몬 그림 ' + POKEMON.length + '종 · 조건을 채우면 해금되고, 도감 카드를 누르면 성장·진화를 볼 수 있어요.</p>';
   }
 
-  function openDexModal(id) {
+  /* 전용 포켓몬 상세 모달 — 도감 카드 탭 / 배틀 파트너 ‘✨ 성장·진화 보기’ 공통 사용 */
+  function openPokemonModal(id) {
     var p = formById(id);
     if (!p) return;
     var pr = p.progress();
     var cur = currentForm(p.line);
+    var base = formByStage(p.line, 0);
     var lv = techLevel(p.line);
     var forms = lineForms(p.line);
+    var pct = Math.min(100, Math.round((Math.max(0, Number(pr[0]) || 0) * 100) / Math.max(1, Number(pr[1]) || 1)));
     var chainHTML = '';
     if (forms.length > 1) {
       chainHTML = '<div class="dex-chain" aria-label="진화 계보">' + forms.map(function (f, i) {
@@ -3222,26 +3294,75 @@
           '<span class="chain-form' + (on ? ' current' : '') + (evoStage(p.line) >= f.stage ? ' unlocked' : '') + '">' +
             '<img src="' + f.img + '" alt="' + esc(f.name) + '"><span>' + esc(f.name) + '</span></span>';
       }).join('') + '</div>';
+    } else {
+      chainHTML = '<p class="dex-note">' + (p.legend ? '진화 없는 전설 포켓몬 · 기술 강화로 성장' : '진화 없는 포켓몬 · 기술 강화로 성장') + '</p>';
     }
-    var evoBtn = canEvolveForm(cur)
-      ? '<button type="button" class="btn yellow evo-modal-btn" data-evolve="' + p.line + '">✨ ' + esc(cur.name) + ' → ' + esc(nextFormOf(cur).name) + ' 진화하기!</button>'
-      : '';
+
+    var dmg = battleBaseDamage(p.line);
+    var nextXp = techNextXp(p.line);
+    var xpNow = Number(state.stats.xp) || 0;
+    var nextHTML = (nextXp === null || nextXp === undefined)
+      ? '최고 레벨이에요!'
+      : ('다음 Lv.' + (lv + 1) + '까지 XP ' + nextXp + ' (지금 ' + xpNow + ' XP)');
+
+    var actions = '';
+    if (base && partnerAvailable(base)) {
+      actions += '<button type="button" class="btn primary big modal-pick-btn" data-use-partner="' + p.line + '">⚔️ 이 파트너로 선택</button>';
+    }
+    if (canEvolveForm(cur)) {
+      var nf = nextFormOf(cur);
+      actions += '<button type="button" class="btn yellow big evo-modal-btn" data-evolve="' + p.line + '">✨ ' + (nf ? esc(cur.name) + ' → ' + esc(nf.name) + ' ' : '') + '진화하기!</button>';
+    }
+    if (canSkillUp(p.line)) {
+      actions += '<button type="button" class="btn sky big skill-modal-btn" data-skillup="' + p.line + '">⬆️ 기술 강화 (Lv.' + (lv + 1) + ')</button>';
+    }
+
     var html = '' +
-      '<div class="dex-hero">' +
-        '<img src="' + p.img + '" alt="' + esc(p.name) + '">' +
-        '<span class="chip grade">No.' + p.no + '</span>' +
-        '<h3>' + esc(p.name) + '</h3>' +
-        '<p>' + esc(p.desc) + '</p>' +
-      '</div>' +
-      chainHTML +
-      '<div class="panel" style="padding:12px 14px;box-shadow:none">' +
-        '<p style="color:var(--ink);font-weight:800">✅ 해금 조건: ' + esc(p.cond) + ' (' + pr[0] + '/' + pr[1] + esc(pr[2]) + ')</p>' +
-        '<p style="color:var(--ink);font-weight:800;margin-top:4px">⚡ 대표 기술: ' + esc(p.skill || '-') + ' · Lv.' + lv + '</p>' +
-      '</div>' +
-      evoBtn +
-      '<div class="modal-actions"><button type="button" class="btn primary" data-modal="close">닫기</button></div>';
+      '<div class="poke-modal">' +
+        '<div class="dex-hero">' +
+          '<img src="' + p.img + '" alt="' + esc(p.name) + '">' +
+          '<span class="chip grade">No.' + p.no + '</span>' +
+          '<h3>' + esc(p.name) + '</h3>' +
+          '<p>' + esc(p.desc) + '</p>' +
+        '</div>' +
+        chainHTML +
+        '<div class="poke-info">' +
+          '<div class="poke-row">' +
+            '<div class="poke-row-head"><span>✅ 해금 조건</span><b>' + esc(p.cond) + '</b></div>' +
+            '<div class="bar mini" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="해금 진행률"><span style="width:' + pct + '%"></span></div>' +
+            '<span class="poke-sub">' + pr[0] + ' / ' + pr[1] + esc(pr[2]) + ' (' + pct + '%)</span>' +
+          '</div>' +
+          '<div class="poke-row">' +
+            '<div class="poke-row-head"><span>⚡ 대표 기술</span><b>' + esc(p.skill || '-') + ' Lv.' + lv + '</b></div>' +
+            '<div class="poke-stats">' +
+              '<span class="poke-stat">배틀 데미지 <b>' + dmg + '</b></span>' +
+              '<span class="poke-stat">' + nextHTML + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        (actions ? '<div class="poke-actions">' + actions + '</div>' : '') +
+        '<div class="modal-actions"><button type="button" class="btn ghost" data-modal="close">닫기</button></div>' +
+      '</div>';
     modalLocked = false;
     openModal(html);
+  }
+  // 도감 카드 탭에서도 같은 상세 모달을 열어요
+  function openDexModal(id) { openPokemonModal(id); }
+
+  // 상세 모달의 ‘⚔️ 이 파트너로 선택’ → 배틀 준비 화면으로 이동
+  function usePartnerFromModal(lineId) {
+    var base = formByStage(lineId, 0);
+    if (!base || !partnerAvailable(base)) {
+      toast('아직 파트너로 선택할 수 없어요');
+      return;
+    }
+    battleSetup.partner = lineId;
+    closeModal();
+    if (quizPhase !== 'play' && quizPhase !== 'result') { quizMode = 'battle'; quizPhase = 'setup'; }
+    switchTab('quiz');
+    var cur = currentForm(lineId);
+    sfxPowerUp();
+    toast('⚔️ ' + cur.name + withJosa(cur.name, '을/를') + ' 파트너로 선택했어요!');
   }
 
   /* ---------------------------------------------------------------- 내 학습 코드 (첫 접속·전환) */
@@ -3540,6 +3661,8 @@
     // 카드 뒤집기 · 외웠어요 (홈 추천 카드의 data-master 는 홈 위임에서 처리)
     document.addEventListener('click', function (e) {
       if (handleGrowthClick(e.target)) return;
+      var usePartnerBtn = e.target.closest ? e.target.closest('[data-use-partner]') : null;
+      if (usePartnerBtn) { usePartnerFromModal(usePartnerBtn.getAttribute('data-use-partner')); return; }
       var front = e.target.closest ? e.target.closest('.flip-front') : null;
       if (front) {
         var card = front.closest('.flip-card');
