@@ -1206,7 +1206,7 @@
     var tm = document.getElementById('homeSyncTime');
     if (t) t.textContent = info.label;
     if (tm) {
-      var txt = meta.lastSync ? '마지막 동기화: ' + fmtTime(meta.lastSync) + ' · 프로필 ' + (state.profileCode || '코드 입력 전') : '아직 클라우드와 동기화하지 않았어요 · ' + (state.profileCode ? '프로필 ' + state.profileCode : '학습 코드 입력 전');
+      var txt = meta.lastSync ? '마지막 동기화: ' + fmtTime(meta.lastSync) + ' · 아이디 ' + (state.profileCode || '만들기 전') : '아직 클라우드와 동기화하지 않았어요 · ' + (state.profileCode ? '아이디 ' + state.profileCode : '아이디 만들기 전');
       if (syncState.status !== 'online' && syncState.message && !syncState.busy) txt += ' · ' + syncState.message;
       tm.textContent = txt;
     }
@@ -3376,16 +3376,16 @@
     var html = '' +
       '<div class="onboard-hero">' +
         '<img class="onboard-mascot" src="img/25.png" alt="">' +
-        '<h2>👋 안녕! 내 학습 코드를 알려 줘!</h2>' +
-        '<p>나만의 코드를 입력하면 진도·오답·포켓몬 도감이 따로 저장돼요! 한 번 입력하면 이 기기에서 기억해요.</p>' +
+        '<h2>👋 나만의 아이디(ID) 만들기</h2>' +
+        '<p>처음이라면 <b>원하는 아이디를 새로 만들어 주세요!</b><br>진도·오답·도감이 따로 저장돼요. 다른 기기에서 이어 할 때는 <b>같은 아이디</b>를 입력하면 돼요.</p>' +
       '</div>' +
-      '<input id="onboardInput" type="text" placeholder="예: minsu2027" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="내 학습 코드">' +
+      '<input id="onboardInput" type="text" placeholder="영어+숫자로 자유롭게 (예: pikachu7, tom123)" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="내 아이디(ID)">' +
       '<div class="setup-block grade-block"><p class="setup-title">내 학년</p>' +
         '<div class="filter-row grade-opts" id="onboardGradeRow" role="group" aria-label="내 학년 선택">' + gradeOptButtons(pendingGrade) + '</div>' +
-        '<p class="onboard-hint">내 학년을 고르면 <b>복습(이전 학년) + 내 학년</b> 어휘가 먼저 보여요. 나중에 코드 배지에서 바꿀 수 있어요.</p>' +
+        '<p class="onboard-hint">내 학년을 고르면 <b>복습(이전 학년) + 내 학년</b> 어휘가 먼저 보여요. 나중에 아이디 배지에서 바꿀 수 있어요.</p>' +
       '</div>' +
       '<p class="onboard-err" id="onboardErr" role="alert" hidden></p>' +
-      '<p class="onboard-hint">영어 소문자·숫자·-·_ 또는 한글 2~20자 · 실명·전화번호·주소는 넣지 마세요.</p>' +
+      '<p class="onboard-hint">영어+숫자 2~20자 추천 (예: tom123) · 실명·전화번호·주소는 넣지 마세요.</p>' +
       '<div class="modal-actions"><button type="button" class="btn primary big" id="onboardStartBtn">🚀 시작하기</button></div>';
     openModal(html);
     setTimeout(function () {
@@ -3401,8 +3401,8 @@
     var inp = document.getElementById('onboardInput');
     if (!inp) return;
     var code = normalizeProfileCode(inp.value);
-    if (!code) { showOnboardError('학습 코드를 입력해 주세요!'); inp.focus(); return; }
-    if (!isValidProfileCode(code)) { showOnboardError('영어 소문자·숫자·-·_ 또는 한글 2~20자로 써 주세요!'); inp.focus(); return; }
+    if (!code) { showOnboardError('사용할 아이디를 입력해 주세요! (예: pikachu7)'); inp.focus(); return; }
+    if (!isValidProfileCode(code)) { showOnboardError('영어·숫자(또는 -·_·한글) 2~20자로 만들어 주세요!'); inp.focus(); return; }
     modalLocked = false;
     closeModal();
     profile = code;
@@ -3435,10 +3435,10 @@
     modalLocked = false;
     pendingGrade = myGrade();
     var html = '' +
-      '<h2>👤 내 학습 코드</h2>' +
-      '<p>같은 코드를 쓰는 기기끼리 학습 진도를 클라우드로 함께 이어요. 코드마다 진도·오답·도감이 따로 저장돼요.</p>' +
-      '<input id="profileInput" type="text" value="' + esc(state.profileCode) + '" maxlength="20" placeholder="예: minsu2027" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="학습 코드">' +
-      '<p>영어 소문자·숫자·-·_ 또는 한글 2~20자만 쓸 수 있어요. 실명·전화번호·주소 같은 개인정보는 넣지 마세요.</p>' +
+      '<h2>👤 내 아이디(ID)</h2>' +
+      '<p>같은 아이디를 쓰는 기기끼리 학습 진도를 클라우드로 함께 이어요. 아이디마다 진도·오답·도감이 따로 저장돼요.</p>' +
+      '<input id="profileInput" type="text" value="' + esc(state.profileCode) + '" maxlength="20" placeholder="예: pikachu7, tom123" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="내 아이디">' +
+      '<p>영어+숫자 2~20자 추천 (실명·전화번호·주소 같은 개인정보는 넣지 마세요).</p>' +
       '<div class="setup-block grade-block"><p class="setup-title">내 학년</p>' +
         '<div class="filter-row grade-opts" id="profileGradeRow" role="group" aria-label="내 학년 선택">' + gradeOptButtons(pendingGrade) + '</div>' +
         '<p class="onboard-hint">내 학년에 맞춰 기본 필터가 바뀌어요 (4학년 → 3·4학년 / 5학년 → 4·5학년 / 6학년 → 5·6학년 / 3학년 → 3학년).</p>' +
@@ -3493,7 +3493,7 @@
     saveLocal();
     renderHeader();
     renderActiveView();
-    toast('학습 코드를 "' + code + '"·' + chosenGrade + '학년으로 바꿨어요');
+    toast('아이디를 "' + code + '"·' + chosenGrade + '학년으로 바꿨어요');
     fullSync({ silent: true });
   }
 
