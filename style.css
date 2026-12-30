@@ -1951,3 +1951,155 @@ body.in-battle .battle-arena {
 .modal .grade-block .setup-title { margin: 0; font-size: 0.85rem; font-weight: 800; color: var(--ink-soft); }
 .modal .grade-opts .fchip { min-width: 68px; padding: 0 14px; }
 .grade-preview-hint { margin: 6px 0 0; }
+
+/* ==========================================================================
+   ✨ 제출 버튼(2단계 선택) · 진화·기술 강화 · 도감 20종 확장 (2026-12-30)
+   ========================================================================== */
+
+/* ---------- 2단계 선택(파란 강조) + 제출 버튼 ---------- */
+.opt.selected {
+  border-color: var(--sky);
+  background: var(--sky-soft);
+  box-shadow: 0 0 0 3px var(--sky-soft);
+}
+.opt.selected .opt-no { background: var(--sky-deep); color: #fff; }
+.opt.selected:hover:not(:disabled) { border-color: var(--sky-deep); background: var(--sky-soft); }
+
+.submit-btn { margin-top: 2px; letter-spacing: 0.01em; }
+
+/* ---------- 배틀 기술 연출 줄 ---------- */
+.skill-line {
+  margin: 2px 2px 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--yellow-soft);
+  color: #7A5600;
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-align: center;
+  animation: fadeUp 0.25s ease both;
+}
+@media (prefers-color-scheme: dark) { .skill-line { color: var(--yellow); } }
+
+/* ---------- 배틀 파트너 셀(진화·기술 강화 버튼 포함) ---------- */
+.partner-cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.partner-cell .partner-pick { width: 100%; height: 100%; }
+.partner-pick .partner-name { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.partner-pick .partner-skill { color: var(--sky-deep); font-weight: 800; }
+.partner-evo-btn, .partner-skill-btn {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 4px;
+  font-size: 0.68rem;
+  border-radius: 11px;
+  white-space: nowrap;
+}
+@media (min-width: 760px) {
+  .partner-evo-btn, .partner-skill-btn { font-size: 0.74rem; }
+}
+
+/* ---------- 도감: 진화 버튼·진화 단계 배지·진화 계보 ---------- */
+.dex-cell { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.dex-cell .dex-card { flex: 1; }
+.dex-evo-btn { width: 100%; }
+.dex-stage {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--purple-soft);
+  color: var(--purple);
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+.dex-chain {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0;
+}
+.chain-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+.chain-form img { width: 44px; height: 44px; object-fit: contain; filter: brightness(0) opacity(0.4); }
+.chain-form.unlocked img { filter: none; }
+.chain-form.current { border-color: var(--yellow-deep); background: var(--yellow-soft); color: var(--navy); }
+.chain-arrow { color: var(--ink-faint); font-weight: 800; }
+.evo-modal-btn { width: 100%; }
+
+/* ---------- 홈 '다음 목표' 카드 ---------- */
+.next-goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-top: 14px;
+  background: linear-gradient(135deg, var(--purple-soft), var(--surface) 70%);
+  border-color: color-mix(in srgb, var(--purple) 35%, var(--line));
+}
+.ng-info { display: grid; gap: 2px; flex: 1 1 190px; min-width: 0; }
+.ng-tag { font-size: 0.72rem; font-weight: 800; color: var(--purple); letter-spacing: 0.02em; }
+.ng-title { font-size: 0.98rem; font-weight: 800; color: var(--navy); line-height: 1.3; overflow-wrap: anywhere; }
+.ng-detail { font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); }
+.ng-bar { margin-top: 4px; }
+.next-goal .btn { flex: none; }
+
+/* ---------- 진화 반짝 연출 ---------- */
+.evo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 60%);
+  animation: evoFade 1.5s ease both;
+}
+@media (prefers-color-scheme: dark) {
+  .evo-overlay { background: radial-gradient(circle at 50% 45%, rgba(140, 170, 230, 0.35), rgba(0, 0, 0, 0) 60%); }
+}
+.evo-flash { position: relative; display: grid; place-items: center; animation: evoPop 1.5s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.evo-flash img { width: clamp(120px, 42vw, 200px); height: auto; filter: drop-shadow(0 0 18px rgba(255, 212, 94, 0.95)) drop-shadow(0 10px 16px rgba(29, 43, 74, 0.25)); }
+.evo-spark { position: absolute; font-size: 1.5rem; animation: evoSpark 1.4s ease both; }
+.evo-spark.s1 { top: -14px; left: -22px; }
+.evo-spark.s2 { top: -8px; right: -24px; animation-delay: 0.12s; }
+.evo-spark.s3 { bottom: -10px; left: -14px; animation-delay: 0.22s; }
+.evo-spark.s4 { bottom: -14px; right: -16px; animation-delay: 0.32s; }
+
+@keyframes evoFade { 0% { opacity: 0; } 12% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes evoPop {
+  0% { transform: scale(0.7); opacity: 0; }
+  22% { transform: scale(1.08); opacity: 1; }
+  40% { transform: scale(1); }
+  84% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1.12); opacity: 0; }
+}
+@keyframes evoSpark {
+  0% { transform: scale(0.4) rotate(-20deg); opacity: 0; }
+  30% { transform: scale(1.15) rotate(8deg); opacity: 1; }
+  100% { transform: scale(1.4) translateY(-8px) rotate(18deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .evo-overlay, .evo-flash, .evo-spark, .skill-line { animation: none; }
+}
+
+/* ---------- 모바일 배틀 컴팩트: 제출 버튼·기술 줄 ---------- */
+@media (max-width: 760px) {
+  body.in-battle .submit-btn { min-height: 48px; padding: 0 10px; font-size: 0.95rem; border-radius: 14px; }
+  body.in-battle .skill-line { margin: 1px 2px 2px; padding: 3px 10px; font-size: 12.5px; }
+}
