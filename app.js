@@ -44,12 +44,18 @@
   var FUSION_RECIPE_BY_ID = {};
   FUSION_RECIPES.forEach(function (r) { FUSION_RECIPE_BY_ID[r.id] = r; });
 
+  /* 🎫 배틀 티켓: 하루 기본 3장 리필 · 최대 10장
+     - 기본 퀴즈 · 짝 맞추기 · OX 스피드 1판 완료 시 +1장 (최대 10장)
+     - 배틀 1판 시작 시 1장 소모 (승/패·중도 포기 무관) */
+  var BATTLE_TICKET_DAILY = 3;
+  var BATTLE_TICKET_MAX = 10;
+
   /* 배틀 상대 등급별 HP · 포획 보너스 XP · 합체 에너지 */
   var TIER_INFO = {
-    normal: { key: 'normal', label: '일반', badge: '일반', hp: 100, captureXp: 15, energy: 1 },
-    elite:  { key: 'elite', label: '강적', badge: '강적', hp: 150, captureXp: 25, energy: 2 },
-    legend: { key: 'legend', label: '전설', badge: '전설', hp: 220, captureXp: 40, energy: 3 },
-    boss:   { key: 'boss', label: '보스', badge: '👑 보스', hp: 300, captureXp: 55, energy: 5 }
+    normal: { key: 'normal', label: '일반', badge: '일반', hp: 100, captureXp: 10, energy: 1 },
+    elite:  { key: 'elite', label: '강적', badge: '강적', hp: 150, captureXp: 15, energy: 2 },
+    legend: { key: 'legend', label: '전설', badge: '전설', hp: 220, captureXp: 25, energy: 3 },
+    boss:   { key: 'boss', label: '보스', badge: '👑 보스', hp: 300, captureXp: 35, energy: 5 }
   };
 
   /* 기술 4종: 1번(Lv.1 안정형) · 2번(Lv.2 강타형 +5) · 3번(Lv.3 콤보형 2콤보 이상 +10) · 4번(Lv.4 보스킬러 전설·보스 상대 +14)
@@ -866,7 +872,8 @@
       days: {}, dexSeen: {},
       evolutions: {}, skillLevels: {}, skillGlobalMigrated: false,
       fusionEnergy: 0, fusionSpendLog: {}, fusions: {}, selectedSkills: {}, selectedSkillsAt: {},
-      candyEarned: 0, candyCardMilestones: 0, legacyCandyBonus: 0, candyMigrated: true, candySpendLog: {}
+      candyEarned: 0, candyCardMilestones: 0, legacyCandyBonus: 0, candyMigrated: true, candySpendLog: {},
+      battleTickets: 0, battleTicketDate: '', battleTicketBase: 0, battleTicketEarned: 0, battleTicketSpent: 0
     };
   }
   // 진화 단계(0/1/2) · 기술 레벨 저장 값(0~4 → Lv.1~5) 정리
@@ -1113,6 +1120,16 @@
       d.candyCardMilestones = Math.max(d.candyCardMilestones, Math.floor(mc / 10));
       d.candyMigrated = true;
     }
+    // 🎫 배틀 티켓: 날짜별 일일 원장(base + earned − spent) · 날짜가 바뀌었거나 첫 로드/기존 유저면 최소 3장 리필
+    d.battleTicketDate = sanitizeTicketDate(st.battleTicketDate);
+    d.battleTicketBase = clampTicketCount(st.battleTicketBase);
+    var bte = Number(st.battleTicketEarned);
+    d.battleTicketEarned = isFinite(bte) && bte > 0 ? Math.floor(bte) : 0;
+    var bts = Number(st.battleTicketSpent);
+    d.battleTicketSpent = isFinite(bts) && bts > 0 ? Math.floor(bts) : 0;
+    var btt = Number(st.battleTickets);
+    d.battleTickets = isFinite(btt) && btt > 0 ? clampTicketCount(btt) : 0;
+    ensureBattleTicketDay(d);
     s.stats = d;
     s.evolutions = d.evolutions;
     // 알 수 없는 id 정리
@@ -1382,6 +1399,90 @@
       var v = Math.max(0, Math.floor(Number(incoming[k]) || 0));
       if (v > Math.max(0, Math.floor(Number(target[k]) || 0))) target[k] = v;
     });
+  }
+
+  /* 🎫 배틀 티켓 (일일 리필형 재화)
+     - 날짜별 원장: stats.battleTicketDate / base(그날 시작 잔액) / earned(그날 충전) / spent(그날 소모)
+     - 현재 보유량 = clamp(base + earned − spent, 0, 10) → 같은 날 여러 기기를 합쳐도 소모가 되살아나거나 획득이 사라지지 않음 */
+  function clampTicketCount(n) {
+    n = Math.floor(Number(n) || 0);
+    return Math.max(0, Math.min(BATTLE_TICKET_MAX, n));
+  }
+  function sanitizeTicketDate(v) {
+    return (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : '';
+  }
+  function ticketLedgerBalance(s) {
+    var raw = Math.max(0, Math.floor(Number(s.battleTicketBase) || 0)) +
+      Math.max(0, Math.floor(Number(s.battleTicketEarned) || 0)) -
+      Math.max(0, Math.floor(Number(s.battleTicketSpent) || 0));
+    return clampTicketCount(raw);
+  }
+  // 병합 등으로 원장 합이 0~10을 벗어나면 현재 잔액을 새 기준 잔액으로 정리
+  function settleTicketLedger(s) {
+    var raw = Math.max(0, Math.floor(Number(s.battleTicketBase) || 0)) +
+      Math.max(0, Math.floor(Number(s.battleTicketEarned) || 0)) -
+      Math.max(0, Math.floor(Number(s.battleTicketSpent) || 0));
+    if (raw > BATTLE_TICKET_MAX || raw < 0) {
+      s.battleTicketBase = clampTicketCount(raw);
+      s.battleTicketEarned = 0;
+      s.battleTicketSpent = 0;
+    }
+    s.battleTickets = ticketLedgerBalance(s);
+    return s.battleTickets;
+  }
+  // 날짜가 바뀌면 하루 1회 최소 3장까지 리필 (모아 둔 3장 이상은 깎지 않음·레거시/첫 로드도 3장)
+  function ensureBattleTicketDay(s) {
+    if (!s || typeof s !== 'object') return false;
+    var today = todayStr();
+    s.battleTicketDate = sanitizeTicketDate(s.battleTicketDate);
+    s.battleTicketBase = clampTicketCount(s.battleTicketBase);
+    s.battleTicketEarned = Math.max(0, Math.floor(Number(s.battleTicketEarned) || 0));
+    s.battleTicketSpent = Math.max(0, Math.floor(Number(s.battleTicketSpent) || 0));
+    if (s.battleTicketDate === today) {
+      settleTicketLedger(s);
+      return false;
+    }
+    var prev = s.battleTicketDate ? ticketLedgerBalance(s) : clampTicketCount(s.battleTickets);
+    var base = clampTicketCount(Math.max(prev, BATTLE_TICKET_DAILY));
+    s.battleTicketDate = today;
+    s.battleTicketBase = base;
+    s.battleTicketEarned = 0;
+    s.battleTicketSpent = 0;
+    s.battleTickets = base;
+    return true;
+  }
+  function ensureBattleTickets() {
+    return (state && state.stats) ? ensureBattleTicketDay(state.stats) : false;
+  }
+  function getBattleTickets() {
+    if (!state || !state.stats) return 0;
+    ensureBattleTickets();
+    return settleTicketLedger(state.stats);
+  }
+  // 기본 퀴즈 · 짝 맞추기 · OX 스피드 1판 완료 시 +1장 (최대 10장)
+  function addBattleTicket(n) {
+    if (!state || !state.stats) return { gained: 0, maxed: true, balance: 0 };
+    ensureBattleTickets();
+    var s = state.stats;
+    settleTicketLedger(s);
+    n = Math.max(1, Math.floor(Number(n) || 1));
+    var before = clampTicketCount(s.battleTickets);
+    if (before >= BATTLE_TICKET_MAX) return { gained: 0, maxed: true, balance: before };
+    var add = Math.min(n, BATTLE_TICKET_MAX - before);
+    s.battleTicketEarned = Math.max(0, Math.floor(Number(s.battleTicketEarned) || 0)) + add;
+    settleTicketLedger(s);
+    return { gained: add, maxed: false, balance: s.battleTickets };
+  }
+  // 배틀 1판 시작 시 1장 소모 (승/패 무관, 중도 포기 후 재시작해도 다시 1장)
+  function spendBattleTicket() {
+    if (!state || !state.stats) return false;
+    ensureBattleTickets();
+    var s = state.stats;
+    settleTicketLedger(s);
+    if (clampTicketCount(s.battleTickets) <= 0) return false;
+    s.battleTicketSpent = Math.max(0, Math.floor(Number(s.battleTicketSpent) || 0)) + 1;
+    settleTicketLedger(s);
+    return true;
   }
 
   /* 🍬 이상한 사탕 (소비형 재화) — 누적 획득·보정에서 소모 원장(candySpendLog)을 뺀 것이 보유량 */
@@ -1808,6 +1909,35 @@
       s.myGrade = cg;
       s.myGradeAt = cAt;
     }
+    // 🎫 배틀 티켓: 날짜가 같으면 일일 원장(base/earned/spent) 항목별 max로 합쳐요
+    // → 한쪽 기기에서 쓴 티켓이 되살아나지 않고, 다른 기기에서 충전한 티켓도 사라지지 않아요
+    ensureBattleTicketDay(s);
+    var vDate = sanitizeTicketDate(val.battleTicketDate);
+    if (vDate) {
+      var vBase = clampTicketCount(val.battleTicketBase);
+      var vEarned = Math.max(0, Math.floor(Number(val.battleTicketEarned) || 0));
+      var vSpent = Math.max(0, Math.floor(Number(val.battleTicketSpent) || 0));
+      if (vDate === s.battleTicketDate) {
+        s.battleTicketBase = Math.max(clampTicketCount(s.battleTicketBase), vBase);
+        s.battleTicketEarned = Math.max(Math.max(0, Math.floor(Number(s.battleTicketEarned) || 0)), vEarned);
+        s.battleTicketSpent = Math.max(Math.max(0, Math.floor(Number(s.battleTicketSpent) || 0)), vSpent);
+        settleTicketLedger(s);
+      } else if (vDate > s.battleTicketDate) {
+        // 클라우드가 더 최신 날짜: 그날 원장을 그대로 받고 오늘 날짜로 리필
+        s.battleTicketDate = vDate;
+        s.battleTicketBase = vBase;
+        s.battleTicketEarned = vEarned;
+        s.battleTicketSpent = vSpent;
+        ensureBattleTicketDay(s);
+      } else {
+        // 클라우드가 이전 날짜: 그날 종료 잔액이 오늘 시작 잔액보다 크면 오늘 시작 잔액을 올려요
+        var cloudPrev = clampTicketCount(Math.max(0, Math.floor(Number(val.battleTicketBase) || 0)) + vEarned - vSpent);
+        if (cloudPrev > s.battleTicketBase) {
+          s.battleTicketBase = cloudPrev;
+          settleTicketLedger(s);
+        }
+      }
+    }
   }
   function pushKeys(keys) {
     var nowIso = new Date().toISOString();
@@ -2139,6 +2269,7 @@
           '<span class="pill xp">⭐ XP <b>' + state.stats.xp + '</b></span>' +
           '<span class="pill candy-pill" title="이상한 사탕 · 진화와 기술 강화에 써요" aria-label="이상한 사탕 ' + getCandyBalance() + '개">🍬 <b>' + getCandyBalance() + '</b></span>' +
           '<span class="pill energy-pill" title="합체 에너지 · 합체와 폼체인지에 써요" aria-label="합체 에너지 ' + getEnergyBalance() + '">⚡ <b>' + getEnergyBalance() + '</b></span>' +
+          '<span class="pill ticket-pill' + (getBattleTickets() <= 0 ? ' empty' : '') + '" title="배틀 티켓 · 배틀 1판 시작에 1장, 매일 3장까지 충전·최대 10장" aria-label="배틀 티켓 ' + getBattleTickets() + '장 (최대 ' + BATTLE_TICKET_MAX + '장)">🎫 <b>' + getBattleTickets() + '/' + BATTLE_TICKET_MAX + '</b></span>' +
           '<span class="pill streak">🔥 연속 학습 <b>' + streak + '일</b></span>' +
           '<span class="pill wrong-pill">📕 오답 노트 <b>' + wrongActive + '개</b></span>' +
           '<span class="pill">⭐ 도감 <b>' + unlocked + '/' + POKEMON.length + '</b></span>' +
@@ -2619,6 +2750,9 @@
       var w = WORDS_BY_ID[id];
       return '<li><b>' + esc(w.word) + '</b> <span>· ' + esc(w.meaning) + '</span></li>';
     }).join('');
+    var ticketBadge = quiz.ticketGained
+      ? '<div class="ticket-earn-badge">🎫 배틀 티켓 +' + quiz.ticketGained + '</div>'
+      : (quiz.ticketMaxed ? '<div class="ticket-earn-badge maxed">🎫 배틀 티켓 이미 최대 ' + BATTLE_TICKET_MAX + '장이에요</div>' : '');
 
     el.innerHTML = '' +
       '<div class="result-card">' +
@@ -2633,6 +2767,7 @@
           (quiz.energyGain ? '<div class="result-stat energy-stat"><b>+' + quiz.energyGain + ' ⚡</b><span>합체 에너지</span></div>' : '') +
           (quiz.graduatedThisQuiz ? '<div class="result-stat"><b>' + quiz.graduatedThisQuiz + '개</b><span>오답 노트 졸업</span></div>' : '') +
         '</div>' +
+        ticketBadge +
         (wrongList ? '<div class="result-wrong"><h3>📕 오답 노트에 담긴 단어</h3><ul>' + wrongList + '</ul></div>' : '') +
         '<div class="result-actions">' +
           '<button type="button" class="btn yellow" data-qact="retry">🔁 한 번 더!</button>' +
@@ -2743,9 +2878,12 @@
       sfxVictory();
       confettiBurst();
     }
-    // 기본 퀴즈 완료: ⚡ 에너지 +1 · 만점 +2 / 🍬 사탕 +1 · 만점 +3
+    // 기본 퀴즈 완료: ⚡ 에너지 +1 · 만점 +2 / 🍬 사탕 +1 · 만점 +3 / 🎫 배틀 티켓 +1 (최대 10장)
     quiz.energyGain = addFusionEnergy(perfect ? 2 : 1);
     quiz.candyGain = addCandy(perfect ? 3 : 1);
+    var qTicket = addBattleTicket(1);
+    quiz.ticketGained = qTicket.gained;
+    quiz.ticketMaxed = qTicket.maxed;
     quizPhase = 'result';
     commitChange();
   }
@@ -2772,6 +2910,7 @@
   }
 
   function modeCardsHTML(active) {
+    var tkt = getBattleTickets();
     return '<div class="mode-cards" role="group" aria-label="게임 모드 선택">' +
       QUIZ_MODES.map(function (m) {
         var on = m.id === active;
@@ -2781,6 +2920,7 @@
           '<span class="mode-ico" aria-hidden="true">' + m.ico + '</span>' +
           '<span class="mode-name">' + m.name + '</span>' +
           '<span class="mode-desc">' + m.desc + '</span>' +
+          (m.id === 'battle' ? '<span class="mode-ticket' + (tkt <= 0 ? ' empty' : '') + '" aria-label="배틀 티켓 ' + tkt + '장 / 최대 ' + BATTLE_TICKET_MAX + '장">🎫 ' + tkt + '/' + BATTLE_TICKET_MAX + '</span>' : '') +
           (rec ? '<span class="mode-rec">' + rec + '</span>' : '') +
         '</button>';
       }).join('') +
@@ -2917,6 +3057,22 @@
     var curMoveName = selectedMove(cur.line).name;
     var curReady = canEvolveForm(cur) || canSkillUp(cur.line);
     var anyReady = partners.some(function (p) { return canEvolveForm(p) || canSkillUp(p.line); });
+    var tkt = getBattleTickets();
+    // 🎫 배틀 티켓: 현재 보유량/상한과 0장일 때 다른 모드로 바로 가는 버튼
+    var ticketBarHTML = '<div class="battle-ticket-bar' + (tkt <= 0 ? ' empty' : '') + '" id="battleTicketBar">' +
+      '<div class="btb-head">' +
+        '<span class="btb-pill" aria-label="배틀 티켓 ' + tkt + '장 / 최대 ' + BATTLE_TICKET_MAX + '장">🎫 배틀 티켓 <b>' + tkt + '/' + BATTLE_TICKET_MAX + '</b></span>' +
+        '<span class="btb-note">' + (tkt > 0 ? '배틀 1판 시작에 1장을 써요' : '티켓이 없어요!') + '</span>' +
+      '</div>' +
+      (tkt <= 0
+        ? '<p class="btb-msg">🎫 배틀 티켓이 없어요! 기본 퀴즈·짝 맞추기·OX를 한 판 하면 티켓 +1장이 충전돼요.</p>' +
+          '<div class="ticket-shortcuts" role="group" aria-label="티켓 충전하러 가기">' +
+            '<button type="button" class="btn sky small" data-gmode="basic">📝 기본 퀴즈</button>' +
+            '<button type="button" class="btn sky small" data-gmode="match">🃏 짝 맞추기</button>' +
+            '<button type="button" class="btn sky small" data-gmode="ox">⭕❌ OX 스피드</button>' +
+          '</div>'
+        : '<p class="btb-msg">기본 퀴즈·짝 맞추기·OX 1판을 끝내면 +1장 충전 (매일 ' + BATTLE_TICKET_DAILY + '장까지 자동 리필)</p>') +
+    '</div>';
     var summaryHTML = '' +
       '<div class="partner-summary' + (curReady ? ' ready' : '') + '">' +
         '<span class="ps-text">내 파트너: <b>' + esc(cur.name) + '</b> · <span class="ps-skill">' + esc(curMoveName) + ' Lv.' + curLv + '</span></span>' +
@@ -2926,6 +3082,7 @@
     el.innerHTML = '' +
       quizHubHead() +
       '<div class="sec-head sub-head"><div><h3 class="sec-title sub">⚔️ 배틀 준비</h3><p class="sec-sub">파트너를 고르고 야생 포켓몬에게 도전해요! 카드를 한 번 더 누르면 성장·진화를 볼 수 있어요.</p></div></div>' +
+      ticketBarHTML +
       '<div class="quiz-setup">' +
         '<div class="panel">' +
           '<div class="setup-block"><p class="setup-title">학년</p><div class="filter-row">' + setupChipsHTML('bsetup', 'grade', gradeChipItems(), battleSetup) + '</div>' + gradePreviewHintHTML() + '</div>' +
@@ -2980,9 +3137,31 @@
     return buildBattleQuestion(WORDS_BY_ID[id]);
   }
 
+  function openBattleTicketModal() {
+    modalLocked = false;
+    var html = '' +
+      '<div class="ticket-modal">' +
+        '<div class="ticket-modal-emoji" aria-hidden="true">🎫</div>' +
+        '<h2>🎫 배틀 티켓이 없어요!</h2>' +
+        '<p>기본 퀴즈·짝 맞추기·OX를 한 판 하면 티켓 +1장이 충전돼요.</p>' +
+        '<p class="ticket-modal-sub">배틀 티켓은 매일 ' + BATTLE_TICKET_DAILY + '장까지 새로 충전되고, 최대 ' + BATTLE_TICKET_MAX + '장까지 모을 수 있어요. 지금 ' + getBattleTickets() + '/' + BATTLE_TICKET_MAX + '장</p>' +
+        '<div class="ticket-shortcuts" role="group" aria-label="티켓 충전하러 가기">' +
+          '<button type="button" class="btn primary" data-ticket-go="basic">📝 기본 퀴즈</button>' +
+          '<button type="button" class="btn yellow" data-ticket-go="match">🃏 짝 맞추기</button>' +
+          '<button type="button" class="btn sky" data-ticket-go="ox">⭕❌ OX 스피드</button>' +
+        '</div>' +
+        '<div class="modal-actions"><button type="button" class="btn ghost" data-modal="close">닫기</button></div>' +
+      '</div>';
+    openModal(html);
+  }
+
   function startBattle() {
     var pool = battlePool();
     if (!pool.length) { toast('이 조건에는 단어가 없어요'); return; }
+    // 티켓이 0장이면 배틀 시작을 막고 충전 안내(기본 퀴즈·짝 맞추기·OX 바로가기)를 보여 줘요
+    if (getBattleTickets() <= 0) { openBattleTicketModal(); return; }
+    // 배틀 1판 시작 시 🎫 1장 소모 (승/패 무관 · 중도 포기 후 재시작해도 다시 1장 · 재렌더로는 중복 차감 없음)
+    spendBattleTicket();
     var partner = battlePartner();
     var wild = pickWildOpponent(partner);
     var maxHp = wildHpOf(wild);
@@ -2997,6 +3176,8 @@
     };
     battle.q = nextBattleQuestion();
     quizPhase = 'play';
+    saveLocal();
+    scheduleSyncUp();
     sfxEncounter();
     renderQuiz();
     scrollTop();
@@ -3037,7 +3218,7 @@
       q.dmg = q.crit ? Math.round(flat * 1.5) : flat;
       q.baseDmg = baseDmg;
       battle.hp = Math.max(0, battle.hp - q.dmg);
-      var gain = q.crit ? 8 : 5; // 정답 +5 XP · 3콤보 크리티컬 +8 XP
+      var gain = q.crit ? 5 : 2; // 정답 +2 XP · 3콤보 크리티컬 +5 XP
       var wr = state.wrong[w.id];
       if (wr && (!wr.grad || Number(wr.grad) < Number(wr.last || 0))) {
         wr.grad = now;
@@ -3297,11 +3478,14 @@
       (b.graduatedCount ? '<div class="result-stat"><b>' + b.graduatedCount + '개</b><span>오답 노트 졸업</span></div>' : '') +
     '</div>';
     var recordBadge = b.newComboRecord ? '<div class="record-badge">🏅 신기록! 최고 콤보 ' + b.maxCombo + '콤보!</div>' : '';
+    var tktNow = getBattleTickets();
+    var ticketNote = '<div class="battle-ticket-note' + (tktNow <= 0 ? ' empty' : '') + '">🎫 남은 배틀 티켓 <b>' + tktNow + '/' + BATTLE_TICKET_MAX + '</b>' + (tktNow <= 0 ? ' · 기본 퀴즈·짝 맞추기·OX 한 판으로 +1장 충전!' : '') + '</div>';
 
     el.innerHTML = '<div class="result-card battle-result">' +
       hero +
       recordBadge +
       statsHTML +
+      ticketNote +
       (wrongList ? '<div class="result-wrong"><h3>📕 오답 노트에 담긴 단어</h3><ul>' + wrongList + '</ul></div>' : '') +
       '<div class="result-actions">' +
         '<button type="button" class="btn yellow" data-qact="retry">🔁 ' + (b.win ? '다시 배틀!' : '다시 도전!') + '</button>' +
@@ -3568,9 +3752,12 @@
       mg.newRecord = true;
       state.stats.matchBestSec = mg.elapsedDisplay;
     }
-    // 짝 맞추기 클리어: ⚡ 합체 에너지 +1 · 🍬 이상한 사탕 +1
+    // 짝 맞추기 클리어: ⚡ 합체 에너지 +1 · 🍬 이상한 사탕 +1 / 🎫 배틀 티켓 +1 (최대 10장)
     mg.energyGain = addFusionEnergy(1);
     mg.candyGain = addCandy(1);
+    var mTicket = addBattleTicket(1);
+    mg.ticketGained = mTicket.gained;
+    mg.ticketMaxed = mTicket.maxed;
     quizPhase = 'result';
     commitChange();
     scrollTop();
@@ -3587,6 +3774,9 @@
     var el = document.getElementById('view-quiz');
     if (!el || !matchGame) return;
     var mg = matchGame;
+    var ticketBadge = mg.ticketGained
+      ? '<div class="ticket-earn-badge">🎫 배틀 티켓 +' + mg.ticketGained + '</div>'
+      : (mg.ticketMaxed ? '<div class="ticket-earn-badge maxed">🎫 배틀 티켓 이미 최대 ' + BATTLE_TICKET_MAX + '장이에요</div>' : '');
     el.innerHTML = '<div class="result-card">' +
       '<div class="result-emoji">🃏</div>' +
       '<h2 class="result-score">짝을 모두 맞췄어요!</h2>' +
@@ -3600,6 +3790,7 @@
         (mg.energyGain ? '<div class="result-stat energy-stat"><b>+' + mg.energyGain + ' ⚡</b><span>합체 에너지</span></div>' : '') +
         '<div class="result-stat"><b>' + mg.wrongAttempts + '번</b><span>틀린 횟수</span></div>' +
       '</div>' +
+      ticketBadge +
       '<div class="result-actions">' +
         '<button type="button" class="btn yellow" data-qact="retry">🔁 한 판 더!</button>' +
         '<button type="button" class="btn ghost" data-qact="setup">⚙️ 조건 바꾸기</button>' +
@@ -3900,10 +4091,13 @@
       state.stats.oxBestScore = g.correctCount;
     }
     g.accuracy = g.answeredCount ? Math.round((g.correctCount * 100) / g.answeredCount) : 0;
-    // OX 완료: 5문제 이상 정답 ⚡+1 · 15문제 이상 정답 ⚡+2 / 🍬 사탕도 같은 값
+    // OX 완료: 5문제 이상 정답 ⚡+1 · 15문제 이상 정답 ⚡+2 / 🍬 사탕도 같은 값 / 🎫 배틀 티켓 +1 (최대 10장)
     var oxEnergy = g.correctCount >= 15 ? 2 : (g.correctCount >= 5 ? 1 : 0);
     g.energyGain = oxEnergy ? addFusionEnergy(oxEnergy) : 0;
     g.candyGain = oxEnergy ? addCandy(oxEnergy) : 0;
+    var oTicket = addBattleTicket(1);
+    g.ticketGained = oTicket.gained;
+    g.ticketMaxed = oTicket.maxed;
     commitChange();
     scrollTop();
     if (g.newRecord) {
@@ -3934,6 +4128,9 @@
       return '<li><b>' + esc(w.word) + '</b> <span>· ' + esc(w.meaning) + '</span></li>';
     }).join('');
     var totalQ = g.mode === 'time' ? g.answeredCount : g.limit;
+    var ticketBadge = g.ticketGained
+      ? '<div class="ticket-earn-badge">🎫 배틀 티켓 +' + g.ticketGained + '</div>'
+      : (g.ticketMaxed ? '<div class="ticket-earn-badge maxed">🎫 배틀 티켓 이미 최대 ' + BATTLE_TICKET_MAX + '장이에요</div>' : '');
     el.innerHTML = '<div class="result-card">' +
       '<div class="result-emoji">' + emoji + '</div>' +
       '<h2 class="result-score">' + title + '</h2>' +
@@ -3948,6 +4145,7 @@
         (g.energyGain ? '<div class="result-stat energy-stat"><b>+' + g.energyGain + ' ⚡</b><span>합체 에너지</span></div>' : '') +
         (g.graduated ? '<div class="result-stat"><b>' + g.graduated + '개</b><span>오답 노트 졸업</span></div>' : '') +
       '</div>' +
+      ticketBadge +
       (wrongList ? '<div class="result-wrong"><h3>📕 오답 노트에 담긴 단어</h3><ul>' + wrongList + '</ul></div>' : '') +
       '<div class="result-actions">' +
         (g.wrongIds.length ? '<button type="button" class="btn primary" data-qact="review">📕 오답 복습</button>' : '') +
@@ -4551,6 +4749,20 @@
 
     // 카드 뒤집기 · 외웠어요 (홈 추천 카드의 data-master 는 홈 위임에서 처리)
     document.addEventListener('click', function (e) {
+      var ticketGo = e.target.closest ? e.target.closest('[data-ticket-go]') : null;
+      if (ticketGo) {
+        var gm = ticketGo.getAttribute('data-ticket-go');
+        modalLocked = false;
+        closeModal();
+        clearMatchTimer();
+        if (oxTimerId) { clearInterval(oxTimerId); oxTimerId = null; }
+        resetGames();
+        quizMode = gm;
+        quizPhase = 'setup';
+        sfxFlip();
+        switchTab('quiz');
+        return;
+      }
       if (handleGrowthClick(e.target)) return;
       var usePartnerBtn = e.target.closest ? e.target.closest('[data-use-partner]') : null;
       if (usePartnerBtn) { usePartnerFromModal(usePartnerBtn.getAttribute('data-use-partner')); return; }

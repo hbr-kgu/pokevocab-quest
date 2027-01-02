@@ -2458,3 +2458,77 @@ body.in-battle .battle-arena {
   .dex-energy-bar .energy-badge b { font-size: 0.95rem; }
   .poke-actions .btn { font-size: 0.86rem; padding-left: 10px; padding-right: 10px; }
 }
+
+/* ==========================================================================
+   🎫 배틀 티켓 (2027-01-02)
+   - 하루 3장 리필 · 최대 10장 · 기본 퀴즈/짝 맞추기/OX 완료 +1 · 배틀 시작 -1
+   ========================================================================== */
+.pill.ticket-pill {
+  background: linear-gradient(135deg, #E4F3FF, var(--sky-soft));
+  border-color: transparent;
+  color: #0F5E9E;
+  white-space: nowrap;
+}
+@media (prefers-color-scheme: dark) { .pill.ticket-pill { color: #9BD4FF; } }
+.pill.ticket-pill.empty { background: var(--surface-3); color: var(--ink-soft); }
+.pill.ticket-pill.empty b { color: var(--ink-soft); }
+
+.mode-ticket {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #0F5E9E;
+  white-space: nowrap;
+}
+.mode-ticket.empty { color: var(--ink-soft); }
+.mode-ticket + .mode-rec { margin-top: 0; }
+@media (prefers-color-scheme: dark) { .mode-ticket { color: #9BD4FF; } }
+
+.battle-ticket-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #E4F3FF, var(--surface));
+  border: 1.5px solid var(--line);
+}
+.battle-ticket-bar.empty { background: linear-gradient(135deg, var(--coral-soft), var(--surface)); }
+.btb-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.btb-pill { font-size: 0.86rem; font-weight: 800; color: #0F5E9E; white-space: nowrap; }
+.btb-pill b { font-family: var(--font-display); font-weight: 400; font-size: 1.08rem; color: var(--navy); }
+.btb-note { font-size: 0.74rem; font-weight: 700; color: var(--ink-soft); }
+.btb-msg { margin: 0; font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); line-height: 1.4; }
+.battle-ticket-bar.empty .btb-msg { color: #9E3B33; font-weight: 800; }
+@media (prefers-color-scheme: dark) { .battle-ticket-bar.empty .btb-msg { color: #FFC4BE; } }
+
+.ticket-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; }
+.ticket-shortcuts .btn { flex: 1 1 96px; min-width: 0; padding: 0 8px; font-size: 0.8rem; white-space: nowrap; }
+@media (max-width: 360px) {
+  .ticket-shortcuts .btn { flex: 1 1 100%; }
+}
+
+.ticket-earn-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #E4F3FF, var(--sky-soft));
+  border: 1.5px solid transparent;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #0F5E9E;
+}
+.ticket-earn-badge.maxed { background: var(--surface-3); color: var(--ink-soft); }
+.battle-ticket-note { font-size: 0.8rem; font-weight: 800; color: #0F5E9E; }
+.battle-ticket-note.empty { color: #9E3B33; }
+
+.ticket-modal { text-align: center; }
+.ticket-modal-emoji { font-size: 2.2rem; line-height: 1; margin-bottom: -4px; }
+.ticket-modal p { margin: 0; }
+.ticket-modal-sub { font-size: 0.8rem !important; }
+.ticket-modal .ticket-shortcuts { display: grid; gap: 8px; margin-top: 4px; }
+.ticket-modal .ticket-shortcuts .btn { width: 100%; min-height: 46px; }
