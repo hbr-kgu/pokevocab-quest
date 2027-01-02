@@ -24,16 +24,46 @@
   var SYNC_KEYS = ['mastered', 'wrong', 'stats'];
   var SUBJECT_CLASS = { '국어': 'kor', '사회': 'soc', '과학': 'sci' };
 
-  /* 포켓몬 도감: img/ 폴더의 공식 포켓몬 PNG 26종만 사용
+  /* 포켓몬 도감: img/ 폴더의 공식 포켓몬 PNG 42종만 사용 (기존 26종 + 신규 16종)
      - line: 진화 계보의 기본 id, stage: 0=기본 / 1=1차 진화 / 2=최종 진화
      - evoNext/evoAt: 누적 XP가 evoAt 이상이면 ✨ 진화하기! 버튼이 나타나요
-     - skill: 배틀 파트너 대표 기술명 (기술 레벨 Lv.1~5는 누적 XP로 강화)
-     - 기본 해금은 피카츄(025) 단 1마리! 나머지는 어휘 활동·누적 XP로 하나씩 열려요.
+     - skill: 배틀 파트너 대표 기술명(moves[0]) — 기술 레벨 Lv.1~5는 누적 XP로 강화
+     - moves: 선택 가능한 기술 4개 (1번 안정형 · 2번 강타형 · 3번 콤보형 · 4번 보스킬러)
+     - tier: normal(일반) / elite(강적) / legend(전설) / boss(보스) — HP·포획 보너스·합체 에너지가 달라요
+     - hp: 야생 배틀 체력, recipeId: 합체·폼체인지 결과(완료 플래그는 stats.fusions)
+     - 기본 해금은 피카츄(025) 단 1마리! 나머지는 어휘 활동·누적 XP·합체로 하나씩 열려요.
      - legend: true → 진화 없는 전설·환상 포켓몬 (상세 모달에 전설 안내 표시) */
+  /* 합체·폼체인지 레시피 4종 — fusionEnergy는 누적 총량(줄지 않음), 완료 여부는 stats.fusions */
+  var FUSION_RECIPES = [
+    { id: 'zacian-crowned', kind: 'form', energy: 20, req: ['zacian'], button: '👑 폼체인지!', title: '자시안 → 검왕 자시안' },
+    { id: 'zamazenta-crowned', kind: 'form', energy: 20, req: ['zamazenta'], button: '👑 폼체인지!', title: '자마젠타 → 방패왕 자마젠타' },
+    { id: 'kyurem-white', kind: 'fusion', energy: 30, req: ['kyurem', 'reshiram'], button: '⚡ 합체하기!', title: '큐레무 + 레시라무 → 화이트큐레무' },
+    { id: 'kyurem-black', kind: 'fusion', energy: 30, req: ['kyurem', 'zekrom'], button: '⚡ 합체하기!', title: '큐레무 + 제크로무 → 블랙큐레무' }
+  ];
+  var FUSION_RECIPE_BY_ID = {};
+  FUSION_RECIPES.forEach(function (r) { FUSION_RECIPE_BY_ID[r.id] = r; });
+
+  /* 배틀 상대 등급별 HP · 포획 보너스 XP · 합체 에너지 */
+  var TIER_INFO = {
+    normal: { key: 'normal', label: '일반', badge: '일반', hp: 100, captureXp: 25, energy: 1 },
+    elite:  { key: 'elite', label: '강적', badge: '강적', hp: 150, captureXp: 40, energy: 2 },
+    legend: { key: 'legend', label: '전설', badge: '전설', hp: 220, captureXp: 60, energy: 3 },
+    boss:   { key: 'boss', label: '보스', badge: '👑 보스', hp: 300, captureXp: 80, energy: 5 }
+  };
+
+  /* 기술 4종: 1번(Lv.1 안정형) · 2번(Lv.2 강타형 +5) · 3번(Lv.3 콤보형 2콤보 이상 +10) · 4번(Lv.4 보스킬러 전설·보스 상대 +14) */
+  var MOVE_KINDS = [
+    { kind: 'stable', label: '안정형', badge: '기본', effect: '기본 데미지', reqLv: 1, reqXp: 0 },
+    { kind: 'power', label: '강타형', badge: '강타 +5', effect: '기본 데미지 +5', reqLv: 2, reqXp: 300 },
+    { kind: 'combo', label: '콤보형', badge: '2콤보 +10', effect: '2콤보 이상일 때 +10', reqLv: 3, reqXp: 800 },
+    { kind: 'boss', label: '보스킬러', badge: '보스 +14', effect: '전설·보스 상대 +14', reqLv: 4, reqXp: 1600 }
+  ];
+
   var POKEMON = [
     {
       id: 'pikachu', no: '025', img: 'img/25.png', name: '피카츄',
       line: 'pikachu', stage: 0, evoNext: null, evoAt: 0, skill: '10만볼트',
+      tier: 'normal', hp: 100, moves: ['10만볼트', '번개펀치', '볼트태클', '천둥의심판'],
       cond: '기본 해금', target: 1, unit: '',
       desc: '어휘 여행을 함께 시작하는 첫 번째 파트너! 번개처럼 빠르게 어휘를 맞혀요.',
       progress: function () { return [1, 1, '']; }
@@ -41,6 +71,7 @@
     {
       id: 'bulbasaur', no: '001', img: 'img/1.png', name: '이상해씨',
       line: 'bulbasaur', stage: 0, evoNext: null, evoAt: 0, skill: '덩굴채찍',
+      tier: 'normal', hp: 100, moves: ['덩굴채찍', '씨뿌리기', '리프스톰', '숲의심판'],
       cond: '카드 30개 외우기', target: 30, unit: '개',
       desc: '씨앗에서 싹이 트듯, 카드를 30개 외우면 어휘 공부의 첫걸음을 뗀 친구에게 찾아와요.',
       progress: function () { return [masteredCount(), 30, '개']; }
@@ -48,6 +79,7 @@
     {
       id: 'squirtle', no: '007', img: 'img/7.png', name: '꼬부기',
       line: 'squirtle', stage: 0, evoNext: null, evoAt: 0, skill: '물대포',
+      tier: 'normal', hp: 100, moves: ['물대포', '거품광선', '하이드로펌프', '파도의심판'],
       cond: '퀴즈 5번 끝까지 풀기', target: 5, unit: '번',
       desc: '퀴즈를 5번 끝까지 해내면 물결을 타고 등장해요.',
       progress: function () { return [state.stats.quizCount, 5, '번']; }
@@ -55,6 +87,7 @@
     {
       id: 'eevee', no: '133', img: 'img/133.png', name: '이브이',
       line: 'eevee', stage: 0, evoNext: null, evoAt: 0, skill: '전광석화',
+      tier: 'normal', hp: 100, moves: ['전광석화', '물기', '최후의수단', '진화의심판'],
       cond: '연속 출석 5일', target: 5, unit: '일',
       desc: '5일 연속으로 어휘 공부를 하면 여러 모습으로 변신하는 이브이를 만나요.',
       progress: function () { return [calcStreak(), 5, '일']; }
@@ -62,13 +95,15 @@
     {
       id: 'charizard', no: '006', img: 'img/6.png', name: '리자몽',
       line: 'charizard', stage: 0, evoNext: null, evoAt: 0, skill: '화염방사',
-      cond: '퀴즈 만점 5번', target: 5, unit: '번',
-      desc: '퀴즈에서 만점을 5번 받으면 하늘 높이 날아와요.',
-      progress: function () { return [state.stats.perfectCount, 5, '번']; }
+      tier: 'elite', hp: 150, moves: ['화염방사', '에어슬래시', '오버히트', '불꽃의심판'],
+      cond: '퀴즈 만점 15번', target: 15, unit: '번',
+      desc: '퀴즈에서 만점을 15번 받으면 하늘 높이 날아와요.',
+      progress: function () { return [state.stats.perfectCount, 15, '번']; }
     },
     {
       id: 'treecko', no: '252', img: 'img/252.png', name: '나무지기',
       line: 'treecko', stage: 0, evoNext: 'grovyle', evoAt: 600, skill: '풀베기',
+      tier: 'normal', hp: 100, moves: ['풀베기', '에너지볼', '덩굴채찍', '숲의심판'],
       cond: 'XP 300 모으기', target: 300, unit: 'XP',
       desc: '호연 지방의 풀 타입 스타팅! 누적 XP 300을 모으면 날렵하게 뛰어나와요.',
       progress: function () { return [Math.min(state.stats.xp, 300), 300, 'XP']; }
@@ -76,6 +111,7 @@
     {
       id: 'grovyle', no: '253', img: 'img/253.png', name: '나무돌이',
       line: 'treecko', stage: 1, evoNext: 'sceptile', evoAt: 1500, skill: '잎날가르기',
+      tier: 'elite', hp: 150, moves: ['잎날가르기', '풀베기', '리프블레이드', '숲의심판'],
       cond: '나무지기 진화 (XP 600)', target: 600, unit: 'XP',
       desc: '나무지기가 진화한 모습! 잎처럼 날카로운 머리로 어휘를 척척 베어 내요.',
       progress: function () {
@@ -86,6 +122,7 @@
     {
       id: 'sceptile', no: '254', img: 'img/254.png', name: '나무킹',
       line: 'treecko', stage: 2, evoNext: null, evoAt: 0, skill: '리프블레이드',
+      tier: 'elite', hp: 150, moves: ['리프블레이드', '리프스톰', '드래곤클로', '숲의심판'],
       cond: '나무돌이 진화 (XP 1,500)', target: 1500, unit: 'XP',
       desc: '나무돌이의 최종 진화! 숲을 지키는 리프블레이드의 달인!',
       progress: function () {
@@ -96,6 +133,7 @@
     {
       id: 'torchic', no: '255', img: 'img/255.png', name: '아차모',
       line: 'torchic', stage: 0, evoNext: 'combusken', evoAt: 650, skill: '불꽃세례',
+      tier: 'normal', hp: 100, moves: ['불꽃세례', '할퀴기', '불대문자', '불꽃의심판'],
       cond: 'XP 350 모으기', target: 350, unit: 'XP',
       desc: '호연 지방의 불꽃 타입 스타팅! 누적 XP 350을 모으면 작은 몸속에 뜨거운 불꽃을 피워 올려요.',
       progress: function () { return [Math.min(state.stats.xp, 350), 350, 'XP']; }
@@ -103,6 +141,7 @@
     {
       id: 'combusken', no: '256', img: 'img/256.png', name: '영치코',
       line: 'torchic', stage: 1, evoNext: 'blaziken', evoAt: 1500, skill: '더블킥',
+      tier: 'elite', hp: 150, moves: ['더블킥', '불꽃세례', '블레이즈킥', '불꽃의심판'],
       cond: '아차모 진화 (XP 650)', target: 650, unit: 'XP',
       desc: '아차모가 진화한 모습! 불꽃과 격투를 함께 다루는 강한 친구!',
       progress: function () {
@@ -113,6 +152,7 @@
     {
       id: 'blaziken', no: '257', img: 'img/257.png', name: '번치코',
       line: 'torchic', stage: 2, evoNext: null, evoAt: 0, skill: '블레이즈킥',
+      tier: 'elite', hp: 150, moves: ['블레이즈킥', '불대문자', '브레이브버드', '불꽃의심판'],
       cond: '영치코 진화 (XP 1,500)', target: 1500, unit: 'XP',
       desc: '영치코의 최종 진화! 블레이즈킥으로 불꽃을 내뿜어요!',
       progress: function () {
@@ -123,6 +163,7 @@
     {
       id: 'mudkip', no: '258', img: 'img/258.png', name: '물짱이',
       line: 'mudkip', stage: 0, evoNext: 'marshtomp', evoAt: 700, skill: '진흙뿌리기',
+      tier: 'normal', hp: 100, moves: ['진흙뿌리기', '물대포', '머드샷', '파도의심판'],
       cond: 'XP 400 모으기', target: 400, unit: 'XP',
       desc: '호연 지방의 물 타입 스타팅! 누적 XP 400을 모으면 머리의 큰 지느러미로 물결을 느껴요.',
       progress: function () { return [Math.min(state.stats.xp, 400), 400, 'XP']; }
@@ -130,6 +171,7 @@
     {
       id: 'marshtomp', no: '259', img: 'img/259.png', name: '늪짱이',
       line: 'mudkip', stage: 1, evoNext: 'swampert', evoAt: 1500, skill: '머드샷',
+      tier: 'elite', hp: 150, moves: ['머드샷', '진흙뿌리기', '탁류', '파도의심판'],
       cond: '물짱이 진화 (XP 700)', target: 700, unit: 'XP',
       desc: '물짱이가 진화한 모습! 흙과 물을 함께 다루는 늪의 친구!',
       progress: function () {
@@ -140,6 +182,7 @@
     {
       id: 'swampert', no: '260', img: 'img/260.png', name: '대짱이',
       line: 'mudkip', stage: 2, evoNext: null, evoAt: 0, skill: '탁류',
+      tier: 'elite', hp: 150, moves: ['탁류', '지진', '머드샷', '파도의심판'],
       cond: '늪짱이 진화 (XP 1,500)', target: 1500, unit: 'XP',
       desc: '늪짱이의 최종 진화! 탁류처럼 밀어붙이는 힘을 가졌어요!',
       progress: function () {
@@ -150,6 +193,7 @@
     {
       id: 'blissey', no: '242', img: 'img/242.png', name: '해피너스',
       line: 'blissey', stage: 0, evoNext: null, evoAt: 0, skill: '알낳기',
+      tier: 'elite', hp: 150, moves: ['알낳기', '매지컬샤인', '하이퍼빔', '회복의심판'],
       cond: 'XP 800 모으기', target: 800, unit: 'XP',
       desc: '따뜻한 마음으로 알을 나눠 주는 회복 포켓몬! 누적 XP 800을 모으면 함께 기운이 솟아나요.',
       progress: function () { return [Math.min(state.stats.xp, 800), 800, 'XP']; }
@@ -157,6 +201,7 @@
     {
       id: 'lucario', no: '448', img: 'img/448.png', name: '루카리오',
       line: 'lucario', stage: 0, evoNext: null, evoAt: 0, skill: '파동탄',
+      tier: 'elite', hp: 150, moves: ['파동탄', '스톤에지', '인파이트', '파동의심판'],
       cond: 'XP 1,200 모으기', target: 1200, unit: 'XP',
       desc: '누적 XP 1,200을 모으면 파동을 느끼고 당당하게 나타나요.',
       progress: function () { return [Math.min(state.stats.xp, 1200), 1200, 'XP']; }
@@ -164,6 +209,7 @@
     {
       id: 'greninja', no: '658', img: 'img/658.png', name: '개굴닌자',
       line: 'greninja', stage: 0, evoNext: null, evoAt: 0, skill: '물수리검',
+      tier: 'elite', hp: 150, moves: ['물수리검', '거품광선', '하이드로펌프', '닌자의심판'],
       cond: '배틀 10승 (또는 XP 1,400)', target: 10, unit: '승',
       desc: '배틀에서 10승을 거두면 닌자처럼 등장해요. 누적 XP 1,400을 모아도 만날 수 있어요!',
       progress: function () {
@@ -174,6 +220,7 @@
     {
       id: 'mewtwo', no: '150', img: 'img/150.png', name: '뮤츠',
       line: 'mewtwo', stage: 0, evoNext: null, evoAt: 0, skill: '사이코브레이크', legend: true,
+      tier: 'legend', hp: 250, moves: ['사이코브레이크', '염력', '냉동빔', '초전설의심판'],
       cond: 'XP 1,600 모으기', target: 1600, unit: 'XP',
       desc: '인간이 만든 최강의 유전자 포켓몬! 누적 XP 1,600을 모으면 염력으로 등장해요.',
       progress: function () { return [Math.min(state.stats.xp, 1600), 1600, 'XP']; }
@@ -181,6 +228,7 @@
     {
       id: 'lugia', no: '249', img: 'img/249.png', name: '루기아',
       line: 'lugia', stage: 0, evoNext: null, evoAt: 0, skill: '에어로블라스트', legend: true,
+      tier: 'legend', hp: 250, moves: ['에어로블라스트', '제비반환', '하이드로펌프', '바다의심판'],
       cond: 'XP 1,800 모으기', target: 1800, unit: 'XP',
       desc: '바다의 신이라 불리는 전설의 포켓몬! 누적 XP 1,800을 모으면 에어로블라스트가 빛나요.',
       progress: function () { return [Math.min(state.stats.xp, 1800), 1800, 'XP']; }
@@ -188,6 +236,7 @@
     {
       id: 'rayquaza', no: '384', img: 'img/384.png', name: '레쿠쟈',
       line: 'rayquaza', stage: 0, evoNext: null, evoAt: 0, skill: '화룡점정', legend: true,
+      tier: 'legend', hp: 260, moves: ['화룡점정', '드래곤크루', '용성군', '하늘의심판'],
       cond: 'XP 2,000 모으기', target: 2000, unit: 'XP',
       desc: '하늘을 지키는 초고대 전설의 포켓몬! 누적 XP 2,000을 모으면 대기를 가르며 나타나요.',
       progress: function () { return [Math.min(state.stats.xp, 2000), 2000, 'XP']; }
@@ -195,6 +244,7 @@
     {
       id: 'dialga', no: '483', img: 'img/483.png', name: '디아루가',
       line: 'dialga', stage: 0, evoNext: null, evoAt: 0, skill: '시간의포효', legend: true,
+      tier: 'legend', hp: 260, moves: ['시간의포효', '드래곤클로', '러스터캐논', '시간의심판'],
       cond: 'XP 2,400 모으기', target: 2400, unit: 'XP',
       desc: '시간을 다스리는 전설의 포켓몬! 누적 XP 2,400을 모으면 시간의포효가 울려 퍼져요.',
       progress: function () { return [Math.min(state.stats.xp, 2400), 2400, 'XP']; }
@@ -202,6 +252,7 @@
     {
       id: 'palkia', no: '484', img: 'img/484.png', name: '펄기아',
       line: 'palkia', stage: 0, evoNext: null, evoAt: 0, skill: '공간절단', legend: true,
+      tier: 'legend', hp: 260, moves: ['공간절단', '하이드로펌프', '러스터캐논', '공간의심판'],
       cond: 'XP 2,400 모으기', target: 2400, unit: 'XP',
       desc: '공간을 다스리는 전설의 포켓몬! 누적 XP 2,400을 모으면 공간절단이 빛나요.',
       progress: function () { return [Math.min(state.stats.xp, 2400), 2400, 'XP']; }
@@ -209,6 +260,7 @@
     {
       id: 'giratina', no: '487', img: 'img/487.png', name: '기라티나',
       line: 'giratina', stage: 0, evoNext: null, evoAt: 0, skill: '섀도다이브', legend: true,
+      tier: 'legend', hp: 260, moves: ['섀도다이브', '드래곤클로', '섀도볼', '뒤틀린심판'],
       cond: 'XP 2,800 모으기', target: 2800, unit: 'XP',
       desc: '뒤틀린 세계를 지키는 전설의 포켓몬! 누적 XP 2,800을 모으면 그림자 속에서 나타나요.',
       progress: function () { return [Math.min(state.stats.xp, 2800), 2800, 'XP']; }
@@ -216,6 +268,7 @@
     {
       id: 'kyurem', no: '646', img: 'img/646.png', name: '큐레무',
       line: 'kyurem', stage: 0, evoNext: null, evoAt: 0, skill: '얼다세계', legend: true,
+      tier: 'legend', hp: 250, moves: ['얼다세계', '얼음숨결', '드래곤클로', '빙룡의심판'],
       cond: 'XP 3,000 모으기', target: 3000, unit: 'XP',
       desc: '차가운 얼음과 전설의 기운을 품은 거대한 드래곤! 누적 XP 3,000을 모으면 나타나요.',
       progress: function () { return [Math.min(state.stats.xp, 3000), 3000, 'XP']; }
@@ -223,6 +276,7 @@
     {
       id: 'zacian', no: '888', img: 'img/888.png', name: '자시안',
       line: 'zacian', stage: 0, evoNext: null, evoAt: 0, skill: '거수참', legend: true,
+      tier: 'legend', hp: 250, moves: ['거수참', '베어가르기', '성검베기', '왕검의심판'],
       cond: 'XP 3,400 모으기', target: 3400, unit: 'XP',
       desc: '검을 물고 싸우는 갈라르의 전설! 누적 XP 3,400을 모으면 거수참이 빛나요.',
       progress: function () { return [Math.min(state.stats.xp, 3400), 3400, 'XP']; }
@@ -230,9 +284,166 @@
     {
       id: 'arceus', no: '493', img: 'img/493.png', name: '아르세우스',
       line: 'arceus', stage: 0, evoNext: null, evoAt: 0, skill: '심판의뭉치', legend: true,
+      tier: 'boss', hp: 350, moves: ['심판의뭉치', '신속', '파괴광선', '창조의심판'],
       cond: 'XP 4,000 모으기', target: 4000, unit: 'XP',
       desc: '모든 것을 창조했다는 최종 보스 전설의 포켓몬! 누적 XP 4,000을 모으면 심판의뭉치가 빛나요.',
       progress: function () { return [Math.min(state.stats.xp, 4000), 4000, 'XP']; }
+    },
+    {
+      id: 'mimikyu', no: '778', img: 'img/778.png', name: '따라큐',
+      line: 'mimikyu', stage: 0, evoNext: null, evoAt: 0, skill: '그림자클로',
+      tier: 'elite', hp: 150, moves: ['그림자클로', '달래주기', '섀도스니크', '둔갑의습격'],
+      cond: '최고 콤보 20콤보', target: 20, unit: '콤보',
+      desc: '들키지 않으려 천을 뒤집어쓴 인기 포켓몬! 배틀이나 퀴즈에서 20콤보를 달성하면 모습을 보여요.',
+      progress: function () { return [state.stats.bestCombo, 20, '콤보']; }
+    },
+    {
+      id: 'snorlax', no: '143', img: 'img/143.png', name: '잠만보',
+      line: 'snorlax', stage: 0, evoNext: null, evoAt: 0, skill: '누르기',
+      tier: 'elite', hp: 150, moves: ['누르기', '몸통박치기', '파괴광선', '잠만보의심판'],
+      cond: '카드 100개 외우기', target: 100, unit: '개',
+      desc: '배고프면 잠도 못 자는 큼직한 포켓몬! 카드를 100개 외우면 든든하게 함께해요.',
+      progress: function () { return [masteredCount(), 100, '개']; }
+    },
+    {
+      id: 'gengar', no: '094', img: 'img/94.png', name: '팬텀',
+      line: 'gengar', stage: 0, evoNext: null, evoAt: 0, skill: '섀도볼',
+      tier: 'elite', hp: 150, moves: ['섀도볼', '오물폭탄', '꿈먹기', '저주의심판'],
+      cond: '오답 노트 20개 졸업', target: 20, unit: '개',
+      desc: '그림자 속에서 장난치는 유령 포켓몬! 오답 노트 20개를 졸업하면 나타나요.',
+      progress: function () { return [graduatedCount(), 20, '개']; }
+    },
+    {
+      id: 'gardevoir', no: '282', img: 'img/282.png', name: '가디안',
+      line: 'gardevoir', stage: 0, evoNext: null, evoAt: 0, skill: '문포스',
+      tier: 'elite', hp: 150, moves: ['문포스', '사이코키네시스', '매지컬샤인', '수호의심판'],
+      cond: '국어 40개 외우기', target: 40, unit: '개',
+      desc: '소중한 사람을 지키는 다정한 포켓몬! 국어 단어를 40개 외우면 찾아와요.',
+      progress: function () { return [masteredSubjectCount('국어'), 40, '개']; }
+    },
+    {
+      id: 'garchomp', no: '445', img: 'img/445.png', name: '한카리아스',
+      line: 'garchomp', stage: 0, evoNext: null, evoAt: 0, skill: '역린',
+      tier: 'elite', hp: 150, moves: ['역린', '드래곤클로', '지진', '모래폭풍의심판'],
+      cond: '사회 50개 외우기', target: 50, unit: '개',
+      desc: '모래 속을 빠르게 달리는 드래곤! 사회 단어를 50개 외우면 든든한 파트너가 돼요.',
+      progress: function () { return [masteredSubjectCount('사회'), 50, '개']; }
+    },
+    {
+      id: 'metagross', no: '376', img: 'img/376.png', name: '메타그로스',
+      line: 'metagross', stage: 0, evoNext: null, evoAt: 0, skill: '코멧펀치',
+      tier: 'elite', hp: 150, moves: ['코멧펀치', '메탈클로', '불릿펀치', '강철의심판'],
+      cond: '과학 50개 외우기', target: 50, unit: '개',
+      desc: '컴퓨터보다 빠르게 계산하는 강철 포켓몬! 과학 단어를 50개 외우면 나타나요.',
+      progress: function () { return [masteredSubjectCount('과학'), 50, '개']; }
+    },
+    {
+      id: 'sylveon', no: '700', img: 'img/700.png', name: '님피아',
+      line: 'sylveon', stage: 0, evoNext: null, evoAt: 0, skill: '미스트버스트',
+      tier: 'elite', hp: 150, moves: ['미스트버스트', '매지컬샤인', '달빛블래스트', '요정의심판'],
+      cond: '연속 출석 7일 (또는 카드 60개)', target: 7, unit: '일',
+      desc: '리본 같은 촉수로 마음을 읽는 요정 포켓몬! 7일 연속 출석하거나 카드 60개를 외우면 만나요.',
+      progress: function () {
+        if (masteredCount() >= 60) return [7, 7, '일'];
+        return [calcStreak(), 7, '일'];
+      }
+    },
+    {
+      id: 'reshiram', no: '643', img: 'img/643.png', name: '레시라무',
+      line: 'reshiram', stage: 0, evoNext: null, evoAt: 0, skill: '푸른불꽃', legend: true,
+      tier: 'legend', hp: 250, moves: ['푸른불꽃', '불꽃세례', '크로스플레임', '진리의불꽃'],
+      cond: '배틀 25승', target: 25, unit: '승',
+      desc: '진리를 불태우는 전설의 드래곤! 배틀에서 25승을 거두면 나타나요.',
+      progress: function () { return [state.stats.battleWins, 25, '승']; }
+    },
+    {
+      id: 'zekrom', no: '644', img: 'img/644.png', name: '제크로무',
+      line: 'zekrom', stage: 0, evoNext: null, evoAt: 0, skill: '뇌격', legend: true,
+      tier: 'legend', hp: 250, moves: ['뇌격', '번개돌진', '크로스썬더', '이상의번개'],
+      cond: '배틀 40승', target: 40, unit: '승',
+      desc: '이상을 향해 번개를 내리는 전설의 드래곤! 배틀 40승을 거두면 도전할 수 있어요.',
+      progress: function () { return [state.stats.battleWins, 40, '승']; }
+    },
+    {
+      id: 'ho-oh', no: '250', img: 'img/250.png', name: '칠색조', legend: true,
+      line: 'ho-oh', stage: 0, evoNext: null, evoAt: 0, skill: '성스러운불꽃',
+      tier: 'legend', hp: 250, moves: ['성스러운불꽃', '불새', '제비반환', '무지개의심판'],
+      cond: '최고 콤보 35콤보 (또는 짝맞추기 20초 이내)', target: 35, unit: '콤보',
+      desc: '무지개 너머에서 행복을 부르는 전설의 새! 35콤보를 달성하거나 짝맞추기를 20초 안에 끝내면 나타나요.',
+      progress: function () {
+        if (state.stats.matchBestSec > 0 && state.stats.matchBestSec <= 20) return [35, 35, '콤보'];
+        return [state.stats.bestCombo, 35, '콤보'];
+      }
+    },
+    {
+      id: 'mew', no: '151', img: 'img/151.png', name: '뮤', legend: true,
+      line: 'mew', stage: 0, evoNext: null, evoAt: 0, skill: '사이코키네시스',
+      tier: 'legend', hp: 220, moves: ['사이코키네시스', '메가펀치', '에너지볼', '환상의심판'],
+      cond: '퀴즈 만점 30번 (또는 OX 20문제 이상)', target: 30, unit: '번',
+      desc: '모든 기술을 배울 수 있다는 환상의 포켓몬! 퀴즈 만점 30번이나 OX 20문제에 도전해요.',
+      progress: function () {
+        if (state.stats.oxBestScore >= 20) return [30, 30, '번'];
+        return [state.stats.perfectCount, 30, '번'];
+      }
+    },
+    {
+      id: 'zamazenta', no: '889', img: 'img/889.png', name: '자마젠타', legend: true,
+      line: 'zamazenta', stage: 0, evoNext: null, evoAt: 0, skill: '거수탄',
+      tier: 'legend', hp: 250, moves: ['거수탄', '아이언헤드', '메탈버스트', '방패의심판'],
+      cond: '배틀 50승 (또는 오답 노트 40개 졸업)', target: 50, unit: '승',
+      desc: '방패처럼 굳건한 갈라르의 전설! 배틀 50승을 거두거나 오답 노트 40개를 졸업하면 나타나요.',
+      progress: function () {
+        if (graduatedCount() >= 40) return [50, 50, '승'];
+        return [state.stats.battleWins, 50, '승'];
+      }
+    },
+    {
+      id: 'zacian-crowned', no: '10188', img: 'img/10188.png', name: '검왕 자시안', legend: true,
+      line: 'zacian-crowned', stage: 0, evoNext: null, evoAt: 0, skill: '거수참',
+      tier: 'boss', hp: 300, moves: ['거수참', '성검베기', '달빛참격', '왕검의심판'],
+      recipeId: 'zacian-crowned', fusionName: '검왕 자시안',
+      cond: '자시안 + ⚡합체 에너지 20 (폼체인지)', target: 20, unit: '⚡',
+      desc: '자시안이 검을 완전히 해방한 왕의 모습! 폼체인지로 도감에 등록하고 최강 파트너로 삼아요.',
+      progress: function () {
+        if (fused('zacian-crowned')) return [20, 20, '⚡'];
+        return [Math.min(Number(state.stats.fusionEnergy) || 0, 20), 20, '⚡'];
+      }
+    },
+    {
+      id: 'zamazenta-crowned', no: '10189', img: 'img/10189.png', name: '방패왕 자마젠타', legend: true,
+      line: 'zamazenta-crowned', stage: 0, evoNext: null, evoAt: 0, skill: '거수탄',
+      tier: 'boss', hp: 300, moves: ['거수탄', '황금방패', '방패강타', '왕패의심판'],
+      recipeId: 'zamazenta-crowned', fusionName: '방패왕 자마젠타',
+      cond: '자마젠타 + ⚡합체 에너지 20 (폼체인지)', target: 20, unit: '⚡',
+      desc: '자마젠타가 방패를 완전히 해방한 왕의 모습! 폼체인지로 도감에 등록하고 최강 파트너로 삼아요.',
+      progress: function () {
+        if (fused('zamazenta-crowned')) return [20, 20, '⚡'];
+        return [Math.min(Number(state.stats.fusionEnergy) || 0, 20), 20, '⚡'];
+      }
+    },
+    {
+      id: 'kyurem-white', no: '10023', img: 'img/10023.png', name: '화이트큐레무', legend: true,
+      line: 'kyurem-white', stage: 0, evoNext: null, evoAt: 0, skill: '콜드플레어',
+      tier: 'boss', hp: 320, moves: ['콜드플레어', '얼음숨결', '블리자드', '백룡의심판'],
+      recipeId: 'kyurem-white', fusionName: '화이트큐레무',
+      cond: '큐레무 + 레시라무 + ⚡합체 에너지 30', target: 30, unit: '⚡',
+      desc: '큐레무가 레시라무와 하나로 합체한 모습! 콜드플레어로 얼음 세계를 얼려 버려요.',
+      progress: function () {
+        if (fused('kyurem-white')) return [30, 30, '⚡'];
+        return [Math.min(Number(state.stats.fusionEnergy) || 0, 30), 30, '⚡'];
+      }
+    },
+    {
+      id: 'kyurem-black', no: '10022', img: 'img/10022.png', name: '블랙큐레무', legend: true,
+      line: 'kyurem-black', stage: 0, evoNext: null, evoAt: 0, skill: '프리즈볼트',
+      tier: 'boss', hp: 320, moves: ['프리즈볼트', '냉동펀치', '번개얼음', '흑룡의심판'],
+      recipeId: 'kyurem-black', fusionName: '블랙큐레무',
+      cond: '큐레무 + 제크로무 + ⚡합체 에너지 30', target: 30, unit: '⚡',
+      desc: '큐레무가 제크로무와 하나로 합체한 모습! 프리즈볼트로 번개와 얼음을 함께 내려요.',
+      progress: function () {
+        if (fused('kyurem-black')) return [30, 30, '⚡'];
+        return [Math.min(Number(state.stats.fusionEnergy) || 0, 30), 30, '⚡'];
+      }
     }
   ];
 
@@ -255,7 +466,7 @@
   var quizPhase = 'setup';
   var quizMode = 'battle'; // 'battle' | 'match' | 'ox' | 'basic'
   var quiz = null;
-  var battleSetup = { grade: 'default', subject: 'all', useWrong: false, partner: 'pikachu' };
+  var battleSetup = { grade: 'default', subject: 'all', useWrong: false, partner: 'pikachu', wildMode: 'auto' };
   var matchSetup = { grade: 'default', subject: 'all' };
   var oxSetup = { grade: 'default', subject: 'all', mode: 'count' };
   var pendingGrade = 4;
@@ -643,7 +854,8 @@
       battleWins: 0, bestCombo: 0, matchBestSec: 0, oxBestScore: 0,
       myGrade: 4, myGradeAt: 0,
       days: {}, dexSeen: {},
-      evolutions: {}, skills: {}
+      evolutions: {}, skills: {},
+      fusionEnergy: 0, fusions: {}, selectedSkills: {}, selectedSkillsAt: {}
     };
   }
   // 진화 단계(0/1/2) · 기술 레벨 저장 값(0~4 → Lv.1~5) 정리
@@ -666,6 +878,38 @@
       var n = Number(v[k]);
       if (!isFinite(n) || n <= 0) return;
       out[k] = Math.max(0, Math.min(TECH_LEVEL_XP.length - 1, Math.floor(n)));
+    });
+    return out;
+  }
+  // 합체·폼체인지 완료 플래그 (레시피 대상 id만 true로 정리)
+  function sanitizeFusionMap(v) {
+    var out = {};
+    if (!v || typeof v !== 'object') return out;
+    Object.keys(v).forEach(function (k) {
+      if (!FUSION_RECIPE_BY_ID[k]) return;
+      if (v[k]) out[k] = true;
+    });
+    return out;
+  }
+  // 선택한 기술 번호(0~3) — 포켓몬 계보(line)별로 저장
+  function sanitizeSelectedSkills(v) {
+    var out = {};
+    if (!v || typeof v !== 'object') return out;
+    Object.keys(v).forEach(function (k) {
+      if (!LINE_IDS[k]) return;
+      var n = Number(v[k]);
+      if (!isFinite(n) || n < 0) return;
+      out[k] = Math.max(0, Math.min(MOVE_KINDS.length - 1, Math.floor(n)));
+    });
+    return out;
+  }
+  function sanitizeSelectedSkillsAt(v) {
+    var out = {};
+    if (!v || typeof v !== 'object') return out;
+    Object.keys(v).forEach(function (k) {
+      if (!LINE_IDS[k]) return;
+      var n = Number(v[k]);
+      if (isFinite(n) && n > 0) out[k] = n;
     });
     return out;
   }
@@ -760,6 +1004,12 @@
     // 진화·기술 레벨: stats 안(구버전은 최상위)에 저장된 값을 정리해 불러와요
     d.evolutions = sanitizeEvolutionMap((st.evolutions && typeof st.evolutions === 'object') ? st.evolutions : raw.evolutions);
     d.skills = sanitizeSkillMap((st.skills && typeof st.skills === 'object') ? st.skills : raw.skills);
+    // 합체 에너지(누적 총량) · 합체 완료 플래그 · 선택한 기술 — 모두 stats 안에 저장
+    var fe = Number(st.fusionEnergy);
+    d.fusionEnergy = isFinite(fe) && fe > 0 ? Math.floor(fe) : 0;
+    d.fusions = sanitizeFusionMap(st.fusions);
+    d.selectedSkills = sanitizeSelectedSkills(st.selectedSkills);
+    d.selectedSkillsAt = sanitizeSelectedSkillsAt(st.selectedSkillsAt);
     s.stats = d;
     s.evolutions = d.evolutions;
     s.skills = d.skills;
@@ -803,6 +1053,9 @@
     var n = 0;
     for (var i = 0; i < arr.length; i++) if (isMastered(arr[i].id)) n++;
     return n;
+  }
+  function masteredSubjectCount(subject) {
+    return countWords(function (w) { return w.subject === subject && isMastered(w.id); });
   }
   function countWords(fn) {
     var n = 0;
@@ -864,8 +1117,17 @@
     state.stats.days[key] = Number(state.stats.days[key] || 0) + 1;
   }
   function isUnlocked(p) {
+    if (!p) return false;
+    // 합체·폼체인지 결과는 합체를 완료해야 열려요
+    if (p.recipeId) {
+      if (fused(p.id)) return true;
+      if (state && state.stats && state.stats.dexSeen && state.stats.dexSeen[p.id]) return true;
+      return false;
+    }
     // 진화체는 XP만으로가 아니라 ✨ 진화하기! 를 눌러 도감에 등록돼요
-    if (p && p.stage > 0) return evoStage(p.line) >= p.stage;
+    if (p.stage > 0) return evoStage(p.line) >= p.stage;
+    // 기존 해금 보존: 해금 조건이 상향돼도 이미 도감에 기록된 포켓몬은 잠기지 않아요
+    if (state && state.stats && state.stats.dexSeen && state.stats.dexSeen[p.id]) return true;
     var pr = p.progress();
     return pr[0] >= pr[1];
   }
@@ -918,6 +1180,131 @@
   function battleBaseDamage(lineId) {
     return BATTLE_BASE_DMG + 2 * (techLevel(lineId) - 1);
   }
+
+  /* ---------------------------------------------------------------- 기술 선택 (4종) · 합체 에너지 */
+  // 포켓몬마다 기술 4개: 1번 안정형(+0) · 2번 강타형(+5) · 3번 콤보형(2콤보 이상 +10) · 4번 보스킬러(전설·보스 상대 +14)
+  function movesFor(pokemonOrLine) {
+    var p;
+    if (typeof pokemonOrLine === 'string') {
+      // 계보(line)로 부르면 지금 파트너 모습(진화 후 모습)의 기술을 돌려줘요
+      p = currentForm(pokemonOrLine) || formByStage(pokemonOrLine, 0) || formById(pokemonOrLine);
+    } else {
+      p = pokemonOrLine;
+    }
+    var fallback = (p && p.skill) ? p.skill : '어휘 공격';
+    var names = (p && Array.isArray(p.moves) && p.moves.length) ? p.moves : [fallback];
+    var out = [];
+    for (var i = 0; i < MOVE_KINDS.length; i++) {
+      var k = MOVE_KINDS[i];
+      out.push({
+        idx: i, name: names[i] || fallback,
+        kind: k.kind, label: k.label, badge: k.badge, effect: k.effect,
+        reqLv: k.reqLv, reqXp: k.reqXp
+      });
+    }
+    return out;
+  }
+  function selectedSkillIndex(lineId) {
+    var n = Number(state && state.stats && state.stats.selectedSkills ? state.stats.selectedSkills[lineId] : 0);
+    if (!isFinite(n) || n < 0) n = 0;
+    return Math.max(0, Math.min(MOVE_KINDS.length - 1, Math.floor(n)));
+  }
+  function selectedMove(lineId) {
+    var arr = movesFor(lineId);
+    var lv = techLevel(lineId);
+    var idx = selectedSkillIndex(lineId);
+    if (arr[idx] && arr[idx].reqLv > lv) idx = 0; // 아직 안 열린 기술이면 1번 기술로
+    return arr[idx] || arr[0];
+  }
+  function moveBonus(move, combo, targetTier) {
+    if (!move) return 0;
+    if (move.kind === 'power') return 5;
+    if (move.kind === 'combo') return (Number(combo) || 0) >= 2 ? 10 : 0;
+    if (move.kind === 'boss') return (targetTier === 'legend' || targetTier === 'boss') ? 14 : 0;
+    return 0;
+  }
+  function canSelectMove(lineId, idx) {
+    var arr = movesFor(lineId);
+    var mv = arr[idx];
+    if (!mv) return false;
+    if (mv.reqLv > techLevel(lineId)) return false;
+    var base = formByStage(lineId, 0);
+    if (base && !partnerAvailable(base)) return false;
+    return true;
+  }
+  function selectMove(lineId, idx) {
+    if (!LINE_IDS[lineId]) return false;
+    idx = Math.floor(Number(idx));
+    if (!canSelectMove(lineId, idx)) {
+      var arr = movesFor(lineId);
+      var locked = arr[idx];
+      if (locked && locked.reqLv > techLevel(lineId)) {
+        toast('🎯 ' + (idx + 1) + '번 기술은 Lv.' + locked.reqLv + ' (XP ' + locked.reqXp + ')부터 열려요!');
+      }
+      return false;
+    }
+    state.stats.selectedSkills[lineId] = idx;
+    state.stats.selectedSkillsAt[lineId] = Date.now();
+    var chosen = movesFor(lineId)[idx];
+    sfxFlip();
+    toast('🎯 ' + chosen.name + ' (' + chosen.label + ') 선택!', 1600);
+    saveLocal();
+    scheduleSyncUp();
+    renderHeader();
+    renderActiveView();
+    return true;
+  }
+
+  // 합체·폼체인지: fusionEnergy는 누적 총량(절대 줄지 않음) · 완료 플래그는 stats.fusions
+  function fused(id) {
+    return !!(state && state.stats && state.stats.fusions && state.stats.fusions[id]);
+  }
+  function fusionEnergyNow() {
+    var n = Number(state && state.stats ? state.stats.fusionEnergy : 0);
+    return isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  }
+  function addFusionEnergy(n) {
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    if (!n || !state || !state.stats) return 0;
+    state.stats.fusionEnergy = fusionEnergyNow() + n;
+    return n;
+  }
+  function recipeReqReady(r) {
+    if (!r) return false;
+    for (var i = 0; i < r.req.length; i++) {
+      var q = formById(r.req[i]);
+      if (!q || !isUnlocked(q)) return false;
+    }
+    return true;
+  }
+  function recipeEnergyReady(r) { return !!r && fusionEnergyNow() >= Number(r.energy || 0); }
+  function canFuse(r) { return !!r && !fused(r.id) && recipeReqReady(r) && recipeEnergyReady(r); }
+  function recipesForPokemon(id) {
+    return FUSION_RECIPES.filter(function (r) {
+      if (r.id === id) return true;
+      return r.req.indexOf(id) !== -1;
+    });
+  }
+  function performFusion(recipeId) {
+    var r = FUSION_RECIPE_BY_ID[recipeId];
+    if (!r) return false;
+    if (fused(r.id)) { toast('이미 합체했어요!'); return false; }
+    if (!recipeReqReady(r)) { toast('재료 포켓몬이 아직 부족해요!'); return false; }
+    if (!recipeEnergyReady(r)) {
+      toast('⚡ 합체 에너지가 부족해요! (' + fusionEnergyNow() + ' / ' + r.energy + ')');
+      return false;
+    }
+    var target = formById(r.id);
+    state.stats.fusions[r.id] = true;
+    state.stats.dexSeen[r.id] = true;
+    sfxEvolve();
+    setTimeout(function () { sfxVictory(); }, 650);
+    confettiBurst();
+    if (target) playEvolveEffect(target);
+    toast((r.kind === 'form' ? '👑 ' : '⚡ ') + (target ? target.name : r.title) + (r.kind === 'form' ? ' 폼체인지!' : ' 합체!') + ' 도감에 등록됐어요!', 2600);
+    commitChange({ skipUnlock: true });
+    return true;
+  }
   function playEvolveEffect(next) {
     try {
       if (!document.body) return;
@@ -966,6 +1353,25 @@
   }
   function handleGrowthClick(t) {
     if (!t || !t.closest) return false;
+    var fu = t.closest('[data-fuse]');
+    if (fu) {
+      var rid = fu.getAttribute('data-fuse');
+      var ok = performFusion(rid);
+      if (ok) {
+        var rec = FUSION_RECIPE_BY_ID[rid];
+        openPokemonModal(rec ? rec.id : rid, true);
+      }
+      return true;
+    }
+    var msel = t.closest('[data-movesel]');
+    if (msel) {
+      var parts = String(msel.getAttribute('data-movesel')).split('|');
+      if (selectMove(parts[0], Number(parts[1]))) {
+        var keepId = lastPokemonModalId || parts[0];
+        if (isModalOpen()) openPokemonModal(keepId);
+      }
+      return true;
+    }
     var ev = t.closest('[data-evolve]');
     if (ev) {
       var lineId = ev.getAttribute('data-evolve');
@@ -1023,6 +1429,7 @@
     });
     POKEMON.forEach(function (p) {
       if (p.stage > 0) return; // 진화체 해금은 진화 목표로 안내해요
+      if (p.recipeId) return; // 합체·폼체인지 결과는 해당 포켓몬 상세 모달에서 안내해요
       if (isUnlocked(p)) return;
       var pr = p.progress();
       var target = Math.max(1, Number(pr[1]) || 1);
@@ -1136,6 +1543,30 @@
       if (!LINE_IDS[k]) return;
       var n = Math.max(0, Math.min(TECH_LEVEL_XP.length - 1, Number(sk[k]) || 0));
       if (n > Number(s.skills[k] || 0)) s.skills[k] = n;
+    });
+    // 합체 에너지: 누적 총량이라 큰 값이 이긴다 (차감 없음 → 충돌 없음)
+    var fe = Number(val.fusionEnergy) || 0;
+    if (fe > Number(s.fusionEnergy || 0)) s.fusionEnergy = Math.max(0, Math.floor(fe));
+    // 합체 완료 플래그: 합집합 (한 번 합체하면 영구 유지)
+    var fu = val.fusions || {};
+    Object.keys(fu).forEach(function (k) { if (FUSION_RECIPE_BY_ID[k] && fu[k]) s.fusions[k] = true; });
+    // 선택한 기술: 기기별로 바꾼 시각(selectedSkillsAt)이 더 최신인 쪽이 이긴다
+    var ss = val.selectedSkills || {};
+    var sat = val.selectedSkillsAt || {};
+    Object.keys(ss).forEach(function (k) {
+      if (!LINE_IDS[k]) return;
+      var idx = Math.max(0, Math.min(MOVE_KINDS.length - 1, Math.floor(Number(ss[k]) || 0)));
+      var cAt = Number(sat[k]) || 0;
+      var lAt = Number(s.selectedSkillsAt[k]) || 0;
+      if (!Object.prototype.hasOwnProperty.call(s.selectedSkills, k) || cAt > lAt) {
+        s.selectedSkills[k] = idx;
+        if (cAt > lAt) s.selectedSkillsAt[k] = cAt;
+      }
+    });
+    Object.keys(sat).forEach(function (k) {
+      if (!LINE_IDS[k]) return;
+      var cAt = Number(sat[k]) || 0;
+      if (cAt > Number(s.selectedSkillsAt[k] || 0)) s.selectedSkillsAt[k] = cAt;
     });
     // 내 학년: 명시적으로 바꾼 시각(myGradeAt)이 더 최신인 쪽이 이긴다
     var cg = validGrade(val.myGrade);
@@ -1474,6 +1905,7 @@
           '<span class="pill xp">⭐ XP <b>' + state.stats.xp + '</b></span>' +
           '<span class="pill streak">🔥 연속 학습 <b>' + streak + '일</b></span>' +
           '<span class="pill wrong-pill">📕 오답 노트 <b>' + wrongActive + '개</b></span>' +
+          '<span class="pill energy-pill">⚡ 합체 에너지 <b>' + fusionEnergyNow() + '</b></span>' +
           '<span class="pill">⭐ 도감 <b>' + unlocked + '/' + POKEMON.length + '</b></span>' +
         '</div>' +
         '<div class="hero-actions">' +
@@ -1962,6 +2394,7 @@
           '<div class="result-stat"><b>+' + quiz.xpGain + ' XP</b><span>획득 XP</span></div>' +
           '<div class="result-stat"><b>' + pct + '%</b><span>정답률</span></div>' +
           (quiz.perfectBonus ? '<div class="result-stat"><b>+' + quiz.perfectBonus + ' XP</b><span>만점 보너스</span></div>' : '') +
+          (quiz.energyGain ? '<div class="result-stat energy-stat"><b>+' + quiz.energyGain + ' ⚡</b><span>합체 에너지</span></div>' : '') +
           (quiz.graduatedThisQuiz ? '<div class="result-stat"><b>' + quiz.graduatedThisQuiz + '개</b><span>오답 노트 졸업</span></div>' : '') +
         '</div>' +
         (wrongList ? '<div class="result-wrong"><h3>📕 오답 노트에 담긴 단어</h3><ul>' + wrongList + '</ul></div>' : '') +
@@ -2047,7 +2480,8 @@
 
   function finishQuiz() {
     state.stats.quizCount += 1;
-    if (quiz.score === quiz.total && quiz.total >= 5) {
+    var perfect = quiz.score === quiz.total && quiz.total >= 5;
+    if (perfect) {
       state.stats.perfectCount += 1;
       state.stats.xp += 20;
       quiz.xpGain += 20;
@@ -2055,6 +2489,8 @@
       sfxVictory();
       confettiBurst();
     }
+    // 합체 에너지: 기본 퀴즈 완료 +1 · 만점 시 +2
+    quiz.energyGain = addFusionEnergy(perfect ? 2 : 1);
     quizPhase = 'result';
     commitChange();
   }
@@ -2116,9 +2552,50 @@
   }
 
   /* ---------------------------------------------------------------- ⚔️ 포켓몬 배틀 모드 */
-  var BATTLE_MAX_HP = 100;
+  var BATTLE_MAX_HP = 100; // 기본 일반 등급 체력 (등급별 체력은 POKEMON.hp · TIER_INFO 사용)
   var BATTLE_BASE_DMG = 22;  // 기술 Lv.1 기본 데미지 (Lv.1 22 · Lv.2 24 · Lv.3 26 · Lv.4 28 · Lv.5 30)
   var BATTLE_CRIT_DMG = 33;  // 3콤보 이상 크리티컬 1.5배 (Lv.1 기준 · 레벨이 오르면 함께 상승)
+
+  // 상대 등급별 HP · 포획 보너스 XP · 합체 에너지
+  function wildHpOf(p) {
+    var n = Number(p && p.hp);
+    if (isFinite(n) && n > 0) return Math.floor(n);
+    var ti = TIER_INFO[p && p.tier] || TIER_INFO.normal;
+    return ti.hp;
+  }
+  function tierOf(p) {
+    var k = p && p.tier;
+    return TIER_INFO[k] ? k : 'normal';
+  }
+  // 내 XP와 도전 모드에 따라 야생 상대 등급 가중치를 정해요 (기본: 자동 추천)
+  function wildTierWeights() {
+    if (battleSetup.wildMode === 'legend') return { legend: 0.65, boss: 0.35 };
+    var xp = Number(state && state.stats ? state.stats.xp : 0) || 0;
+    if (xp < 500) return { normal: 1 };
+    if (xp < 1500) return { normal: 0.55, elite: 0.35, legend: 0.10 };
+    if (xp < 3000) return { normal: 0.35, elite: 0.35, legend: 0.22, boss: 0.08 };
+    return { normal: 0.20, elite: 0.32, legend: 0.30, boss: 0.18 };
+  }
+  function pickWildOpponent(partner) {
+    var weights = wildTierWeights();
+    var pLine = partner ? partner.line : '';
+    var pool = POKEMON.filter(function (p) { return p.line !== pLine && weights[tierOf(p)] > 0; });
+    if (!pool.length) pool = POKEMON.filter(function (p) { return p.line !== pLine; });
+    if (!pool.length) pool = POKEMON.slice();
+    var total = 0;
+    var items = pool.map(function (p) {
+      var w = weights[tierOf(p)] || 0.01;
+      total += w;
+      return { p: p, w: w };
+    });
+    var r = Math.random() * total;
+    var acc = 0;
+    for (var i = 0; i < items.length; i++) {
+      acc += items[i].w;
+      if (r < acc) return items[i].p;
+    }
+    return items[items.length - 1].p;
+  }
 
   function partnerAvailable(p) {
     // 기본 해금은 피카츄 1마리! 나머지는 도감에서 해금되면 파트너로 선택할 수 있어요.
@@ -2182,12 +2659,13 @@
     }).join('');
 
     var curLv = techLevel(cur.line);
+    var curMoveName = selectedMove(cur.line).name;
     var curReady = canEvolveForm(cur) || canSkillUp(cur.line);
     var anyReady = partners.some(function (p) { return canEvolveForm(p) || canSkillUp(p.line); });
     var summaryHTML = '' +
       '<div class="partner-summary' + (curReady ? ' ready' : '') + '">' +
-        '<span class="ps-text">내 파트너: <b>' + esc(cur.name) + '</b> · <span class="ps-skill">' + esc(cur.skill) + ' Lv.' + curLv + '</span></span>' +
-        '<button type="button" class="btn yellow small partner-growth-btn' + (anyReady ? ' has-ready' : '') + '" data-partner-detail="' + cur.line + '">✨ 성장·진화 보기' + (anyReady ? '<span class="ps-ready-dot" aria-label="준비된 성장 있음">!</span>' : '') + '</button>' +
+        '<span class="ps-text">내 파트너: <b>' + esc(cur.name) + '</b> · <span class="ps-skill">' + esc(curMoveName) + ' Lv.' + curLv + '</span></span>' +
+        '<button type="button" class="btn yellow small partner-growth-btn' + (anyReady ? ' has-ready' : '') + '" data-partner-detail="' + cur.id + '">✨ 성장·진화 보기' + (anyReady ? '<span class="ps-ready-dot" aria-label="준비된 성장 있음">!</span>' : '') + '</button>' +
       '</div>';
 
     el.innerHTML = '' +
@@ -2197,6 +2675,12 @@
         '<div class="panel">' +
           '<div class="setup-block"><p class="setup-title">학년</p><div class="filter-row">' + setupChipsHTML('bsetup', 'grade', gradeChipItems(), battleSetup) + '</div>' + gradePreviewHintHTML() + '</div>' +
           '<div class="setup-block" style="margin-top:12px"><p class="setup-title">과목</p><div class="filter-row">' + setupChipsHTML('bsetup', 'subject', [['all', '전체'], ['국어', '국어'], ['사회', '사회'], ['과학', '과학']], battleSetup) + '</div></div>' +
+          '<div class="setup-block" style="margin-top:12px"><p class="setup-title">야생 포켓몬</p><div class="filter-row">' +
+            setupChipsHTML('bsetup', 'wildMode', [['auto', '🌿 자동 추천 (야생)'], ['legend', '👑 전설·보스 도전']], battleSetup) +
+          '</div>' +
+          '<p class="setup-note" style="margin-top:6px">' + (battleSetup.wildMode === 'legend'
+            ? '전설·보스는 HP가 높지만 포획 XP와 합체 에너지를 많이 줘요!'
+            : 'XP가 오를수록 강한 상대가 자연스럽게 나타나요.') + '</p></div>' +
           '<div class="setup-block" style="margin-top:12px"><p class="setup-title">출제 범위</p><div class="filter-row">' +
             '<label class="toggle-chip' + (battleSetup.useWrong ? ' on' : '') + (wrongPool.length ? '' : ' disabled') + '"><input type="checkbox" id="battleWrongToggle"' + (battleSetup.useWrong ? ' checked' : '') + (wrongPool.length ? '' : ' disabled') + '> 📕 오답 노트만 (' + wrongPool.length + '개)</label>' +
           '</div>' +
@@ -2245,16 +2729,16 @@
     var pool = battlePool();
     if (!pool.length) { toast('이 조건에는 단어가 없어요'); return; }
     var partner = battlePartner();
-    var wildPool = POKEMON.filter(function (p) { return p.line !== partner.line; });
-    var wild = wildPool[Math.floor(Math.random() * wildPool.length)] || POKEMON[0];
+    var wild = pickWildOpponent(partner);
+    var maxHp = wildHpOf(wild);
     battle = {
-      pool: pool, queue: [], partner: partner, wild: wild,
-      maxHp: BATTLE_MAX_HP, hp: BATTLE_MAX_HP,
+      pool: pool, queue: [], partner: partner, wild: wild, tier: tierOf(wild),
+      maxHp: maxHp, hp: maxHp,
       maxHearts: 3, hearts: 3,
       combo: 0, maxCombo: 0, score: 0, xpGain: 0, wrongIds: [], graduatedCount: 0,
       q: null, phase: 'question', win: false, newComboRecord: false,
       startBestCombo: Number(state.stats.bestCombo || 0),
-      captureBonus: 0, token: 1, timerId: null
+      captureBonus: 0, energyGain: 0, token: 1, timerId: null
     };
     battle.q = nextBattleQuestion();
     quizPhase = 'play';
@@ -2283,10 +2767,16 @@
       q.combo = battle.combo;
       q.crit = battle.combo >= 3;
       var plv = techLevel(battle.partner.line);
+      var move = selectedMove(battle.partner.line); // 선택한 기술 (1~4번)
       var baseDmg = BATTLE_BASE_DMG + 2 * (plv - 1);
-      q.skillName = battle.partner.skill || '어휘 공격';
+      var bonus = moveBonus(move, battle.combo, tierOf(battle.wild));
+      var flat = baseDmg + bonus;
+      q.skillName = move.name || battle.partner.skill || '어휘 공격';
+      q.skillLabel = move.label;
+      q.skillKind = move.kind;
+      q.skillBonus = bonus;
       q.skillLv = plv;
-      q.dmg = q.crit ? Math.round(baseDmg * 1.5) : baseDmg;
+      q.dmg = q.crit ? Math.round(flat * 1.5) : flat;
       q.baseDmg = baseDmg;
       battle.hp = Math.max(0, battle.hp - q.dmg);
       var gain = q.crit ? 12 : 8; // 정답 +8 XP · 3콤보 크리티컬 +12 XP
@@ -2353,10 +2843,12 @@
     battle.token += 1;
     battle.win = !!win;
     if (win) {
-      battle.captureBonus = 25;
-      state.stats.xp += 25;
-      battle.xpGain += 25;
+      var ti = TIER_INFO[tierOf(battle.wild)] || TIER_INFO.normal;
+      battle.captureBonus = ti.captureXp;
+      state.stats.xp += ti.captureXp;
+      battle.xpGain += ti.captureXp;
       state.stats.battleWins += 1;
+      battle.energyGain = addFusionEnergy(ti.energy); // 등급별 +1/+2/+3/+5
     }
     if (battle.maxCombo > state.stats.bestCombo) state.stats.bestCombo = battle.maxCombo;
     battle.newComboRecord = battle.maxCombo > battle.startBestCombo && battle.maxCombo >= 2;
@@ -2402,13 +2894,16 @@
       '<span class="quiz-count">⭐ +' + b.xpGain + ' XP</span>' +
     '</div>';
 
+    var ti = TIER_INFO[tierOf(b.wild)] || TIER_INFO.normal;
+    var curMove = selectedMove(b.partner.line);
     var dmgPop = '';
     var critLine = '';
     var skillLine = '';
     if (b.phase === 'correct') {
       dmgPop = '<span class="dmg-pop' + (q.crit ? ' crit' : '') + '">-' + q.dmg + '</span>';
       var slv = q.skillLv || techLevel(b.partner.line);
-      skillLine = '<div class="skill-line">⚡ ' + esc(b.partner.name) + '의 ' + esc(q.skillName || b.partner.skill || '어휘 공격') + ' Lv.' + slv + '!</div>';
+      var bonusTxt = q.skillBonus ? ' <span class="skill-bonus">+' + q.skillBonus + ' ' + esc(q.skillLabel || '') + '</span>' : '';
+      skillLine = '<div class="skill-line">⚡ ' + esc(b.partner.name) + '의 ' + esc(q.skillName || b.partner.skill || '어휘 공격') + ' Lv.' + slv + '!' + bonusTxt + '</div>';
       if (q.crit) critLine = '<div class="crit-line crit">💥 3콤보 이상 크리티컬! 효과가 굉장했다!</div>';
       else if (b.combo >= 2) critLine = '<div class="crit-line">🔥 ' + b.combo + '콤보! 다음 공격은 크리티컬!</div>';
     }
@@ -2416,8 +2911,8 @@
     var arena = '<div class="battle-arena' + (wrongHit ? ' shake-screen' : '') + '">' +
       '<div class="wild-zone' + (capturing ? ' capturing' : '') + '">' +
         '<div class="combatant-bar">' +
-          '<span class="combatant-name">야생 ' + esc(b.wild.name) + '</span>' +
-          '<div class="hp-row"><span class="hp-tag">HP</span><div class="hp-bar' + hpCls + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + hpPct + '" aria-label="야생 포켓몬 체력"><span style="width:' + hpPct + '%"></span></div><span class="hp-num">' + hpPct + '%</span></div>' +
+          '<div class="wild-head"><span class="tier-badge ' + tierOf(b.wild) + '">' + ti.badge + '</span><span class="combatant-name">야생 ' + esc(b.wild.name) + '</span></div>' +
+          '<div class="hp-row"><span class="hp-tag">HP</span><div class="hp-bar' + hpCls + '" role="progressbar" aria-valuemin="0" aria-valuemax="' + b.maxHp + '" aria-valuenow="' + b.hp + '" aria-label="야생 포켓몬 체력"><span style="width:' + hpPct + '%"></span></div><span class="hp-num">' + b.hp + ' / ' + b.maxHp + '</span></div>' +
         '</div>' +
         (capturing
           ? '<div class="capture-stage"><div class="monball" role="img" aria-label="몬스터볼"><span class="monball-btn"></span></div><p class="capture-text">몬스터볼이 흔들흔들…</p></div>'
@@ -2425,7 +2920,9 @@
       '</div>' +
       '<div class="partner-zone">' +
         '<div class="partner-sprite' + (b.phase === 'correct' ? ' attacking' : '') + (wrongHit ? ' hit' : '') + '"><img src="' + b.partner.img + '" alt="' + esc(b.partner.name) + '"></div>' +
-        '<div class="partner-info"><span class="combatant-name">' + esc(b.partner.name) + '</span><span class="heart-row" aria-label="하트 ' + b.hearts + '개 남음">' + heartsHTML(b.hearts, b.maxHearts) + '</span></div>' +
+        '<div class="partner-info"><span class="combatant-name">' + esc(b.partner.name) + '</span><span class="heart-row" aria-label="하트 ' + b.hearts + '개 남음">' + heartsHTML(b.hearts, b.maxHearts) + '</span>' +
+          '<span class="fighter-skill" aria-label="선택한 기술 ' + esc(curMove.name) + '"><span class="fs-ico" aria-hidden="true">⚡</span>' + esc(curMove.name) + '<em>' + esc(curMove.badge) + '</em></span>' +
+        '</div>' +
       '</div>' +
     '</div>';
 
@@ -2523,6 +3020,7 @@
       '<div class="result-stat"><b>' + b.score + '방</b><span>맞힌 문제</span></div>' +
       '<div class="result-stat"><b>' + b.maxCombo + '콤보</b><span>최고 콤보</span></div>' +
       (b.win ? '<div class="result-stat"><b>+' + b.captureBonus + ' XP</b><span>포획 보너스</span></div>' : '') +
+      (b.win ? '<div class="result-stat energy-stat"><b>+' + b.energyGain + ' ⚡</b><span>합체 에너지</span></div>' : '') +
       (b.win ? '<div class="result-stat"><b>' + state.stats.battleWins + '승</b><span>배틀 승리</span></div>' : '') +
       (b.graduatedCount ? '<div class="result-stat"><b>' + b.graduatedCount + '개</b><span>오답 노트 졸업</span></div>' : '') +
     '</div>';
@@ -2798,6 +3296,8 @@
       mg.newRecord = true;
       state.stats.matchBestSec = mg.elapsedDisplay;
     }
+    // 짝 맞추기 클리어: 합체 에너지 +1
+    mg.energyGain = addFusionEnergy(1);
     quizPhase = 'result';
     commitChange();
     scrollTop();
@@ -2823,6 +3323,7 @@
         '<div class="result-stat"><b>' + (state.stats.matchBestSec > 0 ? fmtSec(state.stats.matchBestSec) : '-') + '</b><span>최고 기록</span></div>' +
         '<div class="result-stat"><b>' + mg.maxCombo + '콤보</b><span>최고 콤보</span></div>' +
         '<div class="result-stat"><b>+' + mg.xpGain + ' XP</b><span>획득 XP</span></div>' +
+        (mg.energyGain ? '<div class="result-stat energy-stat"><b>+' + mg.energyGain + ' ⚡</b><span>합체 에너지</span></div>' : '') +
         '<div class="result-stat"><b>' + mg.wrongAttempts + '번</b><span>틀린 횟수</span></div>' +
       '</div>' +
       '<div class="result-actions">' +
@@ -3109,6 +3610,9 @@
       state.stats.oxBestScore = g.correctCount;
     }
     g.accuracy = g.answeredCount ? Math.round((g.correctCount * 100) / g.answeredCount) : 0;
+    // OX 완료: 5문제 이상 정답 +1 · 15문제 이상 정답 +2
+    var oxEnergy = g.correctCount >= 15 ? 2 : (g.correctCount >= 5 ? 1 : 0);
+    g.energyGain = oxEnergy ? addFusionEnergy(oxEnergy) : 0;
     commitChange();
     scrollTop();
     if (g.newRecord) {
@@ -3149,6 +3653,7 @@
         '<div class="result-stat"><b>' + pct + '%</b><span>정답률</span></div>' +
         '<div class="result-stat"><b>' + g.maxCombo + '콤보</b><span>최고 콤보</span></div>' +
         '<div class="result-stat"><b>+' + g.xpGain + ' XP</b><span>획득 XP</span></div>' +
+        (g.energyGain ? '<div class="result-stat energy-stat"><b>+' + g.energyGain + ' ⚡</b><span>합체 에너지</span></div>' : '') +
         (g.graduated ? '<div class="result-stat"><b>' + g.graduated + '개</b><span>오답 노트 졸업</span></div>' : '') +
       '</div>' +
       (wrongList ? '<div class="result-wrong"><h3>📕 오답 노트에 담긴 단어</h3><ul>' + wrongList + '</ul></div>' : '') +
@@ -3234,6 +3739,10 @@
       ? '<button type="button" class="btn yellow small dex-evo-btn" data-evolve="' + p.line + '">✨ 진화하기!</button>'
       : '';
     var stageTag = p.stage > 0 ? '<span class="dex-stage">✦ ' + (p.stage === 1 ? '1차 진화' : '최종 진화') + '</span>' : '';
+    var lockedPctText;
+    if (p.stage > 0 && pct >= 100) lockedPctText = '✨ 진화 준비 완료!';
+    else if (p.recipeId && pct >= 100) lockedPctText = '재료 포켓몬을 모아요!';
+    else lockedPctText = pr[0] + ' / ' + pr[1] + esc(pr[2]) + ' (' + pct + '%)';
     var card;
     if (done) {
       card = '' +
@@ -3244,6 +3753,8 @@
           '<span class="dex-no">No.' + p.no + '</span>' +
           '<span class="dex-name">' + esc(p.name) + '</span>' +
           '<span class="dex-cond">✅ ' + esc(p.cond) + '</span>' +
+          '<span class="dex-pbar"><span class="bar mini"><span style="width:100%"></span></span></span>' +
+          '<span class="dex-pct">' + pr[0] + ' / ' + pr[1] + esc(pr[2]) + ' 달성</span>' +
         '</button>';
     } else {
       card = '' +
@@ -3255,7 +3766,7 @@
           '<span class="dex-name">???</span>' +
           '<span class="dex-cond">' + esc(p.cond) + '</span>' +
           '<div class="dex-pbar"><div class="bar mini"><span style="width:' + pct + '%"></span></div></div>' +
-          '<span class="dex-pct">' + ((p.stage > 0 && pct >= 100) ? '✨ 진화 준비 완료!' : (pr[0] + ' / ' + pr[1] + esc(pr[2]) + ' (' + pct + '%)')) + '</span>' +
+          '<span class="dex-pct">' + lockedPctText + '</span>' +
         '</div>';
     }
     if (!evoBtn) return card;
@@ -3270,20 +3781,57 @@
     el.innerHTML = '' +
       '<div class="sec-head"><div><h2 class="sec-title">⭐ 포켓몬 도감</h2><p class="sec-sub">어휘를 외우고 퀴즈를 풀면 포켓몬 친구들이 해금돼요!</p></div></div>' +
       '<div class="panel">' +
-        '<div class="dex-progress">' +
-          '<div class="prog-head"><span class="prog-name">도감 완성도</span><span class="prog-val"><b>' + unlocked + '/' + POKEMON.length + '</b>마리</span></div>' +
-          '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="도감 완성도"><span style="width:' + pct + '%"></span></div>' +
+          '<div class="dex-progress">' +
+            '<div class="prog-head"><span class="prog-name">도감 완성도</span><span class="prog-val"><b>' + unlocked + '/' + POKEMON.length + '</b>마리</span></div>' +
+            '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="도감 완성도"><span style="width:' + pct + '%"></span></div>' +
+          '</div>' +
+          '<div class="dex-energy-bar"><span class="energy-badge">⚡ 합체 에너지 <b>' + fusionEnergyNow() + '</b></span><span class="energy-hint">합체·폼체인지에 모아요!</span></div>' +
         '</div>' +
-      '</div>' +
       '<div class="sec-head"><h2 class="sec-title">포켓몬 친구들</h2><span class="sec-sub">🔒 잠긴 친구는 실루엣으로 보여요</span></div>' +
       '<div class="dex-grid">' + POKEMON.map(dexCardHTML).join('') + '</div>' +
       '<p class="dex-tip" style="margin-top:14px">공식 포켓몬 그림 ' + POKEMON.length + '종 · 조건을 채우면 해금되고, 도감 카드를 누르면 성장·진화를 볼 수 있어요.</p>';
   }
 
+  /* 합체·폼체인지 카드 (상세 모달 안) — 에너지 게이지 · 조건 체크리스트 · 실행 버튼 */
+  var lastPokemonModalId = null;
+  function fusionChecksHTML(r) {
+    var out = r.req.map(function (id) {
+      var q = formById(id);
+      if (!q) return '';
+      var ok = isUnlocked(q);
+      return '<li class="fusion-check ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅' : '🔒') + ' ' + esc(q.name) + (ok ? ' 보유' : ' 필요') + '</li>';
+    }).join('');
+    var eOk = recipeEnergyReady(r);
+    out += '<li class="fusion-check ' + (eOk ? 'ok' : 'no') + '">' + (eOk ? '✅' : '⏳') + ' ⚡ 합체 에너지 ' + Math.min(fusionEnergyNow(), r.energy) + ' / ' + r.energy + '</li>';
+    return out;
+  }
+  function fusionCardHTML(r) {
+    var done = fused(r.id);
+    var target = formById(r.id);
+    var eNow = Math.min(fusionEnergyNow(), r.energy);
+    var ePct = Math.min(100, Math.round((eNow * 100) / r.energy));
+    var ready = canFuse(r);
+    var btn = done
+      ? '<div class="fusion-done">✅ ' + esc(target ? target.name : r.title) + ' 합체 완료! 도감에 등록됐어요</div>'
+      : '<button type="button" class="btn yellow big fusion-btn" data-fuse="' + r.id + '"' + (ready ? '' : ' disabled') + '>' + r.button + (target ? ' ' + esc(target.name) : '') + '</button>' +
+        (ready ? '' : '<span class="poke-sub fusion-hint">조건을 모두 채우면 버튼이 열여요!</span>');
+    return '<div class="poke-row fusion-card' + (done ? ' done' : '') + '" data-recipe="' + r.id + '">' +
+      '<div class="poke-row-head"><span>' + (r.kind === 'form' ? '👑 폼체인지' : '⚡ 합체') + '</span><b>' + esc(r.title) + '</b></div>' +
+      (target ? '<img class="fusion-target-img" src="' + target.img + '" alt="' + esc(target.name) + '">' : '') +
+      '<div class="fusion-gauge">' +
+        '<div class="bar mini"><span style="width:' + ePct + '%"></span></div>' +
+        '<span class="poke-sub">필요 에너지 ' + r.energy + ' / 현재 ' + fusionEnergyNow() + '</span>' +
+      '</div>' +
+      '<ul class="fusion-checks">' + fusionChecksHTML(r) + '</ul>' +
+      btn +
+    '</div>';
+  }
+
   /* 전용 포켓몬 상세 모달 — 도감 카드 탭 / 배틀 파트너 ‘✨ 성장·진화 보기’ 공통 사용 */
-  function openPokemonModal(id) {
+  function openPokemonModal(id, justFused) {
     var p = formById(id);
     if (!p) return;
+    lastPokemonModalId = p.id;
     var pr = p.progress();
     var cur = currentForm(p.line);
     var base = formByStage(p.line, 0);
@@ -3302,12 +3850,37 @@
       chainHTML = '<p class="dex-note">' + (p.legend ? '진화 없는 전설 포켓몬 · 기술 강화로 성장' : '진화 없는 포켓몬 · 기술 강화로 성장') + '</p>';
     }
 
-    var dmg = battleBaseDamage(p.line);
+    var baseDmgNow = battleBaseDamage(p.line);
+    var selIdx = selectedSkillIndex(p.line);
+    var moveList = movesFor(p);
+    var curMove = moveList[selIdx] || moveList[0];
+    if (curMove.reqLv > lv) curMove = moveList[0];
+    var dmg = baseDmgNow + (curMove && curMove.kind === 'power' ? 5 : 0);
     var nextXp = techNextXp(p.line);
     var xpNow = Number(state.stats.xp) || 0;
     var nextHTML = (nextXp === null || nextXp === undefined)
       ? '최고 레벨이에요!'
       : ('다음 Lv.' + (lv + 1) + '까지 XP ' + nextXp + ' (지금 ' + xpNow + ' XP)');
+
+    // 기술 선택 카드 4개 (1번 안정형 · 2번 강타형 · 3번 콤보형 · 4번 보스킬러)
+    var canPickPartner = !!(base && partnerAvailable(base));
+    var movesHTML = '<div class="poke-row move-box">' +
+      '<div class="poke-row-head"><span>🎯 기술 선택</span><b>' + esc(curMove.name) + ' · ' + esc(curMove.label) + '</b></div>' +
+      '<div class="move-grid">' + moveList.map(function (mv) {
+        var usable = mv.reqLv <= lv && canPickPartner;
+        var active = usable && mv.idx === selIdx;
+        return '<button type="button" class="move-card ' + mv.kind + (active ? ' active' : '') + (usable ? '' : ' locked') + '" data-movesel="' + p.line + '|' + mv.idx + '" aria-pressed="' + (active ? 'true' : 'false') + '"' + (usable ? '' : ' disabled') + '>' +
+          '<span class="move-no">' + (mv.idx + 1) + '번</span>' +
+          '<span class="move-name">' + esc(mv.name) + '</span>' +
+          '<span class="move-eff">' + esc(mv.effect) + '</span>' +
+          '<span class="move-req">' + (usable ? (active ? '✓ 선택됨' : '눌러서 선택') : '🔒 Lv.' + mv.reqLv + ' · ' + mv.reqXp + ' XP') + '</span>' +
+        '</button>';
+      }).join('') + '</div>' +
+    '</div>';
+
+    var fusionHTML = '';
+    var recipes = recipesForPokemon(p.id);
+    if (recipes.length) fusionHTML = recipes.map(fusionCardHTML).join('');
 
     var actions = '';
     if (base && partnerAvailable(base)) {
@@ -3323,9 +3896,10 @@
 
     var html = '' +
       '<div class="poke-modal">' +
+        (justFused ? '<div class="fusion-success" role="status">🎉 ' + esc(p.name) + (p.recipeId ? ' 등장!' : ' 합체 성공!') + ' 도감에 등록됐어요 · 이제 배틀 파트너로 선택할 수 있어요!</div>' : '') +
         '<div class="dex-hero">' +
           '<img src="' + p.img + '" alt="' + esc(p.name) + '">' +
-          '<span class="chip grade">No.' + p.no + '</span>' +
+          '<div class="poke-hero-chips"><span class="chip grade">No.' + p.no + '</span><span class="chip tier-chip ' + tierOf(p) + '">' + TIER_INFO[tierOf(p)].badge + ' · HP ' + wildHpOf(p) + '</span></div>' +
           '<h3>' + esc(p.name) + '</h3>' +
           '<p>' + esc(p.desc) + '</p>' +
         '</div>' +
@@ -3343,6 +3917,8 @@
               '<span class="poke-stat">' + nextHTML + '</span>' +
             '</div>' +
           '</div>' +
+          movesHTML +
+          fusionHTML +
         '</div>' +
         (actions ? '<div class="poke-actions">' + actions + '</div>' : '') +
         '<div class="modal-actions"><button type="button" class="btn ghost" data-modal="close">닫기</button></div>' +

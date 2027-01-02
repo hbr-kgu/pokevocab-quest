@@ -2229,3 +2229,206 @@ body.in-battle .battle-arena {
   body.in-battle .submit-btn { min-height: 48px; padding: 0 10px; font-size: 0.95rem; border-radius: 14px; }
   body.in-battle .skill-line { margin: 1px 2px 2px; padding: 3px 10px; font-size: 12.5px; }
 }
+
+/* ==========================================================================
+   ⚔️ 도감 42종 · 합체 에너지 · 기술 선택 · 등급별 배틀 스케일링 (2027-01-02)
+   ========================================================================== */
+
+/* ---------- 합체 에너지 배지 (홈 히어로 · 도감 상단) ---------- */
+.pill.energy-pill { background: linear-gradient(135deg, #FFF0BC, var(--yellow-soft)); border-color: transparent; color: #7A5600; }
+@media (prefers-color-scheme: dark) { .pill.energy-pill { color: var(--yellow); } }
+.dex-energy-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1.5px dashed var(--line);
+}
+.energy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--yellow), #FFE9A8);
+  color: #3A2A00;
+  font-size: 0.86rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.energy-badge b { font-size: 1.02rem; }
+.energy-hint { font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); }
+
+/* ---------- 도감 카드 진행 바: 해금 카드에서도 span으로 표시 ---------- */
+.dex-card .dex-pbar { display: block; }
+.dex-card .dex-pbar .bar { display: block; }
+
+/* ---------- 배틀: 상대 등급 배지 · HP 숫자 · 내 파트너 기술 배지 ---------- */
+.wild-head { display: flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; }
+.wild-head .combatant-name { flex: 1 1 auto; min-width: 0; }
+.tier-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: var(--surface-3);
+  color: var(--ink-soft);
+}
+.tier-badge.normal { background: #E3F4E8; color: #1F7A4C; }
+.tier-badge.elite { background: var(--sky-soft); color: #0F5E9E; }
+.tier-badge.legend { background: var(--purple-soft); color: var(--purple); }
+.tier-badge.boss { background: linear-gradient(135deg, #FFD45E, #FFB347); color: #4A2A00; }
+@media (prefers-color-scheme: dark) {
+  .tier-badge.normal { background: #1D3A2B; color: #8BE5B4; }
+  .tier-badge.elite { background: #173456; color: #9BD3FF; }
+  .tier-badge.legend { background: #2E2856; color: #C9C0FF; }
+  .tier-badge.boss { color: #3A2400; }
+}
+.hp-num { min-width: 46px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fighter-skill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--yellow-soft);
+  color: #7A5600;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.5;
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media (prefers-color-scheme: dark) { .fighter-skill { color: var(--yellow); } }
+.fighter-skill .fs-ico { flex: none; }
+.fighter-skill em {
+  flex: none;
+  font-style: normal;
+  padding: 0 4px;
+  margin-left: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  color: var(--ink-soft);
+  font-size: 0.56rem;
+}
+@media (prefers-color-scheme: dark) { .fighter-skill em { background: rgba(0, 0, 0, 0.32); } }
+.skill-bonus {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--coral);
+  color: #FFFFFF;
+  font-size: 0.72em;
+  font-weight: 800;
+  vertical-align: middle;
+}
+.result-stat.energy-stat b { color: #B97800; }
+@media (prefers-color-scheme: dark) { .result-stat.energy-stat b { color: var(--yellow); } }
+
+/* ---------- 상세 모달: 등급 칩 · 기술 선택 카드 ---------- */
+.poke-hero-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.chip.tier-chip { background: var(--surface-3); color: var(--ink-soft); }
+.chip.tier-chip.normal { background: #E3F4E8; color: #1F7A4C; }
+.chip.tier-chip.elite { background: var(--sky-soft); color: #0F5E9E; }
+.chip.tier-chip.legend { background: var(--purple-soft); color: var(--purple); }
+.chip.tier-chip.boss { background: linear-gradient(135deg, #FFD45E, #FFB347); color: #4A2A00; }
+@media (prefers-color-scheme: dark) {
+  .chip.tier-chip.normal { background: #1D3A2B; color: #8BE5B4; }
+  .chip.tier-chip.elite { background: #173456; color: #9BD3FF; }
+  .chip.tier-chip.legend { background: #2E2856; color: #C9C0FF; }
+}
+.move-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.move-card {
+  display: grid;
+  gap: 1px;
+  justify-items: start;
+  text-align: left;
+  min-height: 76px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.15s, background 0.15s;
+}
+.move-card:active:not(:disabled) { transform: scale(0.98); }
+.move-card .move-no { font-size: 0.62rem; font-weight: 800; color: var(--ink-faint); letter-spacing: 0.02em; }
+.move-card .move-name { font-size: 0.9rem; font-weight: 800; color: var(--navy); line-height: 1.25; overflow-wrap: anywhere; }
+.move-card .move-eff { font-size: 0.68rem; font-weight: 700; color: var(--ink-soft); line-height: 1.32; }
+.move-card .move-req { margin-top: 2px; font-size: 0.64rem; font-weight: 800; color: var(--sky-deep); }
+.move-card.power .move-req { color: #C25E00; }
+.move-card.combo .move-req { color: #A0468E; }
+.move-card.boss .move-req { color: #9E3B33; }
+.move-card.active {
+  border-color: var(--sky);
+  background: var(--sky-soft);
+  box-shadow: 0 0 0 3px var(--sky-soft);
+}
+.move-card.active .move-req { color: var(--sky-deep); }
+.move-card.locked { opacity: 0.62; background: var(--surface-2); cursor: default; }
+.move-card.locked .move-name { color: var(--ink-faint); }
+
+/* ---------- 상세 모달: 합체·폼체인지 카드 ---------- */
+.fusion-card { background: linear-gradient(135deg, var(--purple-soft), var(--surface-2) 72%); border-color: color-mix(in srgb, var(--purple) 30%, var(--line)); }
+.fusion-card.done { border-color: var(--ok); background: linear-gradient(135deg, var(--ok-soft), var(--surface-2) 72%); }
+.fusion-target-img {
+  align-self: center;
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 9px rgba(29, 43, 74, 0.18));
+}
+.fusion-gauge { display: grid; gap: 3px; }
+.fusion-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.fusion-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+}
+.fusion-check.ok { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); background: var(--ok-soft); color: var(--ok); }
+.fusion-check.no { color: var(--ink-faint); }
+.fusion-hint { text-align: center; }
+.fusion-done { text-align: center; font-size: 0.86rem; font-weight: 800; color: var(--ok); padding: 6px 0 2px; }
+.fusion-success {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--yellow), #FFE9A8);
+  color: #3A2A00;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* ---------- 아주 좁은 화면(≤760px) 배틀 컴팩트: 등급 배지·HP 숫자·기술 배지 ---------- */
+@media (max-width: 760px) {
+  body.in-battle .wild-head { gap: 4px; }
+  body.in-battle .tier-badge { padding: 1px 5px; font-size: 0.56rem; }
+  body.in-battle .hp-num { min-width: 0; font-size: 0.58rem; letter-spacing: -0.01em; }
+  body.in-battle .fighter-skill { padding: 0 5px; font-size: 0.56rem; }
+  body.in-battle .fighter-skill em { font-size: 0.5rem; padding: 0 3px; }
+}
+@media (max-width: 360px) {
+  body.in-battle .tier-badge { font-size: 0.52rem; }
+  body.in-battle .hp-num { font-size: 0.54rem; }
+  body.in-battle .fighter-skill { font-size: 0.52rem; }
+}
