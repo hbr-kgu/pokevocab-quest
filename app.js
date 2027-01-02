@@ -46,10 +46,10 @@
 
   /* 배틀 상대 등급별 HP · 포획 보너스 XP · 합체 에너지 */
   var TIER_INFO = {
-    normal: { key: 'normal', label: '일반', badge: '일반', hp: 100, captureXp: 25, energy: 1 },
-    elite:  { key: 'elite', label: '강적', badge: '강적', hp: 150, captureXp: 40, energy: 2 },
-    legend: { key: 'legend', label: '전설', badge: '전설', hp: 220, captureXp: 60, energy: 3 },
-    boss:   { key: 'boss', label: '보스', badge: '👑 보스', hp: 300, captureXp: 80, energy: 5 }
+    normal: { key: 'normal', label: '일반', badge: '일반', hp: 100, captureXp: 15, energy: 1 },
+    elite:  { key: 'elite', label: '강적', badge: '강적', hp: 150, captureXp: 25, energy: 2 },
+    legend: { key: 'legend', label: '전설', badge: '전설', hp: 220, captureXp: 40, energy: 3 },
+    boss:   { key: 'boss', label: '보스', badge: '👑 보스', hp: 300, captureXp: 55, energy: 5 }
   };
 
   /* 기술 4종: 1번(Lv.1 안정형) · 2번(Lv.2 강타형 +5) · 3번(Lv.3 콤보형 2콤보 이상 +10) · 4번(Lv.4 보스킬러 전설·보스 상대 +14)
@@ -498,6 +498,10 @@
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function fmtXp(n) {
+    n = Number(n) || 0;
+    return (n >= 0 ? '+' : '') + n + ' XP';
   }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function dateStr(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
@@ -1040,6 +1044,11 @@
     s.mastered = (raw.mastered && typeof raw.mastered === 'object') ? raw.mastered : {};
     s.removed = (raw.removed && typeof raw.removed === 'object') ? raw.removed : {};
     s.wrong = (raw.wrong && typeof raw.wrong === 'object') ? raw.wrong : {};
+    // 오답 노트 졸업 보너스(+5 XP)는 단어당 최초 1회: 이미 졸업한 기존 단어는 지급 완료로 표시
+    Object.keys(s.wrong).forEach(function (id) {
+      var wr = s.wrong[id];
+      if (wr && typeof wr === 'object' && Number(wr.grad) > 0) wr.gradBonusPaid = true;
+    });
     var st = raw.stats && typeof raw.stats === 'object' ? raw.stats : {};
     var d = defaultStats();
     ['xp', 'quizCount', 'perfectCount', 'attempts', 'correct', 'battleWins', 'bestCombo', 'oxBestScore'].forEach(function (k) {
@@ -1692,11 +1701,16 @@
       var cLast = Number(c.last) || 0, cGrad = Number(c.grad) || 0;
       var cur = state.wrong[id] || { c: 0, last: 0, grad: 0 };
       var curLast = Number(cur.last) || 0, curGrad = Number(cur.grad) || 0;
+      // 졸업 보너스 지급 여부(gradBonusPaid)는 || 합집합 — 여러 기기에서 중복 지급 방지
+      var paid = c.gradBonusPaid === true || cur.gradBonusPaid === true || cGrad > 0 || curGrad > 0;
       var cTime = Math.max(cLast, cGrad), curTime = Math.max(curLast, curGrad);
       if (cTime > curTime) {
-        state.wrong[id] = { c: Math.max(Number(c.c) || 0, Number(cur.c) || 0), last: cLast, grad: cGrad };
-      } else if ((Number(c.c) || 0) > (Number(cur.c) || 0)) {
-        cur.c = Number(c.c) || 0;
+        var rec = { c: Math.max(Number(c.c) || 0, Number(cur.c) || 0), last: cLast, grad: cGrad };
+        if (paid) rec.gradBonusPaid = true;
+        state.wrong[id] = rec;
+      } else {
+        if ((Number(c.c) || 0) > (Number(cur.c) || 0)) cur.c = Number(c.c) || 0;
+        if (paid) cur.gradBonusPaid = true;
       }
     });
   }
@@ -2523,7 +2537,7 @@
       '<div class="quiz-head">' +
         '<button type="button" class="btn ghost small" id="quizQuitBtn">← 그만하기</button>' +
         '<div class="bar mini" style="width:100%"><span style="width:' + pct + '%"></span></div>' +
-        '<span class="quiz-count">' + (quiz.index + 1) + ' / ' + quiz.total + ' · <span class="quiz-xp">⭐ +' + quiz.xpGain + ' XP</span></span>' +
+        '<span class="quiz-count">' + (quiz.index + 1) + ' / ' + quiz.total + ' · <span class="quiz-xp">⭐ ' + fmtXp(quiz.xpGain) + '</span></span>' +
       '</div>';
 
     var prompt = '';
@@ -2569,9 +2583,9 @@
       var title = q.correct ? ['정답이에요! 🎉', '딱 맞았어요! ⚡', '최고예요! 🌟', '완벽해요! 🏆'][quiz.index % 4] : '아쉬워요! 정답을 확인해요';
       var more = '';
       if (q.correct) {
-        more = '<p class="fb-note">⭐ +5 XP' + (graduated ? ' · 오답 노트 졸업! 🎓 +5 XP' : '') + '</p>';
+        more = '<p class="fb-note">⭐ +5 XP' + (graduated ? ' · 오답 노트 졸업! 🎓' + (q.gradBonus ? ' +5 XP' : '') : '') + '</p>';
       } else {
-        more = '<p class="fb-note">📕 오답 노트에 저장했어요. 나중에 다시 맞히면 졸업!</p>';
+        more = '<p class="fb-note">' + (q.xpPenalty ? '⭐ -' + q.xpPenalty + ' XP · ' : '') + '📕 오답 노트에 저장했어요. 나중에 다시 맞히면 졸업!</p>';
       }
       feedback = '' +
         '<div class="feedback ' + (q.correct ? 'ok' : 'no') + '">' +
@@ -2612,7 +2626,7 @@
         '<h2 class="result-score">' + score + ' / ' + total + ' 문제 맞혔어요!</h2>' +
         '<p class="result-msg">' + msg + '</p>' +
         '<div class="result-stats">' +
-          '<div class="result-stat"><b>+' + quiz.xpGain + ' XP</b><span>획득 XP</span></div>' +
+          '<div class="result-stat"><b>' + fmtXp(quiz.xpGain) + '</b><span>획득 XP</span></div>' +
           '<div class="result-stat candy-stat"><b>+' + (quiz.candyGain || 0) + ' 🍬</b><span>이상한 사탕</span></div>' +
           '<div class="result-stat"><b>' + pct + '%</b><span>정답률</span></div>' +
           (quiz.perfectBonus ? '<div class="result-stat"><b>+' + quiz.perfectBonus + ' XP</b><span>만점 보너스</span></div>' : '') +
@@ -2660,6 +2674,9 @@
     q.selected = key;
     q.correct = key === q.wordId;
     q.graduatedThisQuestion = false;
+    q.gradBonus = 0;
+    q.xpPenalty = 0;
+    q.xpGain = 0;
     recordDay(now);
     state.stats.attempts += 1;
     if (q.correct) {
@@ -2667,17 +2684,32 @@
       state.stats.correct += 1;
       state.stats.xp += 5;
       quiz.xpGain += 5;
+      q.xpGain += 5;
       var wr = state.wrong[w.id];
       if (wr && (!wr.grad || Number(wr.grad) < Number(wr.last || 0))) {
         wr.grad = now;
-        state.stats.xp += 5;
-        quiz.xpGain += 5;
         quiz.graduatedThisQuiz += 1;
         q.graduatedThisQuestion = true;
+        // 졸업 보너스 +5 XP는 단어당 최초 1회만
+        if (!wr.gradBonusPaid) {
+          wr.gradBonusPaid = true;
+          state.stats.xp += 5;
+          quiz.xpGain += 5;
+          q.xpGain += 5;
+          q.gradBonus = 5;
+        }
       }
       confettiBurst();
       sfxCorrect();
     } else {
+      // 오답 시 XP -2 (최소 0 유지)
+      var penalty = Math.min(2, state.stats.xp);
+      if (penalty > 0) {
+        state.stats.xp -= penalty;
+        quiz.xpGain -= penalty;
+        q.xpGain -= penalty;
+      }
+      q.xpPenalty = penalty;
       var cur = state.wrong[w.id] || { c: 0, last: 0, grad: 0 };
       cur.c = Number(cur.c || 0) + 1;
       cur.last = now;
@@ -2980,6 +3012,9 @@
     q.answered = true;
     q.selected = key;
     q.correct = key === q.wordId;
+    q.graduated = false;
+    q.gradBonus = 0;
+    q.xpPenalty = 0;
     recordDay(now);
     state.stats.attempts += 1;
     if (q.correct) {
@@ -3002,13 +3037,18 @@
       q.dmg = q.crit ? Math.round(flat * 1.5) : flat;
       q.baseDmg = baseDmg;
       battle.hp = Math.max(0, battle.hp - q.dmg);
-      var gain = q.crit ? 12 : 8; // 정답 +8 XP · 3콤보 크리티컬 +12 XP
+      var gain = q.crit ? 8 : 5; // 정답 +5 XP · 3콤보 크리티컬 +8 XP
       var wr = state.wrong[w.id];
       if (wr && (!wr.grad || Number(wr.grad) < Number(wr.last || 0))) {
         wr.grad = now;
         q.graduated = true;
-        gain += 5;
         battle.graduatedCount += 1;
+        // 졸업 보너스 +5 XP는 단어당 최초 1회만
+        if (!wr.gradBonusPaid) {
+          wr.gradBonusPaid = true;
+          gain += 5;
+          q.gradBonus = 5;
+        }
       }
       state.stats.xp += gain;
       battle.xpGain += gain;
@@ -3023,6 +3063,13 @@
     } else {
       battle.combo = 0;
       battle.hearts = Math.max(0, battle.hearts - 1);
+      // 오답 시 XP -2 (최소 0 유지)
+      var penalty = Math.min(2, state.stats.xp);
+      if (penalty > 0) {
+        state.stats.xp -= penalty;
+        battle.xpGain -= penalty;
+      }
+      q.xpPenalty = penalty;
       var cur = state.wrong[w.id] || { c: 0, last: 0, grad: 0 };
       cur.c = Number(cur.c || 0) + 1;
       cur.last = now;
@@ -3115,7 +3162,7 @@
     var head = '<div class="quiz-head">' +
       '<button type="button" class="btn ghost small" id="battleQuitBtn">← 그만하기</button>' +
       '<div class="battle-status">' + comboPill + '</div>' +
-      '<span class="quiz-count">⭐ +' + b.xpGain + ' XP</span>' +
+      '<span class="quiz-count">⭐ ' + fmtXp(b.xpGain) + '</span>' +
     '</div>';
 
     var ti = TIER_INFO[tierOf(b.wild)] || TIER_INFO.normal;
@@ -3190,7 +3237,7 @@
       var feedback = '';
       if (answered) {
         if (q.correct) {
-          var note = '⭐ +' + q.xpGain + ' XP' + (q.graduated ? ' · 오답 노트 졸업! 🎓 +5 XP' : '');
+          var note = '⭐ +' + q.xpGain + ' XP' + (q.graduated ? ' · 오답 노트 졸업! 🎓' + (q.gradBonus ? ' +5 XP' : '') : '');
           var nextLabel = q.finish ? '🔴 몬스터볼 던지기!' : '다음 문제 →';
           var nextId = q.finish ? 'battleThrowBtn' : 'battleNextBtn';
           feedback = '<div class="feedback ok">' +
@@ -3207,7 +3254,7 @@
             '<p class="fb-answer">정답: <b>' + esc(q.type === 'meaning' ? w.meaning : w.word) + '</b></p>' +
             '<div class="fb-word">' + esc(w.word) + '<small>' + esc(w.chosung) + '</small></div>' +
             '<p>' + esc(w.meaning) + '</p>' +
-            '<p class="fb-note">📕 오답 노트에 저장했어요. ' + (dead ? '하트를 모두 잃었어요…' : '하트 ' + b.hearts + '개 남음!') + '</p>' +
+            '<p class="fb-note">' + (q.xpPenalty ? '⭐ -' + q.xpPenalty + ' XP · ' : '') + '📕 오답 노트에 저장했어요. ' + (dead ? '하트를 모두 잃었어요…' : '하트 ' + b.hearts + '개 남음!') + '</p>' +
             '<button type="button" class="btn primary" id="battleNextBtn">' + (dead ? '배틀 결과 보기 →' : '다음 문제 →') + '</button>' +
           '</div>';
         }
@@ -3240,7 +3287,7 @@
         '<p class="result-msg">야생 ' + esc(b.wild.name) + '에게 져 버렸어요. 다시 도전해 봐요!</p>';
     }
     var statsHTML = '<div class="result-stats">' +
-      '<div class="result-stat"><b>+' + b.xpGain + ' XP</b><span>획득 XP</span></div>' +
+      '<div class="result-stat"><b>' + fmtXp(b.xpGain) + '</b><span>획득 XP</span></div>' +
       (b.win && b.candyGain ? '<div class="result-stat candy-stat"><b>+' + b.candyGain + ' 🍬</b><span>이상한 사탕</span></div>' : '') +
       '<div class="result-stat"><b>' + b.score + '방</b><span>맞힌 문제</span></div>' +
       '<div class="result-stat"><b>' + b.maxCombo + '콤보</b><span>최고 콤보</span></div>' +
@@ -3421,7 +3468,7 @@
       '<div class="quiz-head">' +
         '<button type="button" class="btn ghost small" id="matchQuitBtn">← 그만하기</button>' +
         '<div class="match-hud"><span class="match-timer" id="matchTimer">' + fmtSec(mg.elapsed) + '</span><span class="match-combo" id="matchCombo">' + (mg.combo >= 2 ? '🔥 ' + mg.combo + '콤보' : mg.matchedPairs + ' / 4 짝') + '</span></div>' +
-        '<span class="quiz-xp" id="matchXp">⭐ +' + mg.xpGain + ' XP</span>' +
+        '<span class="quiz-xp" id="matchXp">⭐ ' + fmtXp(mg.xpGain) + '</span>' +
       '</div>' +
       '<div class="match-grid" id="matchGrid">' + cardsHTML + '</div>' +
       '<p class="match-tip">카드를 눌러 뒤집고, 단어와 뜻을 짝지어 보세요! 짝을 맞추면 파스텔 초록색으로 고정돼요.</p>';
@@ -3433,7 +3480,7 @@
     var c = document.getElementById('matchCombo');
     if (c) c.textContent = mg.combo >= 2 ? '🔥 ' + mg.combo + '콤보' : mg.matchedPairs + ' / 4 짝';
     var x = document.getElementById('matchXp');
-    if (x) x.textContent = '⭐ +' + mg.xpGain + ' XP';
+    if (x) x.textContent = '⭐ ' + fmtXp(mg.xpGain);
   }
 
   function flipMatchCard(idx) {
@@ -3548,7 +3595,7 @@
         '<div class="result-stat"><b>' + fmtSec(mg.elapsedDisplay) + '</b><span>걸린 시간</span></div>' +
         '<div class="result-stat"><b>' + (state.stats.matchBestSec > 0 ? fmtSec(state.stats.matchBestSec) : '-') + '</b><span>최고 기록</span></div>' +
         '<div class="result-stat"><b>' + mg.maxCombo + '콤보</b><span>최고 콤보</span></div>' +
-        '<div class="result-stat"><b>+' + mg.xpGain + ' XP</b><span>획득 XP</span></div>' +
+        '<div class="result-stat"><b>' + fmtXp(mg.xpGain) + '</b><span>획득 XP</span></div>' +
         (mg.candyGain ? '<div class="result-stat candy-stat"><b>+' + mg.candyGain + ' 🍬</b><span>이상한 사탕</span></div>' : '') +
         (mg.energyGain ? '<div class="result-stat energy-stat"><b>+' + mg.energyGain + ' ⚡</b><span>합체 에너지</span></div>' : '') +
         '<div class="result-stat"><b>' + mg.wrongAttempts + '번</b><span>틀린 횟수</span></div>' +
@@ -3736,8 +3783,8 @@
     var feedback = '';
     if (answered) {
       feedback = q.correct
-        ? '<div class="ox-feedback ok">' + (q.feverBonus ? '🔥 피버! ' : '') + '정답! <b>+' + q.gained + ' XP</b></div>'
-        : '<div class="ox-feedback no">아쉬워요! 정답은 ' + (q.isTrue ? '⭕' : '❌') + ' · <b>' + esc(w.word) + '</b>의 뜻은 ' + esc(w.meaning) + ' 📕 오답 노트 저장</div>';
+        ? '<div class="ox-feedback ok">' + (q.feverBonus ? '🔥 피버! ' : '') + '정답! <b>+' + (q.gained - (q.gradBonus || 0)) + ' XP</b>' + (q.graduated ? ' · 🎓 오답 노트 졸업' + (q.gradBonus ? ' +5 XP' : '') : '') + '</div>'
+        : '<div class="ox-feedback no">아쉬워요! 정답은 ' + (q.isTrue ? '⭕' : '❌') + ' · <b>' + esc(w.word) + '</b>의 뜻은 ' + esc(w.meaning) + ' 📕 오답 노트 저장' + (q.xpPenalty ? ' · ⭐ -' + q.xpPenalty + ' XP' : '') + '</div>';
     }
     var oAnswered = answered && q.answered === true;
     var xAnswered = answered && q.answered === false;
@@ -3767,6 +3814,9 @@
     var now = Date.now();
     q.answered = sayTrue;
     q.correct = sayTrue === q.isTrue;
+    q.graduated = false;
+    q.gradBonus = 0;
+    q.xpPenalty = 0;
     g.answeredCount += 1;
     g.locked = true;
     if (g.mode === 'time') g.lockAt = Date.now();
@@ -3784,8 +3834,14 @@
       var wr = state.wrong[w.id];
       if (wr && (!wr.grad || Number(wr.grad) < Number(wr.last || 0))) {
         wr.grad = now;
-        gain += 5;
+        q.graduated = true;
         g.graduated += 1;
+        // 졸업 보너스 +5 XP는 단어당 최초 1회만
+        if (!wr.gradBonusPaid) {
+          wr.gradBonusPaid = true;
+          gain += 5;
+          q.gradBonus = 5;
+        }
       }
       state.stats.xp += gain;
       g.xpGain += gain;
@@ -3797,6 +3853,13 @@
     } else {
       g.combo = 0;
       g.fever = false;
+      // 오답 시 XP -2 (최소 0 유지)
+      var penalty = Math.min(2, state.stats.xp);
+      if (penalty > 0) {
+        state.stats.xp -= penalty;
+        g.xpGain -= penalty;
+      }
+      q.xpPenalty = penalty;
       var cur = state.wrong[w.id] || { c: 0, last: 0, grad: 0 };
       cur.c = Number(cur.c || 0) + 1;
       cur.last = now;
@@ -3880,7 +3943,7 @@
         '<div class="result-stat"><b>' + g.correctCount + ' / ' + totalQ + '</b><span>정답 수</span></div>' +
         '<div class="result-stat"><b>' + pct + '%</b><span>정답률</span></div>' +
         '<div class="result-stat"><b>' + g.maxCombo + '콤보</b><span>최고 콤보</span></div>' +
-        '<div class="result-stat"><b>+' + g.xpGain + ' XP</b><span>획득 XP</span></div>' +
+        '<div class="result-stat"><b>' + fmtXp(g.xpGain) + '</b><span>획득 XP</span></div>' +
         (g.candyGain ? '<div class="result-stat candy-stat"><b>+' + g.candyGain + ' 🍬</b><span>이상한 사탕</span></div>' : '') +
         (g.energyGain ? '<div class="result-stat energy-stat"><b>+' + g.energyGain + ' ⚡</b><span>합체 에너지</span></div>' : '') +
         (g.graduated ? '<div class="result-stat"><b>' + g.graduated + '개</b><span>오답 노트 졸업</span></div>' : '') +
