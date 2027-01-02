@@ -27,7 +27,7 @@
   /* 포켓몬 도감: img/ 폴더의 공식 포켓몬 PNG 42종만 사용 (기존 26종 + 신규 16종)
      - line: 진화 계보의 기본 id, stage: 0=기본 / 1=1차 진화 / 2=최종 진화
      - evoNext: 다음 진화 모습 — ✨ 진화하기! 버튼으로 🍬 이상한 사탕을 써서 진화해요 (1차 30 · 2차 80)
-     - skill: 배틀 파트너 대표 기술명(moves[0]) — 기술 레벨 Lv.1~5는 포켓몬 계보별 🍬 사탕으로 강화 (15/35/65/100)
+     - skill: 배틀 파트너 대표 기술명(moves[0]) — 기술 레벨 Lv.1~5는 포켓몬 계보별 🍬 사탕으로 강화 (회당 25 통일)
      - moves: 선택 가능한 기술 4개 (1번 안정형 · 2번 강타형 · 3번 콤보형 · 4번 보스킬러)
      - tier: normal(일반) / elite(강적) / legend(전설) / boss(보스) — HP·포획 보너스·합체 에너지가 달라요
      - hp: 야생 배틀 체력, recipeId: 합체·폼체인지 결과(완료 플래그는 stats.fusions)
@@ -451,10 +451,10 @@
 
   /* 이상한 사탕(🍬) 소모 비용 · 기술 레벨 Lv.1~5
      - 진화: 1차 30 · 2차 80
-     - 기술 강화(포켓몬 계보별 개별 레벨): Lv.2 15 · Lv.3 35 · Lv.4 65 · Lv.5 100 */
+     - 기술 강화(포켓몬 계보별 개별 레벨): Lv.2~Lv.5 회당 25 통일 */
   var TECH_MAX_LV = 5;
   var CANDY_EVO_COST = { 1: 30, 2: 80 };
-  var CANDY_SKILL_COST = { 2: 15, 3: 35, 4: 65, 5: 100 };
+  var CANDY_SKILL_COST = { 2: 25, 3: 25, 4: 25, 5: 25 };
 
   var POKEMON_BY_ID = {};
   POKEMON.forEach(function (p) { POKEMON_BY_ID[p.id] = p; });
@@ -1515,7 +1515,7 @@
     commitChange();
     return true;
   }
-  // ⬆️ 기술 강화: 포켓몬 계보별 개별 레벨, Lv.2 15 · Lv.3 35 · Lv.4 65 · Lv.5 100 🍬 소모
+  // ⬆️ 기술 강화: 포켓몬 계보별 개별 레벨, Lv.2~Lv.5 회당 25 🍬 소모
   function skillUp(lineId) {
     if (!LINE_IDS[lineId]) return false;
     var cur = currentForm(lineId);
