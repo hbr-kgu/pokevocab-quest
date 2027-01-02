@@ -2432,3 +2432,29 @@ body.in-battle .battle-arena {
   body.in-battle .hp-num { font-size: 0.54rem; }
   body.in-battle .fighter-skill { font-size: 0.52rem; }
 }
+
+/* ==========================================================================
+   🍬 이상한 사탕 · ⚡ 합체 에너지 소모식 재화 (2027-01-02)
+   ========================================================================== */
+.pill.candy-pill {
+  background: linear-gradient(135deg, #FFE1EC, var(--coral-soft));
+  border-color: transparent;
+  color: #9E3B33;
+}
+@media (prefers-color-scheme: dark) { .pill.candy-pill { color: #FFC4BE; } }
+.energy-badge.candy-badge {
+  background: linear-gradient(135deg, #FFD9E6, #FFC0D6);
+  color: #7A1F42;
+}
+@media (prefers-color-scheme: dark) { .energy-badge.candy-badge { color: #4A0F25; } }
+.result-stat.candy-stat b { color: #C2417A; }
+@media (prefers-color-scheme: dark) { .result-stat.candy-stat b { color: #FF9CC4; } }
+.pill.candy-pill, .pill.energy-pill { white-space: nowrap; }
+.poke-actions .btn[disabled] { opacity: 0.55; }
+@media (max-width: 400px) {
+  .hero-pills .pill { padding: 6px 10px; font-size: 0.8rem; gap: 4px; }
+  .hero-pills .pill b { font-size: 0.95rem; }
+  .dex-energy-bar .energy-badge { padding: 4px 10px; font-size: 0.8rem; gap: 3px; }
+  .dex-energy-bar .energy-badge b { font-size: 0.95rem; }
+  .poke-actions .btn { font-size: 0.86rem; padding-left: 10px; padding-right: 10px; }
+}

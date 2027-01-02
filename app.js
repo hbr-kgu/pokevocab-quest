@@ -26,19 +26,20 @@
 
   /* 포켓몬 도감: img/ 폴더의 공식 포켓몬 PNG 42종만 사용 (기존 26종 + 신규 16종)
      - line: 진화 계보의 기본 id, stage: 0=기본 / 1=1차 진화 / 2=최종 진화
-     - evoNext/evoAt: 누적 XP가 evoAt 이상이면 ✨ 진화하기! 버튼이 나타나요
-     - skill: 배틀 파트너 대표 기술명(moves[0]) — 기술 레벨 Lv.1~5는 누적 XP로 강화
+     - evoNext: 다음 진화 모습 — ✨ 진화하기! 버튼으로 🍬 이상한 사탕을 써서 진화해요 (1차 30 · 2차 80)
+     - skill: 배틀 파트너 대표 기술명(moves[0]) — 기술 레벨 Lv.1~5는 포켓몬 계보별 🍬 사탕으로 강화 (15/35/65/100)
      - moves: 선택 가능한 기술 4개 (1번 안정형 · 2번 강타형 · 3번 콤보형 · 4번 보스킬러)
      - tier: normal(일반) / elite(강적) / legend(전설) / boss(보스) — HP·포획 보너스·합체 에너지가 달라요
      - hp: 야생 배틀 체력, recipeId: 합체·폼체인지 결과(완료 플래그는 stats.fusions)
      - 기본 해금은 피카츄(025) 단 1마리! 나머지는 어휘 활동·누적 XP·합체로 하나씩 열려요.
      - legend: true → 진화 없는 전설·환상 포켓몬 (상세 모달에 전설 안내 표시) */
-  /* 합체·폼체인지 레시피 4종 — fusionEnergy는 누적 총량(줄지 않음), 완료 여부는 stats.fusions */
+  /* 합체·폼체인지 레시피 4종 — fusionEnergy는 누적 총량(줄지 않음), 소모는 fusionSpendLog에 기록, 완료 여부는 stats.fusions
+     비용: 검왕/방패왕 80 · 화이트/블랙큐레무 120 (4종 전부 합치려면 총 400 에너지) */
   var FUSION_RECIPES = [
-    { id: 'zacian-crowned', kind: 'form', energy: 20, req: ['zacian'], button: '👑 폼체인지!', title: '자시안 → 검왕 자시안' },
-    { id: 'zamazenta-crowned', kind: 'form', energy: 20, req: ['zamazenta'], button: '👑 폼체인지!', title: '자마젠타 → 방패왕 자마젠타' },
-    { id: 'kyurem-white', kind: 'fusion', energy: 30, req: ['kyurem', 'reshiram'], button: '⚡ 합체하기!', title: '큐레무 + 레시라무 → 화이트큐레무' },
-    { id: 'kyurem-black', kind: 'fusion', energy: 30, req: ['kyurem', 'zekrom'], button: '⚡ 합체하기!', title: '큐레무 + 제크로무 → 블랙큐레무' }
+    { id: 'zacian-crowned', kind: 'form', energy: 80, req: ['zacian'], button: '👑 폼체인지!', title: '자시안 → 검왕 자시안' },
+    { id: 'zamazenta-crowned', kind: 'form', energy: 80, req: ['zamazenta'], button: '👑 폼체인지!', title: '자마젠타 → 방패왕 자마젠타' },
+    { id: 'kyurem-white', kind: 'fusion', energy: 120, req: ['kyurem', 'reshiram'], button: '⚡ 합체하기!', title: '큐레무 + 레시라무 → 화이트큐레무' },
+    { id: 'kyurem-black', kind: 'fusion', energy: 120, req: ['kyurem', 'zekrom'], button: '⚡ 합체하기!', title: '큐레무 + 제크로무 → 블랙큐레무' }
   ];
   var FUSION_RECIPE_BY_ID = {};
   FUSION_RECIPES.forEach(function (r) { FUSION_RECIPE_BY_ID[r.id] = r; });
@@ -51,12 +52,13 @@
     boss:   { key: 'boss', label: '보스', badge: '👑 보스', hp: 300, captureXp: 80, energy: 5 }
   };
 
-  /* 기술 4종: 1번(Lv.1 안정형) · 2번(Lv.2 강타형 +5) · 3번(Lv.3 콤보형 2콤보 이상 +10) · 4번(Lv.4 보스킬러 전설·보스 상대 +14) */
+  /* 기술 4종: 1번(Lv.1 안정형) · 2번(Lv.2 강타형 +5) · 3번(Lv.3 콤보형 2콤보 이상 +10) · 4번(Lv.4 보스킬러 전설·보스 상대 +14)
+     기술 해금은 포켓몬 계보별 기술 레벨(🍬 사탕 소모로 강화)을 따랐다 */
   var MOVE_KINDS = [
-    { kind: 'stable', label: '안정형', badge: '기본', effect: '기본 데미지', reqLv: 1, reqXp: 0 },
-    { kind: 'power', label: '강타형', badge: '강타 +5', effect: '기본 데미지 +5', reqLv: 2, reqXp: 300 },
-    { kind: 'combo', label: '콤보형', badge: '2콤보 +10', effect: '2콤보 이상일 때 +10', reqLv: 3, reqXp: 800 },
-    { kind: 'boss', label: '보스킬러', badge: '보스 +14', effect: '전설·보스 상대 +14', reqLv: 4, reqXp: 1600 }
+    { kind: 'stable', label: '안정형', badge: '기본', effect: '기본 데미지', reqLv: 1, reqCandy: 0 },
+    { kind: 'power', label: '강타형', badge: '강타 +5', effect: '기본 데미지 +5', reqLv: 2, reqCandy: 15 },
+    { kind: 'combo', label: '콤보형', badge: '2콤보 +10', effect: '2콤보 이상일 때 +10', reqLv: 3, reqCandy: 35 },
+    { kind: 'boss', label: '보스킬러', badge: '보스 +14', effect: '전설·보스 상대 +14', reqLv: 4, reqCandy: 65 }
   ];
 
   var POKEMON = [
@@ -112,22 +114,22 @@
       id: 'grovyle', no: '253', img: 'img/253.png', name: '나무돌이',
       line: 'treecko', stage: 1, evoNext: 'sceptile', evoAt: 1500, skill: '잎날가르기',
       tier: 'elite', hp: 150, moves: ['잎날가르기', '풀베기', '리프블레이드', '숲의심판'],
-      cond: '나무지기 진화 (XP 600)', target: 600, unit: 'XP',
+      cond: '나무지기 진화 (🍬 30)', target: 30, unit: '🍬',
       desc: '나무지기가 진화한 모습! 잎처럼 날카로운 머리로 어휘를 척척 베어 내요.',
       progress: function () {
-        if (evoStage('treecko') >= 1) return [600, 600, 'XP'];
-        return [Math.min(state.stats.xp, 600), 600, 'XP'];
+        if (evoStage('treecko') >= 1) return [30, 30, '🍬'];
+        return [Math.min(getCandyBalance(), 30), 30, '🍬'];
       }
     },
     {
       id: 'sceptile', no: '254', img: 'img/254.png', name: '나무킹',
       line: 'treecko', stage: 2, evoNext: null, evoAt: 0, skill: '리프블레이드',
       tier: 'elite', hp: 150, moves: ['리프블레이드', '리프스톰', '드래곤클로', '숲의심판'],
-      cond: '나무돌이 진화 (XP 1,500)', target: 1500, unit: 'XP',
+      cond: '나무돌이 진화 (🍬 80)', target: 80, unit: '🍬',
       desc: '나무돌이의 최종 진화! 숲을 지키는 리프블레이드의 달인!',
       progress: function () {
-        if (evoStage('treecko') >= 2) return [1500, 1500, 'XP'];
-        return [Math.min(state.stats.xp, 1500), 1500, 'XP'];
+        if (evoStage('treecko') >= 2) return [80, 80, '🍬'];
+        return [Math.min(getCandyBalance(), 80), 80, '🍬'];
       }
     },
     {
@@ -142,22 +144,22 @@
       id: 'combusken', no: '256', img: 'img/256.png', name: '영치코',
       line: 'torchic', stage: 1, evoNext: 'blaziken', evoAt: 1500, skill: '더블킥',
       tier: 'elite', hp: 150, moves: ['더블킥', '불꽃세례', '블레이즈킥', '불꽃의심판'],
-      cond: '아차모 진화 (XP 650)', target: 650, unit: 'XP',
+      cond: '아차모 진화 (🍬 30)', target: 30, unit: '🍬',
       desc: '아차모가 진화한 모습! 불꽃과 격투를 함께 다루는 강한 친구!',
       progress: function () {
-        if (evoStage('torchic') >= 1) return [650, 650, 'XP'];
-        return [Math.min(state.stats.xp, 650), 650, 'XP'];
+        if (evoStage('torchic') >= 1) return [30, 30, '🍬'];
+        return [Math.min(getCandyBalance(), 30), 30, '🍬'];
       }
     },
     {
       id: 'blaziken', no: '257', img: 'img/257.png', name: '번치코',
       line: 'torchic', stage: 2, evoNext: null, evoAt: 0, skill: '블레이즈킥',
       tier: 'elite', hp: 150, moves: ['블레이즈킥', '불대문자', '브레이브버드', '불꽃의심판'],
-      cond: '영치코 진화 (XP 1,500)', target: 1500, unit: 'XP',
+      cond: '영치코 진화 (🍬 80)', target: 80, unit: '🍬',
       desc: '영치코의 최종 진화! 블레이즈킥으로 불꽃을 내뿜어요!',
       progress: function () {
-        if (evoStage('torchic') >= 2) return [1500, 1500, 'XP'];
-        return [Math.min(state.stats.xp, 1500), 1500, 'XP'];
+        if (evoStage('torchic') >= 2) return [80, 80, '🍬'];
+        return [Math.min(getCandyBalance(), 80), 80, '🍬'];
       }
     },
     {
@@ -172,22 +174,22 @@
       id: 'marshtomp', no: '259', img: 'img/259.png', name: '늪짱이',
       line: 'mudkip', stage: 1, evoNext: 'swampert', evoAt: 1500, skill: '머드샷',
       tier: 'elite', hp: 150, moves: ['머드샷', '진흙뿌리기', '탁류', '파도의심판'],
-      cond: '물짱이 진화 (XP 700)', target: 700, unit: 'XP',
+      cond: '물짱이 진화 (🍬 30)', target: 30, unit: '🍬',
       desc: '물짱이가 진화한 모습! 흙과 물을 함께 다루는 늪의 친구!',
       progress: function () {
-        if (evoStage('mudkip') >= 1) return [700, 700, 'XP'];
-        return [Math.min(state.stats.xp, 700), 700, 'XP'];
+        if (evoStage('mudkip') >= 1) return [30, 30, '🍬'];
+        return [Math.min(getCandyBalance(), 30), 30, '🍬'];
       }
     },
     {
       id: 'swampert', no: '260', img: 'img/260.png', name: '대짱이',
       line: 'mudkip', stage: 2, evoNext: null, evoAt: 0, skill: '탁류',
       tier: 'elite', hp: 150, moves: ['탁류', '지진', '머드샷', '파도의심판'],
-      cond: '늪짱이 진화 (XP 1,500)', target: 1500, unit: 'XP',
+      cond: '늪짱이 진화 (🍬 80)', target: 80, unit: '🍬',
       desc: '늪짱이의 최종 진화! 탁류처럼 밀어붙이는 힘을 가졌어요!',
       progress: function () {
-        if (evoStage('mudkip') >= 2) return [1500, 1500, 'XP'];
-        return [Math.min(state.stats.xp, 1500), 1500, 'XP'];
+        if (evoStage('mudkip') >= 2) return [80, 80, '🍬'];
+        return [Math.min(getCandyBalance(), 80), 80, '🍬'];
       }
     },
     {
@@ -402,11 +404,11 @@
       line: 'zacian-crowned', stage: 0, evoNext: null, evoAt: 0, skill: '거수참',
       tier: 'boss', hp: 300, moves: ['거수참', '성검베기', '달빛참격', '왕검의심판'],
       recipeId: 'zacian-crowned', fusionName: '검왕 자시안',
-      cond: '자시안 + ⚡합체 에너지 20 (폼체인지)', target: 20, unit: '⚡',
+      cond: '자시안 + ⚡합체 에너지 80 (폼체인지)', target: 80, unit: '⚡',
       desc: '자시안이 검을 완전히 해방한 왕의 모습! 폼체인지로 도감에 등록하고 최강 파트너로 삼아요.',
       progress: function () {
-        if (fused('zacian-crowned')) return [20, 20, '⚡'];
-        return [Math.min(Number(state.stats.fusionEnergy) || 0, 20), 20, '⚡'];
+        if (fused('zacian-crowned')) return [80, 80, '⚡'];
+        return [Math.min(getEnergyBalance(), 80), 80, '⚡'];
       }
     },
     {
@@ -414,11 +416,11 @@
       line: 'zamazenta-crowned', stage: 0, evoNext: null, evoAt: 0, skill: '거수탄',
       tier: 'boss', hp: 300, moves: ['거수탄', '황금방패', '방패강타', '왕패의심판'],
       recipeId: 'zamazenta-crowned', fusionName: '방패왕 자마젠타',
-      cond: '자마젠타 + ⚡합체 에너지 20 (폼체인지)', target: 20, unit: '⚡',
+      cond: '자마젠타 + ⚡합체 에너지 80 (폼체인지)', target: 80, unit: '⚡',
       desc: '자마젠타가 방패를 완전히 해방한 왕의 모습! 폼체인지로 도감에 등록하고 최강 파트너로 삼아요.',
       progress: function () {
-        if (fused('zamazenta-crowned')) return [20, 20, '⚡'];
-        return [Math.min(Number(state.stats.fusionEnergy) || 0, 20), 20, '⚡'];
+        if (fused('zamazenta-crowned')) return [80, 80, '⚡'];
+        return [Math.min(getEnergyBalance(), 80), 80, '⚡'];
       }
     },
     {
@@ -426,11 +428,11 @@
       line: 'kyurem-white', stage: 0, evoNext: null, evoAt: 0, skill: '콜드플레어',
       tier: 'boss', hp: 320, moves: ['콜드플레어', '얼음숨결', '블리자드', '백룡의심판'],
       recipeId: 'kyurem-white', fusionName: '화이트큐레무',
-      cond: '큐레무 + 레시라무 + ⚡합체 에너지 30', target: 30, unit: '⚡',
+      cond: '큐레무 + 레시라무 + ⚡합체 에너지 120', target: 120, unit: '⚡',
       desc: '큐레무가 레시라무와 하나로 합체한 모습! 콜드플레어로 얼음 세계를 얼려 버려요.',
       progress: function () {
-        if (fused('kyurem-white')) return [30, 30, '⚡'];
-        return [Math.min(Number(state.stats.fusionEnergy) || 0, 30), 30, '⚡'];
+        if (fused('kyurem-white')) return [120, 120, '⚡'];
+        return [Math.min(getEnergyBalance(), 120), 120, '⚡'];
       }
     },
     {
@@ -438,17 +440,21 @@
       line: 'kyurem-black', stage: 0, evoNext: null, evoAt: 0, skill: '프리즈볼트',
       tier: 'boss', hp: 320, moves: ['프리즈볼트', '냉동펀치', '번개얼음', '흑룡의심판'],
       recipeId: 'kyurem-black', fusionName: '블랙큐레무',
-      cond: '큐레무 + 제크로무 + ⚡합체 에너지 30', target: 30, unit: '⚡',
+      cond: '큐레무 + 제크로무 + ⚡합체 에너지 120', target: 120, unit: '⚡',
       desc: '큐레무가 제크로무와 하나로 합체한 모습! 프리즈볼트로 번개와 얼음을 함께 내려요.',
       progress: function () {
-        if (fused('kyurem-black')) return [30, 30, '⚡'];
-        return [Math.min(Number(state.stats.fusionEnergy) || 0, 30), 30, '⚡'];
+        if (fused('kyurem-black')) return [120, 120, '⚡'];
+        return [Math.min(getEnergyBalance(), 120), 120, '⚡'];
       }
     }
   ];
 
-  /* 기술 레벨 기준: Lv.1 0 XP · Lv.2 300 XP · Lv.3 800 XP · Lv.4 1,600 XP · Lv.5 3,000 XP */
-  var TECH_LEVEL_XP = [0, 300, 800, 1600, 3000];
+  /* 이상한 사탕(🍬) 소모 비용 · 기술 레벨 Lv.1~5
+     - 진화: 1차 30 · 2차 80
+     - 기술 강화(포켓몬 계보별 개별 레벨): Lv.2 15 · Lv.3 35 · Lv.4 65 · Lv.5 100 */
+  var TECH_MAX_LV = 5;
+  var CANDY_EVO_COST = { 1: 30, 2: 80 };
+  var CANDY_SKILL_COST = { 2: 15, 3: 35, 4: 65, 5: 100 };
 
   var POKEMON_BY_ID = {};
   POKEMON.forEach(function (p) { POKEMON_BY_ID[p.id] = p; });
@@ -854,8 +860,9 @@
       battleWins: 0, bestCombo: 0, matchBestSec: 0, oxBestScore: 0,
       myGrade: 4, myGradeAt: 0,
       days: {}, dexSeen: {},
-      evolutions: {}, skills: {},
-      fusionEnergy: 0, fusions: {}, selectedSkills: {}, selectedSkillsAt: {}
+      evolutions: {}, skillLevels: {}, skillGlobalMigrated: false,
+      fusionEnergy: 0, fusionSpendLog: {}, fusions: {}, selectedSkills: {}, selectedSkillsAt: {},
+      candyEarned: 0, candyCardMilestones: 0, legacyCandyBonus: 0, candyMigrated: true, candySpendLog: {}
     };
   }
   // 진화 단계(0/1/2) · 기술 레벨 저장 값(0~4 → Lv.1~5) 정리
@@ -870,6 +877,19 @@
     });
     return out;
   }
+  // 기술 레벨(포켓몬 계보별 개별 레벨, Lv.1~5) — 저장은 2 이상만 (값이 없으면 Lv.1)
+  function sanitizeSkillLevels(v) {
+    var out = {};
+    if (!v || typeof v !== 'object') return out;
+    Object.keys(v).forEach(function (k) {
+      if (!LINE_IDS[k]) return;
+      var n = Number(v[k]);
+      if (!isFinite(n) || n <= 1) return;
+      out[k] = Math.max(2, Math.min(TECH_MAX_LV, Math.floor(n)));
+    });
+    return out;
+  }
+  // 구버전 기술 맵(stats.skills, 0-based 0~4) → 신규 skillLevels(1-based Lv.2~5)로 변환해 보존
   function sanitizeSkillMap(v) {
     var out = {};
     if (!v || typeof v !== 'object') return out;
@@ -877,7 +897,39 @@
       if (!LINE_IDS[k]) return;
       var n = Number(v[k]);
       if (!isFinite(n) || n <= 0) return;
-      out[k] = Math.max(0, Math.min(TECH_LEVEL_XP.length - 1, Math.floor(n)));
+      var lv = Math.max(1, Math.min(TECH_MAX_LV, Math.floor(n) + 1));
+      if (lv > 1) out[k] = lv;
+    });
+    return out;
+  }
+  // 이상한 사탕 소모 원장: 'evo:<line>:<1|2>' · 'skill:<line>:<2..5>' 키만 유지
+  function sanitizeCandySpendLog(v) {
+    var out = {};
+    if (!v || typeof v !== 'object') return out;
+    Object.keys(v).forEach(function (k) {
+      var parts = String(k).split(':');
+      var ok = false;
+      if (parts.length === 3 && LINE_IDS[parts[1]]) {
+        if (parts[0] === 'evo' && (parts[2] === '1' || parts[2] === '2')) ok = true;
+        if (parts[0] === 'skill') {
+          var lv = Number(parts[2]);
+          if (lv >= 2 && lv <= TECH_MAX_LV) ok = true;
+        }
+      }
+      if (!ok) return;
+      var amt = Number(v[k]);
+      if (isFinite(amt) && amt > 0) out[k] = Math.floor(amt);
+    });
+    return out;
+  }
+  // 합체 에너지 소모 원장: 레시피 id별 소모량
+  function sanitizeFusionSpendLog(v) {
+    var out = {};
+    if (!v || typeof v !== 'object') return out;
+    Object.keys(v).forEach(function (k) {
+      if (!FUSION_RECIPE_BY_ID[k]) return;
+      var amt = Number(v[k]);
+      if (isFinite(amt) && amt > 0) out[k] = Math.floor(amt);
     });
     return out;
   }
@@ -980,7 +1032,7 @@
   }
   function blankState(profileCode) {
     var st = defaultStats();
-    return { profileCode: profileCode, mastered: {}, removed: {}, wrong: {}, stats: st, evolutions: st.evolutions, skills: st.skills };
+    return { profileCode: profileCode, mastered: {}, removed: {}, wrong: {}, stats: st, evolutions: st.evolutions };
   }
   function normalizeState(raw, profileCode) {
     var s = blankState(profileCode);
@@ -1003,16 +1055,57 @@
     d.dexSeen = (st.dexSeen && typeof st.dexSeen === 'object') ? st.dexSeen : {};
     // 진화·기술 레벨: stats 안(구버전은 최상위)에 저장된 값을 정리해 불러와요
     d.evolutions = sanitizeEvolutionMap((st.evolutions && typeof st.evolutions === 'object') ? st.evolutions : raw.evolutions);
-    d.skills = sanitizeSkillMap((st.skills && typeof st.skills === 'object') ? st.skills : raw.skills);
+    // 기술 레벨(개별 계보): 신규 skillLevels(1~5) + 구버전 skills(0-based 맵)·전역 skillLevel 보존 마이그레이션
+    d.skillLevels = sanitizeSkillLevels(st.skillLevels);
+    var legacySk = (st.skills && typeof st.skills === 'object') ? st.skills : (raw.skills && typeof raw.skills === 'object' ? raw.skills : null);
+    var legacySkLv = sanitizeSkillMap(legacySk);
+    Object.keys(legacySkLv).forEach(function (k) {
+      if (legacySkLv[k] > (d.skillLevels[k] || 1)) d.skillLevels[k] = legacySkLv[k];
+    });
+    d.skillGlobalMigrated = st.skillGlobalMigrated === true;
+    var gslRaw = st.skillLevel != null ? st.skillLevel : raw.skillLevel;
+    var gsl = Number(gslRaw);
+    if (!d.skillGlobalMigrated && gslRaw != null && isFinite(gsl) && gsl > 1) {
+      gsl = Math.min(TECH_MAX_LV, Math.floor(gsl));
+      Object.keys(LINE_IDS).forEach(function (line) {
+        var used = line === 'pikachu' || Number(d.evolutions[line] || 0) > 0;
+        if (!used) {
+          POKEMON.forEach(function (p) { if (p.line === line && d.dexSeen[p.id]) used = true; });
+        }
+        if (used && gsl > (d.skillLevels[line] || 1)) d.skillLevels[line] = gsl;
+      });
+      d.skillGlobalMigrated = true;
+    }
     // 합체 에너지(누적 총량) · 합체 완료 플래그 · 선택한 기술 — 모두 stats 안에 저장
     var fe = Number(st.fusionEnergy);
     d.fusionEnergy = isFinite(fe) && fe > 0 ? Math.floor(fe) : 0;
+    d.fusionSpendLog = sanitizeFusionSpendLog(st.fusionSpendLog);
     d.fusions = sanitizeFusionMap(st.fusions);
     d.selectedSkills = sanitizeSelectedSkills(st.selectedSkills);
     d.selectedSkillsAt = sanitizeSelectedSkillsAt(st.selectedSkillsAt);
+    // 🍬 이상한 사탕: 활동 누적·마일스톤·기존 유저 1회 보정·소모 원장
+    var ce = Number(st.candyEarned);
+    d.candyEarned = isFinite(ce) && ce > 0 ? Math.floor(ce) : 0;
+    var cm = Number(st.candyCardMilestones);
+    d.candyCardMilestones = isFinite(cm) && cm > 0 ? Math.floor(cm) : 0;
+    var lc = Number(st.legacyCandyBonus);
+    d.legacyCandyBonus = isFinite(lc) && lc > 0 ? Math.floor(lc) : 0;
+    d.candySpendLog = sanitizeCandySpendLog(st.candySpendLog);
+    d.candyMigrated = st.candyMigrated === true;
+    if (!d.candyMigrated) {
+      // 기존 유저 1회 자동 보정: Math.floor(누적 XP / 100) 사탕 (재실행해도 중복 지급 없음)
+      d.legacyCandyBonus = Math.max(d.legacyCandyBonus, Math.floor(d.xp / 100));
+      // 이미 외운 카드의 10개 마일스톤은 소급 지급하지 않고 카운터만 맞춰 둠
+      var mc = 0;
+      WORDS.forEach(function (w) {
+        var mv = Number(s.mastered[w.id] || 0), rv = Number(s.removed[w.id] || 0);
+        if (mv > 0 && mv > rv) mc++;
+      });
+      d.candyCardMilestones = Math.max(d.candyCardMilestones, Math.floor(mc / 10));
+      d.candyMigrated = true;
+    }
     s.stats = d;
     s.evolutions = d.evolutions;
-    s.skills = d.skills;
     // 알 수 없는 id 정리
     Object.keys(s.mastered).forEach(function (id) { if (!WORDS_BY_ID[id]) delete s.mastered[id]; });
     Object.keys(s.wrong).forEach(function (id) { if (!WORDS_BY_ID[id]) delete s.wrong[id]; });
@@ -1028,7 +1121,7 @@
     try {
       localStorage.setItem(LS_STATE_PREFIX + state.profileCode, JSON.stringify({
         mastered: state.mastered, removed: state.removed, wrong: state.wrong, stats: state.stats,
-        evolutions: state.evolutions, skills: state.skills, savedAt: Date.now()
+        evolutions: state.evolutions, savedAt: Date.now()
       }));
     } catch (e) { /* 저장 공간이 없으면 조용히 넘어감 */ }
   }
@@ -1159,22 +1252,30 @@
     if (!p || !p.evoNext) return null;
     return formById(p.evoNext) || formByStage(p.line, p.stage + 1);
   }
-  // 누적 XP가 진화 조건(evoAt) 이상이면 진화할 수 있어요 (XP는 차감되지 않음!)
+  // 진화 비용: 현재 단계 0 → 1차 진화 30 🍬 · 1 → 2차 진화 80 🍬 (포켓몬 상세 모달에서 소모)
+  function evoCostForStage(stage) {
+    return CANDY_EVO_COST[Number(stage) + 1] || 0;
+  }
   function canEvolveForm(p) {
-    return !!(p && p.evoNext && state && state.stats && state.stats.xp >= p.evoAt);
+    return !!(p && p.evoNext && state && state.stats && getCandyBalance() >= evoCostForStage(p.stage));
   }
   function techLevel(lineId) {
-    var n = Number(state && state.skills ? state.skills[lineId] || 0 : 0);
-    if (!isFinite(n) || n < 0) n = 0;
-    return Math.max(1, Math.min(TECH_LEVEL_XP.length, Math.floor(n) + 1));
+    var n = Number(state && state.stats && state.stats.skillLevels ? state.stats.skillLevels[lineId] || 1 : 1);
+    if (!isFinite(n) || n < 1) n = 1;
+    return Math.max(1, Math.min(TECH_MAX_LV, Math.floor(n)));
   }
-  function techNextXp(lineId) {
+  function techNextLevel(lineId) {
     var lv = techLevel(lineId);
-    return lv < TECH_LEVEL_XP.length ? TECH_LEVEL_XP[lv] : null;
+    return lv < TECH_MAX_LV ? lv + 1 : null;
   }
+  function techNextCost(lineId) {
+    var nl = techNextLevel(lineId);
+    return nl ? (CANDY_SKILL_COST[nl] || null) : null;
+  }
+  // 다음 기술 레벨까지 모아야 할 사탕 수 (최고 레벨이면 null)
   function canSkillUp(lineId) {
-    var nx = techNextXp(lineId);
-    return nx !== null && nx !== undefined && !!state && !!state.stats && state.stats.xp >= nx;
+    var cost = techNextCost(lineId);
+    return cost !== null && cost !== undefined && !!state && !!state.stats && getCandyBalance() >= cost;
   }
   // 기술 레벨에 따른 기본 데미지: Lv.1 22 · Lv.2 24 · Lv.3 26 · Lv.4 28 · Lv.5 30
   function battleBaseDamage(lineId) {
@@ -1199,7 +1300,7 @@
       out.push({
         idx: i, name: names[i] || fallback,
         kind: k.kind, label: k.label, badge: k.badge, effect: k.effect,
-        reqLv: k.reqLv, reqXp: k.reqXp
+        reqLv: k.reqLv, reqCandy: k.reqCandy
       });
     }
     return out;
@@ -1239,7 +1340,7 @@
       var arr = movesFor(lineId);
       var locked = arr[idx];
       if (locked && locked.reqLv > techLevel(lineId)) {
-        toast('🎯 ' + (idx + 1) + '번 기술은 Lv.' + locked.reqLv + ' (XP ' + locked.reqXp + ')부터 열려요!');
+        toast('🎯 ' + (idx + 1) + '번 기술은 Lv.' + locked.reqLv + ' (🍬 ' + (CANDY_SKILL_COST[locked.reqLv] || 0) + ' 소모)부터 열려요!');
       }
       return false;
     }
@@ -1255,18 +1356,77 @@
     return true;
   }
 
-  // 합체·폼체인지: fusionEnergy는 누적 총량(절대 줄지 않음) · 완료 플래그는 stats.fusions
+  // 소모 원장 합계 (candySpendLog / fusionSpendLog 공용)
+  function sumSpendLog(log) {
+    var total = 0;
+    if (log && typeof log === 'object') {
+      Object.keys(log).forEach(function (k) {
+        var v = Number(log[k]);
+        if (isFinite(v) && v > 0) total += Math.floor(v);
+      });
+    }
+    return total;
+  }
+  function mergeSpendLog(target, incoming) {
+    if (!target || typeof target !== 'object' || !incoming || typeof incoming !== 'object') return;
+    Object.keys(incoming).forEach(function (k) {
+      var v = Math.max(0, Math.floor(Number(incoming[k]) || 0));
+      if (v > Math.max(0, Math.floor(Number(target[k]) || 0))) target[k] = v;
+    });
+  }
+
+  /* 🍬 이상한 사탕 (소비형 재화) — 누적 획득·보정에서 소모 원장(candySpendLog)을 뺀 것이 보유량 */
+  function getCandyBalance() {
+    if (!state || !state.stats) return 0;
+    var s = state.stats;
+    var earned = Math.max(0, Math.floor(Number(s.candyEarned) || 0)) + Math.max(0, Math.floor(Number(s.legacyCandyBonus) || 0));
+    return Math.max(0, earned - sumSpendLog(s.candySpendLog));
+  }
+  function addCandy(n) {
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    if (!n || !state || !state.stats) return 0;
+    state.stats.candyEarned = Math.max(0, Math.floor(Number(state.stats.candyEarned) || 0)) + n;
+    return n;
+  }
+  // 카드 10개 외우기 마일스톤: Math.floor(masteredCount/10)의 최댓값까지만 지급 (취소→재체크 파밍 방지)
+  function syncCandyMilestones() {
+    if (!state || !state.stats) return 0;
+    var target = Math.floor(masteredCount() / 10);
+    var have = Math.max(0, Math.floor(Number(state.stats.candyCardMilestones) || 0));
+    if (target > have) {
+      var gain = target - have;
+      state.stats.candyCardMilestones = target;
+      addCandy(gain);
+      return gain;
+    }
+    return 0;
+  }
+  function candySpend(key, amount) {
+    if (!state || !state.stats || !key) return false;
+    if (!state.stats.candySpendLog || typeof state.stats.candySpendLog !== 'object') state.stats.candySpendLog = {};
+    if (state.stats.candySpendLog[key]) return false;
+    state.stats.candySpendLog[key] = Math.max(0, Math.floor(Number(amount) || 0));
+    return true;
+  }
+
+  // 합체·폼체인지: fusionEnergy는 누적 총량 유지 · 소모는 fusionSpendLog에 기록 · 완료 플래그는 stats.fusions
   function fused(id) {
     return !!(state && state.stats && state.stats.fusions && state.stats.fusions[id]);
   }
-  function fusionEnergyNow() {
+  function fusionEnergyEarned() {
     var n = Number(state && state.stats ? state.stats.fusionEnergy : 0);
     return isFinite(n) && n > 0 ? Math.floor(n) : 0;
   }
+  // ⚡ 보유 합체 에너지 = 누적 획득 - 소모 원장 합계
+  function getEnergyBalance() {
+    if (!state || !state.stats) return 0;
+    return Math.max(0, fusionEnergyEarned() - sumSpendLog(state.stats.fusionSpendLog));
+  }
+  function fusionEnergyNow() { return getEnergyBalance(); }
   function addFusionEnergy(n) {
     n = Math.max(0, Math.floor(Number(n) || 0));
     if (!n || !state || !state.stats) return 0;
-    state.stats.fusionEnergy = fusionEnergyNow() + n;
+    state.stats.fusionEnergy = fusionEnergyEarned() + n;
     return n;
   }
   function recipeReqReady(r) {
@@ -1291,17 +1451,20 @@
     if (fused(r.id)) { toast('이미 합체했어요!'); return false; }
     if (!recipeReqReady(r)) { toast('재료 포켓몬이 아직 부족해요!'); return false; }
     if (!recipeEnergyReady(r)) {
-      toast('⚡ 합체 에너지가 부족해요! (' + fusionEnergyNow() + ' / ' + r.energy + ')');
+      toast('⚡ 합체 에너지가 부족해요! (보유 ' + fusionEnergyNow() + ' / 필요 ' + r.energy + ')');
       return false;
     }
     var target = formById(r.id);
+    var cost = Math.max(0, Math.floor(Number(r.energy) || 0));
+    state.stats.fusionSpendLog = state.stats.fusionSpendLog || {};
+    state.stats.fusionSpendLog[r.id] = cost;
     state.stats.fusions[r.id] = true;
     state.stats.dexSeen[r.id] = true;
     sfxEvolve();
     setTimeout(function () { sfxVictory(); }, 650);
     confettiBurst();
     if (target) playEvolveEffect(target);
-    toast((r.kind === 'form' ? '👑 ' : '⚡ ') + (target ? target.name : r.title) + (r.kind === 'form' ? ' 폼체인지!' : ' 합체!') + ' 도감에 등록됐어요!', 2600);
+    toast((r.kind === 'form' ? '👑 ' : '⚡ ') + (target ? target.name : r.title) + (r.kind === 'form' ? ' 폼체인지!' : ' 합체!') + ' (⚡ ' + cost + ' 사용!) 도감에 등록됐어요!', 2800);
     commitChange({ skipUnlock: true });
     return true;
   }
@@ -1316,38 +1479,60 @@
       setTimeout(function () { if (layer.parentNode) layer.parentNode.removeChild(layer); }, 1500);
     } catch (e) {}
   }
+  // ✨ 진화: 🍬 1차 30 · 2차 80 소모 (XP는 차감 없음)
   function evolve(lineId) {
     if (!LINE_IDS[lineId]) return false;
     var cur = formByStage(lineId, evoStage(lineId));
     if (!cur || !cur.evoNext) return false;
-    if (state.stats.xp < cur.evoAt) {
-      toast('XP가 조금 더 필요해요! (' + state.stats.xp + ' / ' + cur.evoAt + ' XP)');
-      return false;
-    }
     var next = nextFormOf(cur);
     if (!next) return false;
+    var cost = evoCostForStage(cur.stage);
+    var key = 'evo:' + lineId + ':' + (cur.stage + 1);
+    var bal = getCandyBalance();
+    if (state.stats.candySpendLog && state.stats.candySpendLog[key]) {
+      toast('이미 진화했어요!');
+      return false;
+    }
+    if (!cost || bal < cost) {
+      toast('🍬 이상한 사탕이 ' + Math.max(0, cost - bal) + '개 더 필요해요! (' + bal + ' / ' + cost + ')');
+      return false;
+    }
+    candySpend(key, cost);
     state.evolutions[lineId] = cur.stage + 1;
     sfxEvolve();
     confettiBurst();
     playEvolveEffect(next);
-    toast('✨ ' + cur.name + withJosa(cur.name, '이/가') + ' ' + next.name + withJosa(next.name, '으로/로') + ' 진화했어요!', 2400);
+    toast('✨ ' + cur.name + withJosa(cur.name, '이/가') + ' ' + next.name + withJosa(next.name, '으로/로') + ' 진화했어요! (🍬 ' + cost + '개 사용!)', 2600);
     commitChange();
     return true;
   }
+  // ⬆️ 기술 강화: 포켓몬 계보별 개별 레벨, Lv.2 15 · Lv.3 35 · Lv.4 65 · Lv.5 100 🍬 소모
   function skillUp(lineId) {
     if (!LINE_IDS[lineId]) return false;
-    if (!canSkillUp(lineId)) {
-      var nx = techNextXp(lineId);
-      if (nx !== null && nx !== undefined) toast('기술 강화는 누적 XP ' + nx + '부터 가능해요! (' + state.stats.xp + ' / ' + nx + ' XP)');
-      else toast('이미 최고 레벨이에요!');
-      return false;
-    }
     var cur = currentForm(lineId);
     var lv = techLevel(lineId);
-    state.skills[lineId] = lv; // 0-based 저장값 → 새 레벨은 lv+1
+    if (lv >= TECH_MAX_LV) {
+      toast('이미 최고 레벨이에요!');
+      return false;
+    }
+    var targetLv = lv + 1;
+    var cost = CANDY_SKILL_COST[targetLv] || 0;
+    var key = 'skill:' + lineId + ':' + targetLv;
+    var bal = getCandyBalance();
+    if (state.stats.candySpendLog && state.stats.candySpendLog[key]) {
+      toast('이미 강화했어요!');
+      return false;
+    }
+    if (!cost || bal < cost) {
+      toast('🍬 이상한 사탕이 ' + Math.max(0, cost - bal) + '개 더 필요해요! (' + bal + ' / ' + cost + ')');
+      return false;
+    }
+    candySpend(key, cost);
+    state.stats.skillLevels = state.stats.skillLevels || {};
+    state.stats.skillLevels[lineId] = targetLv;
     sfxPowerUp();
     confettiBurst();
-    toast('⚡ ' + cur.name + '의 ' + cur.skill + ' Lv.' + (lv + 1) + ' 강화!', 2200);
+    toast('⚡ ' + cur.name + '의 ' + cur.skill + ' Lv.' + targetLv + ' 강화! (🍬 ' + cost + '개 사용!)', 2400);
     commitChange();
     return true;
   }
@@ -1390,7 +1575,7 @@
   }
   // 홈 '다음 목표': 다음 진화 / 다음 기술 Lv / 다음 도감 해금 중 가장 가까운 1개
   function nextGoalInfo() {
-    var xp = Number(state.stats.xp) || 0;
+    var candyBal = getCandyBalance();
     var goals = [];
     POKEMON.forEach(function (p) {
       if (p.stage !== 0) return;
@@ -1399,31 +1584,33 @@
       if (!cur || !cur.evoNext) return;
       var next = nextFormOf(cur);
       if (!next) return;
-      var at = Number(cur.evoAt) || 0;
-      var ready = xp >= at;
+      var cost = evoCostForStage(cur.stage);
+      if (!cost) return;
+      var ready = candyBal >= cost;
       goals.push({
         kind: 'evo', priority: 3, ref: cur.line, ready: ready,
-        ratio: at > 0 ? Math.min(1, xp / at) : 1,
-        gap: Math.max(0, at - xp),
+        ratio: cost > 0 ? Math.min(1, candyBal / cost) : 1,
+        gap: Math.max(0, cost - candyBal),
         title: cur.name + ' → ' + next.name + ' 진화',
-        detail: ready ? '지금 진화할 수 있어요!' : ('누적 XP ' + xp + ' / ' + at),
+        detail: ready ? '지금 진화할 수 있어요! (🍬 ' + cost + '개)' : ('🍬 ' + candyBal + ' / ' + cost),
         btn: '✨ 진화하기!', tag: '진화'
       });
     });
     POKEMON.forEach(function (p) {
       if (p.stage !== 0) return;
       if (!partnerAvailable(p)) return;
-      var nx = techNextXp(p.line);
-      if (nx === null || nx === undefined) return;
-      var cur = currentForm(p.line);
       var lv = techLevel(p.line);
-      var ready = xp >= nx;
+      if (lv >= TECH_MAX_LV) return;
+      var cost = CANDY_SKILL_COST[lv + 1];
+      if (!cost) return;
+      var cur = currentForm(p.line);
+      var ready = candyBal >= cost;
       goals.push({
         kind: 'skill', priority: 2, ref: p.line, ready: ready,
-        ratio: nx > 0 ? Math.min(1, xp / nx) : 1,
-        gap: Math.max(0, nx - xp),
+        ratio: Math.min(1, candyBal / cost),
+        gap: Math.max(0, cost - candyBal),
         title: cur.name + ' · ' + cur.skill + ' Lv.' + (lv + 1) + ' 강화',
-        detail: ready ? '지금 강화할 수 있어요!' : ('누적 XP ' + xp + ' / ' + nx),
+        detail: ready ? '지금 강화할 수 있어요! (🍬 ' + cost + '개)' : ('🍬 ' + candyBal + ' / ' + cost),
         btn: '⬆️ 기술 강화!', tag: '기술'
       });
     });
@@ -1516,6 +1703,9 @@
   function mergeStats(val) {
     if (!val || typeof val !== 'object') return;
     var s = state.stats;
+    if (!s.candySpendLog || typeof s.candySpendLog !== 'object') s.candySpendLog = {};
+    if (!s.fusionSpendLog || typeof s.fusionSpendLog !== 'object') s.fusionSpendLog = {};
+    if (!s.skillLevels || typeof s.skillLevels !== 'object') s.skillLevels = {};
     ['xp', 'quizCount', 'perfectCount', 'attempts', 'correct', 'battleWins', 'bestCombo', 'oxBestScore'].forEach(function (k) {
       var v = Number(val[k]) || 0;
       if (v > Number(s[k] || 0)) s[k] = v;
@@ -1538,15 +1728,44 @@
       var n = Math.max(0, Math.min(2, Number(evo[k]) || 0));
       if (n > Number(s.evolutions[k] || 0)) s.evolutions[k] = n;
     });
+    // 기술 레벨(개별 계보): 큰 값이 이긴다 — 신규 skillLevels(1~5) + 구버전 skills(0-based) 변환
+    var sl = val.skillLevels || {};
+    Object.keys(sl).forEach(function (k) {
+      if (!LINE_IDS[k]) return;
+      var n = Math.floor(Number(sl[k]) || 0);
+      if (n < 1) return;
+      n = Math.min(TECH_MAX_LV, n);
+      if (n > (Number(s.skillLevels[k]) || 1)) s.skillLevels[k] = n;
+    });
     var sk = val.skills || {};
     Object.keys(sk).forEach(function (k) {
       if (!LINE_IDS[k]) return;
-      var n = Math.max(0, Math.min(TECH_LEVEL_XP.length - 1, Number(sk[k]) || 0));
-      if (n > Number(s.skills[k] || 0)) s.skills[k] = n;
+      var n = Math.floor(Number(sk[k]) || 0) + 1;
+      if (n < 2) return;
+      n = Math.min(TECH_MAX_LV, n);
+      if (n > (Number(s.skillLevels[k]) || 1)) s.skillLevels[k] = n;
     });
-    // 합체 에너지: 누적 총량이라 큰 값이 이긴다 (차감 없음 → 충돌 없음)
+    if (val.skillGlobalMigrated) s.skillGlobalMigrated = true;
+    // 🍬 이상한 사탕: 누적 획득·마일스톤·보정은 max, 마이그레이션 플래그는 OR, 소모 원장은 키별 max
+    ['candyEarned', 'candyCardMilestones', 'legacyCandyBonus'].forEach(function (k) {
+      var v = Math.max(0, Math.floor(Number(val[k]) || 0));
+      if (v > Math.max(0, Math.floor(Number(s[k]) || 0))) s[k] = v;
+    });
+    if (val.candyMigrated) s.candyMigrated = true;
+    mergeSpendLog(s.candySpendLog, sanitizeCandySpendLog(val.candySpendLog));
+    // 구버전 클라우드 stats(candyMigrated 없음)에서도 기존 유저 1회 보정을 동일하게 계산 (멱등)
+    if (val.candyMigrated !== true) {
+      var xpForBonus = Math.max(Number(s.xp) || 0, Number(val.xp) || 0);
+      var legBonus = Math.floor(xpForBonus / 100);
+      if (legBonus > Math.max(0, Math.floor(Number(s.legacyCandyBonus) || 0))) s.legacyCandyBonus = legBonus;
+      var mcNow = Math.floor(masteredCount() / 10);
+      if (mcNow > Math.max(0, Math.floor(Number(s.candyCardMilestones) || 0))) s.candyCardMilestones = mcNow;
+      s.candyMigrated = true;
+    }
+    // 합체 에너지: 누적 획득 총량은 max · 소모 원장은 키별 합집합(max) → 중복 차감 없음
     var fe = Number(val.fusionEnergy) || 0;
     if (fe > Number(s.fusionEnergy || 0)) s.fusionEnergy = Math.max(0, Math.floor(fe));
+    mergeSpendLog(s.fusionSpendLog, sanitizeFusionSpendLog(val.fusionSpendLog));
     // 합체 완료 플래그: 합집합 (한 번 합체하면 영구 유지)
     var fu = val.fusions || {};
     Object.keys(fu).forEach(function (k) { if (FUSION_RECIPE_BY_ID[k] && fu[k]) s.fusions[k] = true; });
@@ -1837,6 +2056,7 @@
     var el = document.getElementById('view-home');
     if (!el) return;
     var now = new Date();
+    // 360px 좁은 화면에서도 겹치지 않는 슬림 재화 칩 2개 (🍬 이상한 사탕 · ⚡ 합체 에너지)
     var mg = myGrade();
     // 홈 진행률 카드: 내 학년에 맞춰 동적으로 (3학년→3 학습+4 예습 / 4→3 복습+4 학습 / 5→4 복습+5 학습 / 6→5 복습+6 학습)
     var progRows = (mg === 3)
@@ -1903,9 +2123,10 @@
         '</div>' +
         '<div class="hero-pills">' +
           '<span class="pill xp">⭐ XP <b>' + state.stats.xp + '</b></span>' +
+          '<span class="pill candy-pill" title="이상한 사탕 · 진화와 기술 강화에 써요" aria-label="이상한 사탕 ' + getCandyBalance() + '개">🍬 <b>' + getCandyBalance() + '</b></span>' +
+          '<span class="pill energy-pill" title="합체 에너지 · 합체와 폼체인지에 써요" aria-label="합체 에너지 ' + getEnergyBalance() + '">⚡ <b>' + getEnergyBalance() + '</b></span>' +
           '<span class="pill streak">🔥 연속 학습 <b>' + streak + '일</b></span>' +
           '<span class="pill wrong-pill">📕 오답 노트 <b>' + wrongActive + '개</b></span>' +
-          '<span class="pill energy-pill">⚡ 합체 에너지 <b>' + fusionEnergyNow() + '</b></span>' +
           '<span class="pill">⭐ 도감 <b>' + unlocked + '/' + POKEMON.length + '</b></span>' +
         '</div>' +
         '<div class="hero-actions">' +
@@ -2278,7 +2499,7 @@
     return {
       questions: questions, index: 0, score: 0, xpGain: 0, wrongIds: [],
       total: total, label: label || '', countSetting: count, poolIds: pool.map(function (w) { return w.id; }),
-      perfectBonus: 0, graduatedThisQuiz: 0
+      perfectBonus: 0, graduatedThisQuiz: 0, energyGain: 0, candyGain: 0
     };
   }
 
@@ -2392,6 +2613,7 @@
         '<p class="result-msg">' + msg + '</p>' +
         '<div class="result-stats">' +
           '<div class="result-stat"><b>+' + quiz.xpGain + ' XP</b><span>획득 XP</span></div>' +
+          '<div class="result-stat candy-stat"><b>+' + (quiz.candyGain || 0) + ' 🍬</b><span>이상한 사탕</span></div>' +
           '<div class="result-stat"><b>' + pct + '%</b><span>정답률</span></div>' +
           (quiz.perfectBonus ? '<div class="result-stat"><b>+' + quiz.perfectBonus + ' XP</b><span>만점 보너스</span></div>' : '') +
           (quiz.energyGain ? '<div class="result-stat energy-stat"><b>+' + quiz.energyGain + ' ⚡</b><span>합체 에너지</span></div>' : '') +
@@ -2489,8 +2711,9 @@
       sfxVictory();
       confettiBurst();
     }
-    // 합체 에너지: 기본 퀴즈 완료 +1 · 만점 시 +2
+    // 기본 퀴즈 완료: ⚡ 에너지 +1 · 만점 +2 / 🍬 사탕 +1 · 만점 +3
     quiz.energyGain = addFusionEnergy(perfect ? 2 : 1);
+    quiz.candyGain = addCandy(perfect ? 3 : 1);
     quizPhase = 'result';
     commitChange();
   }
@@ -2738,7 +2961,7 @@
       combo: 0, maxCombo: 0, score: 0, xpGain: 0, wrongIds: [], graduatedCount: 0,
       q: null, phase: 'question', win: false, newComboRecord: false,
       startBestCombo: Number(state.stats.bestCombo || 0),
-      captureBonus: 0, energyGain: 0, token: 1, timerId: null
+      captureBonus: 0, energyGain: 0, candyGain: 0, token: 1, timerId: null
     };
     battle.q = nextBattleQuestion();
     quizPhase = 'play';
@@ -2848,7 +3071,8 @@
       state.stats.xp += ti.captureXp;
       battle.xpGain += ti.captureXp;
       state.stats.battleWins += 1;
-      battle.energyGain = addFusionEnergy(ti.energy); // 등급별 +1/+2/+3/+5
+      battle.energyGain = addFusionEnergy(ti.energy); // 등급별 ⚡ +1/+2/+3/+5
+      battle.candyGain = addCandy(ti.energy); // 등급별 🍬 +1/+2/+3/+5
     }
     if (battle.maxCombo > state.stats.bestCombo) state.stats.bestCombo = battle.maxCombo;
     battle.newComboRecord = battle.maxCombo > battle.startBestCombo && battle.maxCombo >= 2;
@@ -3017,6 +3241,7 @@
     }
     var statsHTML = '<div class="result-stats">' +
       '<div class="result-stat"><b>+' + b.xpGain + ' XP</b><span>획득 XP</span></div>' +
+      (b.win && b.candyGain ? '<div class="result-stat candy-stat"><b>+' + b.candyGain + ' 🍬</b><span>이상한 사탕</span></div>' : '') +
       '<div class="result-stat"><b>' + b.score + '방</b><span>맞힌 문제</span></div>' +
       '<div class="result-stat"><b>' + b.maxCombo + '콤보</b><span>최고 콤보</span></div>' +
       (b.win ? '<div class="result-stat"><b>+' + b.captureBonus + ' XP</b><span>포획 보너스</span></div>' : '') +
@@ -3157,7 +3382,7 @@
     });
     shuffle(cards);
     matchGame = {
-      cards: cards, open: [], matched: {}, matchedPairs: 0, combo: 0, maxCombo: 0, xpGain: 0,
+      cards: cards, open: [], matched: {}, matchedPairs: 0, combo: 0, maxCombo: 0, xpGain: 0, energyGain: 0, candyGain: 0,
       wrongAttempts: 0, locked: false, endLock: false, startAt: Date.now(), elapsed: 0, finishAt: 0,
       phase: 'play', newRecord: false, bonus: 0
     };
@@ -3296,8 +3521,9 @@
       mg.newRecord = true;
       state.stats.matchBestSec = mg.elapsedDisplay;
     }
-    // 짝 맞추기 클리어: 합체 에너지 +1
+    // 짝 맞추기 클리어: ⚡ 합체 에너지 +1 · 🍬 이상한 사탕 +1
     mg.energyGain = addFusionEnergy(1);
+    mg.candyGain = addCandy(1);
     quizPhase = 'result';
     commitChange();
     scrollTop();
@@ -3323,6 +3549,7 @@
         '<div class="result-stat"><b>' + (state.stats.matchBestSec > 0 ? fmtSec(state.stats.matchBestSec) : '-') + '</b><span>최고 기록</span></div>' +
         '<div class="result-stat"><b>' + mg.maxCombo + '콤보</b><span>최고 콤보</span></div>' +
         '<div class="result-stat"><b>+' + mg.xpGain + ' XP</b><span>획득 XP</span></div>' +
+        (mg.candyGain ? '<div class="result-stat candy-stat"><b>+' + mg.candyGain + ' 🍬</b><span>이상한 사탕</span></div>' : '') +
         (mg.energyGain ? '<div class="result-stat energy-stat"><b>+' + mg.energyGain + ' ⚡</b><span>합체 에너지</span></div>' : '') +
         '<div class="result-stat"><b>' + mg.wrongAttempts + '번</b><span>틀린 횟수</span></div>' +
       '</div>' +
@@ -3455,7 +3682,7 @@
     oxGame = {
       pool: pool, candPool: candPool, poolIds: pool.map(function (w) { return w.id; }),
       mode: mode, limit: limit, index: 0, answeredCount: 0, correctCount: 0,
-      combo: 0, maxCombo: 0, fever: false, xpGain: 0, wrongIds: [], graduated: 0,
+      combo: 0, maxCombo: 0, fever: false, xpGain: 0, energyGain: 0, candyGain: 0, wrongIds: [], graduated: 0,
       questions: qs, q: qs[0], locked: false, lockAt: 0, pausedTotal: 0,
       startAt: Date.now(), timeLeft: limit, phase: 'play', newRecord: false,
       nextTimer: null, review: !!opts.review, label: opts.label || '',
@@ -3610,9 +3837,10 @@
       state.stats.oxBestScore = g.correctCount;
     }
     g.accuracy = g.answeredCount ? Math.round((g.correctCount * 100) / g.answeredCount) : 0;
-    // OX 완료: 5문제 이상 정답 +1 · 15문제 이상 정답 +2
+    // OX 완료: 5문제 이상 정답 ⚡+1 · 15문제 이상 정답 ⚡+2 / 🍬 사탕도 같은 값
     var oxEnergy = g.correctCount >= 15 ? 2 : (g.correctCount >= 5 ? 1 : 0);
     g.energyGain = oxEnergy ? addFusionEnergy(oxEnergy) : 0;
+    g.candyGain = oxEnergy ? addCandy(oxEnergy) : 0;
     commitChange();
     scrollTop();
     if (g.newRecord) {
@@ -3653,6 +3881,7 @@
         '<div class="result-stat"><b>' + pct + '%</b><span>정답률</span></div>' +
         '<div class="result-stat"><b>' + g.maxCombo + '콤보</b><span>최고 콤보</span></div>' +
         '<div class="result-stat"><b>+' + g.xpGain + ' XP</b><span>획득 XP</span></div>' +
+        (g.candyGain ? '<div class="result-stat candy-stat"><b>+' + g.candyGain + ' 🍬</b><span>이상한 사탕</span></div>' : '') +
         (g.energyGain ? '<div class="result-stat energy-stat"><b>+' + g.energyGain + ' ⚡</b><span>합체 에너지</span></div>' : '') +
         (g.graduated ? '<div class="result-stat"><b>' + g.graduated + '개</b><span>오답 노트 졸업</span></div>' : '') +
       '</div>' +
@@ -3785,7 +4014,11 @@
             '<div class="prog-head"><span class="prog-name">도감 완성도</span><span class="prog-val"><b>' + unlocked + '/' + POKEMON.length + '</b>마리</span></div>' +
             '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="도감 완성도"><span style="width:' + pct + '%"></span></div>' +
           '</div>' +
-          '<div class="dex-energy-bar"><span class="energy-badge">⚡ 합체 에너지 <b>' + fusionEnergyNow() + '</b></span><span class="energy-hint">합체·폼체인지에 모아요!</span></div>' +
+          '<div class="dex-energy-bar resource-bar">' +
+            '<span class="energy-badge candy-badge" title="이상한 사탕 · 진화와 기술 강화에 써요" aria-label="이상한 사탕 ' + getCandyBalance() + '개">🍬 <b>' + getCandyBalance() + '</b></span>' +
+            '<span class="energy-badge energy-chip" title="합체 에너지 · 합체와 폼체인지에 써요" aria-label="합체 에너지 ' + getEnergyBalance() + '">⚡ <b>' + getEnergyBalance() + '</b></span>' +
+            '<span class="energy-hint">🍬 진화·기술 강화 · ⚡ 합체·폼체인지에 써요!</span>' +
+          '</div>' +
         '</div>' +
       '<div class="sec-head"><h2 class="sec-title">포켓몬 친구들</h2><span class="sec-sub">🔒 잠긴 친구는 실루엣으로 보여요</span></div>' +
       '<div class="dex-grid">' + POKEMON.map(dexCardHTML).join('') + '</div>' +
@@ -3811,10 +4044,12 @@
     var eNow = Math.min(fusionEnergyNow(), r.energy);
     var ePct = Math.min(100, Math.round((eNow * 100) / r.energy));
     var ready = canFuse(r);
+    var eBal = fusionEnergyNow();
+    var eNeed = Math.max(0, Number(r.energy || 0) - eBal);
     var btn = done
       ? '<div class="fusion-done">✅ ' + esc(target ? target.name : r.title) + ' 합체 완료! 도감에 등록됐어요</div>'
-      : '<button type="button" class="btn yellow big fusion-btn" data-fuse="' + r.id + '"' + (ready ? '' : ' disabled') + '>' + r.button + (target ? ' ' + esc(target.name) : '') + '</button>' +
-        (ready ? '' : '<span class="poke-sub fusion-hint">조건을 모두 채우면 버튼이 열여요!</span>');
+      : '<button type="button" class="btn yellow big fusion-btn" data-fuse="' + r.id + '"' + (ready ? '' : ' disabled') + '>' + r.button + (target ? ' ' + esc(target.name) : '') + ' (⚡ ' + r.energy + ' 소모 · 보유 ' + eBal + ')</button>' +
+        (ready ? '' : '<span class="poke-sub fusion-hint">' + (eNeed > 0 ? '⚡ ' + eNeed + ' 더 필요해요! ' : '') + '재료와 에너지를 모두 모으면 버튼이 열여요!</span>');
     return '<div class="poke-row fusion-card' + (done ? ' done' : '') + '" data-recipe="' + r.id + '">' +
       '<div class="poke-row-head"><span>' + (r.kind === 'form' ? '👑 폼체인지' : '⚡ 합체') + '</span><b>' + esc(r.title) + '</b></div>' +
       (target ? '<img class="fusion-target-img" src="' + target.img + '" alt="' + esc(target.name) + '">' : '') +
@@ -3856,11 +4091,11 @@
     var curMove = moveList[selIdx] || moveList[0];
     if (curMove.reqLv > lv) curMove = moveList[0];
     var dmg = baseDmgNow + (curMove && curMove.kind === 'power' ? 5 : 0);
-    var nextXp = techNextXp(p.line);
-    var xpNow = Number(state.stats.xp) || 0;
-    var nextHTML = (nextXp === null || nextXp === undefined)
+    var nextCost = techNextCost(p.line);
+    var candyBal = getCandyBalance();
+    var nextHTML = (nextCost === null || nextCost === undefined)
       ? '최고 레벨이에요!'
-      : ('다음 Lv.' + (lv + 1) + '까지 XP ' + nextXp + ' (지금 ' + xpNow + ' XP)');
+      : ('다음 Lv.' + (lv + 1) + '까지 🍬 ' + nextCost + ' (보유 ' + candyBal + ')');
 
     // 기술 선택 카드 4개 (1번 안정형 · 2번 강타형 · 3번 콤보형 · 4번 보스킬러)
     var canPickPartner = !!(base && partnerAvailable(base));
@@ -3873,7 +4108,7 @@
           '<span class="move-no">' + (mv.idx + 1) + '번</span>' +
           '<span class="move-name">' + esc(mv.name) + '</span>' +
           '<span class="move-eff">' + esc(mv.effect) + '</span>' +
-          '<span class="move-req">' + (usable ? (active ? '✓ 선택됨' : '눌러서 선택') : '🔒 Lv.' + mv.reqLv + ' · ' + mv.reqXp + ' XP') + '</span>' +
+          '<span class="move-req">' + (usable ? (active ? '✓ 선택됨' : '눌러서 선택') : '🔒 Lv.' + mv.reqLv + ' · 🍬 ' + (CANDY_SKILL_COST[mv.reqLv] || 0)) + '</span>' +
         '</button>';
       }).join('') + '</div>' +
     '</div>';
@@ -3886,12 +4121,23 @@
     if (base && partnerAvailable(base)) {
       actions += '<button type="button" class="btn primary big modal-pick-btn" data-use-partner="' + p.line + '">⚔️ 이 파트너로 선택</button>';
     }
-    if (canEvolveForm(cur)) {
-      var nf = nextFormOf(cur);
-      actions += '<button type="button" class="btn yellow big evo-modal-btn" data-evolve="' + p.line + '">✨ ' + (nf ? esc(cur.name) + ' → ' + esc(nf.name) + ' ' : '') + '진화하기!</button>';
+    var nf = nextFormOf(cur);
+    if (nf) {
+      var evoCost = evoCostForStage(cur.stage);
+      var evoOk = candyBal >= evoCost;
+      actions += '<button type="button" class="btn yellow big evo-modal-btn" data-evolve="' + p.line + '"' + (evoOk ? '' : ' disabled') + '>' +
+        (evoOk
+          ? '✨ 진화하기 (🍬 ' + evoCost + ' 소모 · 보유 ' + candyBal + ')'
+          : '🍬 ' + Math.max(0, evoCost - candyBal) + '개 더 필요 (진화 · 🍬 ' + evoCost + ' 소모)') +
+        '</button>';
     }
-    if (canSkillUp(p.line)) {
-      actions += '<button type="button" class="btn sky big skill-modal-btn" data-skillup="' + p.line + '">⬆️ 기술 강화 (Lv.' + (lv + 1) + ')</button>';
+    if (lv < TECH_MAX_LV) {
+      var sCost = CANDY_SKILL_COST[lv + 1] || 0;
+      var sOk = candyBal >= sCost;
+      actions += '<button type="button" class="btn sky big skill-modal-btn" data-skillup="' + p.line + '"' + (sOk ? '' : ' disabled') + '>' +
+        '⬆️ 기술 강화 Lv.' + (lv + 1) + ' (🍬 ' + sCost + ' 소모 · 보유 ' + candyBal + ')' +
+        (sOk ? '' : ' · 🍬 ' + Math.max(0, sCost - candyBal) + '개 더 필요') +
+        '</button>';
     }
 
     var html = '' +
@@ -4081,8 +4327,10 @@
     state.mastered[id] = now;
     delete state.removed[id];
     state.stats.xp += 2;
+    // 카드 10개 마일스톤: 🍬 +1 (마일스톤 최댓값까지만)
+    var milestoneGain = syncCandyMilestones();
     recordDay(now);
-    toast('⭐ +2 XP · "' + w.word + '" 외웠어요!');
+    toast('⭐ +2 XP' + (milestoneGain ? ' · 🍬 +' + milestoneGain : '') + ' · "' + w.word + '" 외웠어요!');
     commitChange();
   }
 
